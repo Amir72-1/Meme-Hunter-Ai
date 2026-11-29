@@ -1,0 +1,65 @@
+{
+  "stage": 45,
+  "status": "AWAITING_LIVE_AUTHORIZATION",
+  "executed": false,
+  "dispatched": false,
+  "live_rpc": false,
+  "live_http": false,
+  "mode": "PAPER_ONLY",
+  "trading_authorized": false,
+  "executable_quote": false,
+  "copy_trading": false,
+  "wallet_selected": "7iVCXQn4u6tiTEfNVqbWSEsRdEi69E9oYsSMiepuECwi",
+  "wallet_discovery_source": "stored GeckoTerminal pool trades tx_from_address",
+  "wallet_selection_rule": "earliest block_timestamp, then address; not profit or frequency",
+  "wallet_profitability_classification": "UNKNOWN",
+  "rpc": {
+    "endpoint": "https://api.mainnet-beta.solana.com",
+    "configured_endpoint_matches_public_default": true,
+    "configured_endpoint_recorded": false
+  },
+  "required_operator_authorization": "CONFIRM_STAGE45_WALLET_HISTORY_RESEARCH_PILOT",
+  "spec_phrase_is_not_authorization": true,
+  "do_not_spend_stage34_or_stage43_remaining": true,
+  "known_cost": "UNKNOWN",
+  "request_parameters": {
+    "S1": [
+      "7iVCXQn4u6tiTEfNVqbWSEsRdEi69E9oYsSMiepuECwi",
+      {
+        "limit": 20,
+        "commitment": "confirmed"
+      }
+    ],
+    "S2": {
+      "encoding": "jsonParsed",
+      "maxSupportedTransactionVersion": 0,
+      "commitment": "confirmed",
+      "maximum_transactions": 5
+    }
+  },
+  "transaction_selection": "Sort S1 signatures by slot ascending, then signature ascending. Skip entries with err. Take the first 5.",
+  "sequence": [
+    {
+      "id": "S1",
+      "method": "RPC",
+      "name": "getSignaturesForAddress",
+      "limit": 20,
+      "commitment": "confirmed",
+      "pagination": "single page; before cursor not used in this bound",
+      "known_cost": "UNKNOWN"
+    },
+    {
+      "id": "S2",
+      "method": "RPC",
+      "name": "getTransaction",
+      "encoding": "jsonParsed",
+      "max": 5,
+      "maxSupportedTransactionVersion": 0,
+      "commitment": "confirmed",
+      "known_cost": "UNKNOWN"
+    }
+  ],
+  "max_rpc_calls": 6,
+  "note": "Manifest only. Stage 45 offline preflight does not dispatch.",
+  "manifest_sha256": "620421065cc21a80189ebb1de141562e2141ac56c2a59a7ece9707ba67757e83"
+}

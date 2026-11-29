@@ -1,0 +1,137 @@
+{
+  "stage": 36,
+  "mode": "PAPER_ONLY",
+  "offline": true,
+  "live_http": false,
+  "remaining_stage34_get_spent": false,
+  "title": "MEME HUNTER AI provider observation timestamp contract",
+  "purpose": "Minimum evidence a future provider sample must carry before it may be classified PROVIDER_TIMESTAMPED or considered for Stage 30 historical evaluation. Isolated Stage 33-35 research is not production catalog data.",
+  "clocks": {
+    "provider_observation_time": "Genuine source market/trade time supplied by the provider payload. Never HTTP Date, retrieved_at, ingested_at, recorded_at, or pairCreatedAt/pool_created_at/createdAt.",
+    "provider_retrieved_at": "Local HTTP retrieval clock. Stored separately. Not observation time.",
+    "ingested_at": "Local persistence clock. Stored separately. Not observation time."
+  },
+  "required_fields": {
+    "token_mint": { "required": true, "notes": "Exact mint string. Must match expected research mint when a lock is configured." },
+    "chain": { "required": true, "allowed": ["solana"], "notes": "Reject other chains. Do not infer chain from URL host alone without payload chainId/network." },
+    "pair_address": { "required": true, "notes": "Exact tracked pool. Other pairs in a mint list are rejected, never substituted." },
+    "provider_observation_time": { "required_for_provider_timestamped": true, "null_policy": "If missing, classify INGEST_CLOCK_ONLY. Do not backfill from retrieval or ingest." },
+    "provider_retrieved_at": { "required": true },
+    "ingested_at": { "required": true },
+    "price_usd": { "required_for_evaluation": true, "units": "USD", "quote_currency": "USD", "zero_policy": "Non-positive prices are not evaluation starts." },
+    "liquidity_usd": { "required": false, "missing_policy": "NULL with reject reason missing_liquidity. Never coerce missing to 0." },
+    "provider_name": { "required": true },
+    "validation_status": { "required": true, "values": ["ACCEPTED", "INVALID", "DUPLICATE"] },
+    "reject_reasons": { "required": true, "type": "list" }
+  },
+  "forbidden_observation_timestamp_sources": [
+    "HTTP Date",
+    "retrieved_at",
+    "ingested_at",
+    "recorded_at",
+    "pairCreatedAt",
+    "pool_created_at",
+    "createdAt"
+  ],
+  "classifications": {
+    "PROVIDER_TIMESTAMPED": "Accepted sample with parseable genuine provider_observation_time, clocks kept separate, identity matching expected mint/pair/chain.",
+    "INGEST_CLOCK_ONLY": "Accepted or descriptive sample whose provider_observation_time is NULL. Retrieval and ingest remain available. Not eligible for strict provider-clock backtests.",
+    "INVALID": "Identity mismatch, future timestamp, wrong chain, or unparseable claimed provider timestamp.",
+    "UNSUPPORTED": "Duplicates, or samples that cannot be used for the requested research question even if stored."
+  },
+  "duplicate_handling": {
+    "key": ["token_mint", "pair_address", "provider_observation_time", "price_usd"],
+    "policy": "Do not insert a second identical provider-timestamped row. Mark DUPLICATE / UNSUPPORTED. Do not free HTTP budget."
+  },
+  "stale_handling": {
+    "rule": "If provider_observation_time is present, age versus ingest/now may record stale_observation. Stale provider samples are not executable quotes. Ingest-clock samples have no proven market age.",
+    "max_quote_age_seconds_source": "settings.paper_max_quote_age_seconds (do not change in Stage 36)"
+  },
+  "historical_evaluation_eligibility": {
+    "necessary_but_not_sufficient": [
+      "At least two PROVIDER_TIMESTAMPED observations for the same token and tracked pair",
+      "Known (non-null) liquidity on the feature snapshot; missing stays missing",
+      "Discovery time present and not after the feature observation",
+      "No pair substitution",
+      "No future-data scores"
+    ],
+    "still_insufficient_for_strategy_backtesting_when": [
+      "Only two prints exist with no horizon coverage",
+      "Identity is historical observation rather than current verification",
+      "Liquidity timestamp is unproven",
+      "Fees, slippage, or executable depth are unknown",
+      "Opportunity scores were assessed after evaluation time"
+    ],
+    "ingest_clock_only_never_eligible": true,
+    "two_provider_prints_do_not_prove_profitability": true
+  },
+  "permitted_uses_ingest_clock_only": [
+    "data_collection_monitoring",
+    "api_response_quality",
+    "provider_availability",
+    "descriptive_price_and_liquidity_snapshots",
+    "data_coverage_analysis"
+  ],
+  "prohibited_claims_without_provider_clock": [
+    "verified_pre_pump_detection",
+    "exact_historical_market_timing",
+    "executable_trade_prices",
+    "proven_strategy_profitability",
+    "strict_provider_clock_backtesting"
+  ],
+  "timestamped_solana_trade_history_sources_offline_assessment": {
+    "method": "Local code and prior stage reports only. No network requests in Stage 36.",
+    "sources": [
+      {
+        "id": "dexscreener_token_pairs",
+        "path": "/token-pairs/v1/solana/{mint}",
+        "authoritative_observation_timestamp": false,
+        "evidence": "Stage 10 and Stage 34 live GATO token-pairs documents lacked updatedAt/priceTimestamp/lastTradeTimestamp/timestamp. pairCreatedAt is pool birth.",
+        "stage36_contract_fit": "INGEST_CLOCK_ONLY at best for current DexScreener token-pairs evidence."
+      },
+      {
+        "id": "dexscreener_pair_by_address",
+        "path": "/pairs/v1/solana/{pairAddress}",
+        "authoritative_observation_timestamp": false,
+        "evidence": "Same pair object schema as token-pairs. Stage 12 live GET returned HTTP 404 for GATO tracked PumpSwap pool.",
+        "stage36_contract_fit": "Not demonstrated as a timestamp source."
+      },
+      {
+        "id": "geckoterminal_pool",
+        "path": "/networks/solana/pools/{pool}",
+        "authoritative_observation_timestamp": false,
+        "evidence": "pool_created_at is pool birth. reserve_in_usd is not a provider observation clock (RETRIEVAL_UNPROVEN).",
+        "stage36_contract_fit": "Liquidity descriptive only; not PROVIDER_TIMESTAMPED."
+      },
+      {
+        "id": "geckoterminal_trades",
+        "path": "/networks/solana/pools/{pool}/trades",
+        "authoritative_observation_timestamp": true,
+        "timestamp_field": "attributes.block_timestamp",
+        "evidence": "Local adapter parse_block_timestamp; inspect_latest_pool_trade rejects missing/future/stale. Stage 10 live trades were STALE_TRADE or NO_TRADES. Trades do not carry pool liquidity.",
+        "stage36_contract_fit": "Candidate PROVIDER_TIMESTAMPED price/time source if a future authorized collection returns a parseable block_timestamp on the tracked pool. Liquidity must be supplied separately without zero-fill. Not an executable quote."
+      },
+      {
+        "id": "solana_rpc_block_time",
+        "authoritative_observation_timestamp": false,
+        "evidence": "Stage 14-27 RPC research is fee/account shaped. Block time for an unrelated slot is not a Dex price observation. No Stage 36 RPC.",
+        "stage36_contract_fit": "UNSUPPORTED as a market observation clock by itself."
+      }
+    ]
+  },
+  "future_provider_must_supply": [
+    "Genuine per-sample observation timestamp that is not HTTP time or pool birth",
+    "Exact tracked pair lock",
+    "Solana chain identity",
+    "Price in USD with explicit missing vs present",
+    "Liquidity in USD or explicit NULL",
+    "At least two accepted PROVIDER_TIMESTAMPED rows before any strict backtest is even considered",
+    "Current pair verification distinct from HISTORICAL_OBSERVATION"
+  ],
+  "safety": {
+    "trading_authorized": false,
+    "executable_quote": false,
+    "no_live_collection": true,
+    "no_production_db_writes": true
+  }
+}

@@ -1,0 +1,172 @@
+{
+  "stage": 32,
+  "mode": "PAPER_ONLY",
+  "safety_preflight": {
+    "ok": true,
+    "failures": [],
+    "quote_age_seconds": 60.0,
+    "paper_fee_bps": 30.0,
+    "paper_slippage_bps": 50.0,
+    "scheduler_started_this_process": false,
+    "fastapi_lifespan_started": false,
+    "wallet_operations": false,
+    "live_solana_rpc": false,
+    "production_writes": false,
+    "env_modified": false,
+    "security_scan": false,
+    "note": "Stage 14 uses MockTransport only. SolanaRpcClient retries are not used."
+  },
+  "collection_workflow": {
+    "accepts": [
+      "token_mint",
+      "tracked_pair",
+      "provider",
+      "max_requests",
+      "purpose"
+    ],
+    "providers": [
+      "dexscreener",
+      "geckoterminal"
+    ],
+    "dispatch": "atomic ledger reserve then mocked payload; no httpx",
+    "persistence": "stage31_market_observations in isolated sqlite",
+    "retries": 0,
+    "fallback_providers": false
+  },
+  "request": {
+    "token_mint": "Stage32Mint1111111111111111111111111111111",
+    "tracked_pair": "Stage32Pool1111111111111111111111111111111",
+    "provider": "dexscreener",
+    "max_requests": 2,
+    "purpose": "stage32_timestamp_quality_research"
+  },
+  "collection": {
+    "status": "COLLECTED",
+    "attempts": 2,
+    "persisted": 2,
+    "stopped_reason": null,
+    "actual_http": false,
+    "retries": 0,
+    "observations": [
+      {
+        "observation_time_source": "PROVIDER_TIMESTAMP",
+        "provider_observation_time": "2026-11-22 22:23:48.130000+00:00",
+        "provider_retrieved_at": "2026-11-22 22:23:49.130873+00:00",
+        "ingested_at": "2026-11-22 22:24:08.181052+00:00",
+        "liquidity_usd": 25000.0,
+        "validation_status": "ACCEPTED",
+        "evidence_quality": "PROVIDER_CLOCK",
+        "eligible_for_provider_clock_backtest": true
+      },
+      {
+        "observation_time_source": "PROVIDER_TIMESTAMP",
+        "provider_observation_time": "2026-11-22 22:24:48.130000+00:00",
+        "provider_retrieved_at": "2026-11-22 22:24:49.130873+00:00",
+        "ingested_at": "2026-11-22 22:24:08.293500+00:00",
+        "liquidity_usd": 26000.0,
+        "validation_status": "ACCEPTED",
+        "evidence_quality": "PROVIDER_CLOCK",
+        "eligible_for_provider_clock_backtest": true
+      }
+    ]
+  },
+  "request_ledger": {
+    "status": "RECORDED",
+    "attempt_count": 2,
+    "max_attempts": 2,
+    "url": "mock://dexscreener/token-pairs",
+    "http_status": 200,
+    "http_ok": true,
+    "http_error": null,
+    "payload": {
+      "pairAddress": "Stage32Pool1111111111111111111111111111111",
+      "priceUsd": "1.05",
+      "liquidity": {
+        "usd": 26000
+      },
+      "marketCap": 84000,
+      "volume": {
+        "h24": 1300
+      },
+      "updatedAt": 1795386288130
+    },
+    "retrieved_at": "2026-11-22T22:24:49.130873+00:00",
+    "reserved_at": "2026-11-22T22:24:08.261245+00:00",
+    "recorded_at": "2026-11-22T22:24:08.289392+00:00"
+  },
+  "isolated_migration": {
+    "migration_id": "stage31_trustworthy_market_observations",
+    "status": "CREATED",
+    "created_tables": [
+      "stage31_market_observations",
+      "stage31_pair_identity_observations"
+    ],
+    "table_existed": false,
+    "live_catalog_refused": false,
+    "historical_snapshots_rewritten": false,
+    "provider_timestamps_backfilled": false,
+    "note": "Additive isolated tables only. Live market_snapshots were not altered."
+  },
+  "coverage": {
+    "total_snapshots": 2,
+    "provider_timestamped_snapshots": 2,
+    "ingest_clock_only_snapshots": 0,
+    "tokens_with_multiple_valid_provider_observations": 1,
+    "known_liquidity_count": 2,
+    "missing_liquidity_percentage": {
+      "value": 0.0,
+      "numerator": 0,
+      "denominator": 2,
+      "unit": "isolated_observations"
+    },
+    "pair_identity_evidence_coverage": {
+      "numerator": 2,
+      "denominator": 2,
+      "unit": "isolated_identity_rows",
+      "current_verification_rows": 0
+    },
+    "tokens_potentially_eligible_for_future_evaluation": 1,
+    "historical_identity_promoted": false
+  },
+  "dashboard_compatibility": {
+    "production_endpoints_changed": false,
+    "overview_reads_isolated_research_db": false,
+    "coverage_endpoint": "/api/v1/readiness/coverage",
+    "coverage_source": "live market_snapshots and catalog assessments only",
+    "isolated_research_display": "Stage 32 observations are not wired into Overview. A later read-only research panel could list provider_observation_time vs ingested_at with explicit INGEST_CLOCK_ONLY labels. Historical live snapshots must not be labeled current.",
+    "historical_not_claimed_live": true,
+    "unresolved_dashboard_api_errors": "Prior Overview 500s were FastAPI startup failing on missing paper_pair_identity_evidence triggers. That guard skip is separate from Stage 32."
+  },
+  "trading_authorized": false,
+  "executable_quote": false,
+  "orders_created": false,
+  "scheduler_started": false,
+  "live_solana_rpc": false,
+  "external_request": false,
+  "live_catalog_written": false,
+  "catalog_before": {
+    "database_url_scheme": "sqlite",
+    "resolved_path": "C:\\Users\\user\\Desktop\\curs\\memeHUNTERaI\\meme-hunter-ai\\meme_hunter.db",
+    "filename": "meme_hunter.db",
+    "exists": true,
+    "size_bytes": 76046336,
+    "mtime_epoch": 1795207868.5419674,
+    "protected_catalog": true,
+    "ephemeral_test_database": false,
+    "note": "Relative sqlite URLs resolve against the process working directory."
+  },
+  "catalog_after": {
+    "database_url_scheme": "sqlite",
+    "resolved_path": "C:\\Users\\user\\Desktop\\curs\\memeHUNTERaI\\meme-hunter-ai\\meme_hunter.db",
+    "filename": "meme_hunter.db",
+    "exists": true,
+    "size_bytes": 76046336,
+    "mtime_epoch": 1795207868.5419674,
+    "protected_catalog": true,
+    "ephemeral_test_database": false,
+    "note": "Relative sqlite URLs resolve against the process working directory."
+  },
+  "catalog_unchanged": true,
+  "isolated_database": "C:\\Users\\user\\Desktop\\curs\\memeHUNTERaI\\meme-hunter-ai\\data\\stage32_offline\\stage32.db",
+  "evaluated_at": "2026-11-22T22:24:08.380976+00:00"
+}

@@ -1,0 +1,462 @@
+{
+  "stage": 27,
+  "mode": "PAPER_ONLY",
+  "safety_preflight": {
+    "ok": true,
+    "failures": [],
+    "quote_age_seconds": 60.0,
+    "paper_fee_bps": 30.0,
+    "paper_slippage_bps": 50.0,
+    "scheduler_started_this_process": false,
+    "fastapi_lifespan_started": false,
+    "wallet_operations": false,
+    "live_solana_rpc": false,
+    "production_writes": false,
+    "env_modified": false,
+    "security_scan": false,
+    "note": "Stage 14 uses MockTransport only. SolanaRpcClient retries are not used."
+  },
+  "inventory": {
+    "found_transaction_base_fee": false,
+    "found_signature_count": false,
+    "found_compute_unit_limit": false,
+    "found_compute_unit_price": false,
+    "found_priority_fee_observation": false,
+    "found_transaction_version": false,
+    "found_instruction_composition": false,
+    "documented_fee_per_signature_lamports": 5000,
+    "documented_fee_per_signature_status": "DOCUMENTED_ESTIMATE",
+    "documented_fee_per_signature_source": "Solana protocol static base fee: 5000 lamports per signature. This is a documented rate, not a measured PumpSwap transaction fee, and not a current network observation.",
+    "artifacts": [
+      {
+        "path": "data/stage15_live/rpc_ledger.json",
+        "rpc_methods": [
+          "getMultipleAccounts"
+        ],
+        "transaction_base_fee": "UNKNOWN",
+        "signature_count": "UNKNOWN",
+        "compute_unit_limit": "UNKNOWN",
+        "compute_unit_price": "UNKNOWN",
+        "priority_fee": "UNKNOWN",
+        "transaction_version": "UNKNOWN",
+        "instruction_composition": "UNKNOWN",
+        "note": "Account snapshot only. No swap transaction."
+      },
+      {
+        "path": "data/stage18_live/rpc_ledger.json",
+        "rpc_methods": [
+          "getMultipleAccounts"
+        ],
+        "transaction_base_fee": "UNKNOWN",
+        "signature_count": "UNKNOWN",
+        "compute_unit_limit": "UNKNOWN",
+        "compute_unit_price": "UNKNOWN",
+        "priority_fee": "UNKNOWN",
+        "transaction_version": "UNKNOWN",
+        "instruction_composition": "UNKNOWN",
+        "observation_slot": 472553429,
+        "note": "GlobalConfig/pool accounts. No swap transaction."
+      },
+      {
+        "path": "data/stage23_offline/rpc_ledger.json",
+        "rpc_methods": [
+          "getMultipleAccounts"
+        ],
+        "transaction_base_fee": "UNKNOWN",
+        "signature_count": "UNKNOWN",
+        "compute_unit_limit": "UNKNOWN",
+        "compute_unit_price": "UNKNOWN",
+        "priority_fee": "UNKNOWN",
+        "transaction_version": "UNKNOWN",
+        "instruction_composition": "UNKNOWN",
+        "observation_slot": 472647917,
+        "note": "FeeConfig and vault accounts. No swap transaction."
+      },
+      {
+        "path": "data/stage24_offline/report.json",
+        "transaction_base_fee": "UNKNOWN",
+        "priority_fee": "UNKNOWN",
+        "note": "Historical pool-fee preview explicitly lists unknown_network_fees and unknown_priority_fees."
+      },
+      {
+        "path": "data/stage25_offline/report.json",
+        "transaction_base_fee": "UNKNOWN",
+        "priority_fee": "UNKNOWN",
+        "note": "Decision dashboard does not record network or priority observations."
+      },
+      {
+        "path": "data/stage26_offline/report.json",
+        "transaction_base_fee": "UNKNOWN",
+        "priority_fee": "UNKNOWN",
+        "note": "Checklist items network_fee_estimated and priority_fee_estimated are UNKNOWN."
+      }
+    ],
+    "fabricated_observations": false,
+    "missing_fees_treated_as_zero": false
+  },
+  "gato": {
+    "mint": "HsprHxBRgiVaQdRf3TnKNuZZtaX9JUSPgMFdAkk6pump",
+    "intended_scenario": "pumpswap_buy_and_sell",
+    "base_fee": {
+      "kind": "base_network_fee",
+      "status": "UNKNOWN",
+      "lamports": "UNKNOWN",
+      "missing_inputs": [
+        "signature_count",
+        "transaction_structure"
+      ],
+      "observation_source": "DOCUMENTED_ESTIMATE",
+      "observation_slot": null,
+      "observation_timestamp": null,
+      "evidence_confidence": "UNKNOWN",
+      "applicability": {
+        "applicable": false,
+        "status": "UNKNOWN",
+        "reason": "NO_STORED_TRANSACTION_FEE_OBSERVATION",
+        "observation_mint": null,
+        "evaluated_mint": "HsprHxBRgiVaQdRf3TnKNuZZtaX9JUSPgMFdAkk6pump",
+        "scenario": "pumpswap_buy_and_sell",
+        "pool": null,
+        "current_applicability": false,
+        "historical_versus_current": "UNKNOWN",
+        "gato_fees_not_transferred": false
+      },
+      "formula": "signature_count * documented_fee_per_signature",
+      "calculation": {
+        "lamports": "UNKNOWN",
+        "missing_inputs": [
+          "signature_count",
+          "transaction_structure"
+        ],
+        "formula": "signature_count * documented_fee_per_signature"
+      },
+      "documented_formula_is_not_measured_fee": true,
+      "zero_not_assumed": true,
+      "executable_quote": false
+    },
+    "priority_fee": {
+      "kind": "priority_fee",
+      "status": "UNKNOWN",
+      "lamports": "UNKNOWN",
+      "missing_inputs": [
+        "compute_unit_limit",
+        "compute_unit_price_micro_lamports",
+        "priority_fee_instruction"
+      ],
+      "observation_source": "UNKNOWN",
+      "observation_slot": null,
+      "observation_timestamp": null,
+      "evidence_confidence": "UNKNOWN",
+      "applicability": {
+        "applicable": false,
+        "status": "UNKNOWN",
+        "reason": "NO_STORED_TRANSACTION_FEE_OBSERVATION",
+        "observation_mint": null,
+        "evaluated_mint": "HsprHxBRgiVaQdRf3TnKNuZZtaX9JUSPgMFdAkk6pump",
+        "scenario": "pumpswap_buy_and_sell",
+        "pool": null,
+        "current_applicability": false,
+        "historical_versus_current": "UNKNOWN",
+        "gato_fees_not_transferred": false
+      },
+      "formula": "ceil(compute_unit_limit * compute_unit_price / 1_000_000)",
+      "calculation": {
+        "lamports": "UNKNOWN",
+        "missing_inputs": [
+          "compute_unit_limit",
+          "compute_unit_price_micro_lamports",
+          "priority_fee_instruction"
+        ],
+        "formula": "ceil(compute_unit_limit * compute_unit_price / 1_000_000)",
+        "zero_not_assumed": true
+      },
+      "documented_formula_is_not_measured_fee": true,
+      "zero_not_assumed": true,
+      "executable_quote": false
+    },
+    "compute_unit_limit": "UNKNOWN",
+    "compute_unit_price_micro_lamports": "UNKNOWN",
+    "signature_count": "UNKNOWN",
+    "transaction_structure": {
+      "status": "UNKNOWN",
+      "instruction_composition": "UNKNOWN",
+      "transaction_version": "UNKNOWN",
+      "supported": false
+    },
+    "documented_fee_per_signature": {
+      "status": "DOCUMENTED_ESTIMATE",
+      "lamports": 5000,
+      "source": "Solana protocol static base fee: 5000 lamports per signature. This is a documented rate, not a measured PumpSwap transaction fee, and not a current network observation.",
+      "is_measured_transaction_fee": false
+    },
+    "applicability": {
+      "applicable": false,
+      "status": "UNKNOWN",
+      "reason": "NO_STORED_TRANSACTION_FEE_OBSERVATION",
+      "observation_mint": null,
+      "evaluated_mint": "HsprHxBRgiVaQdRf3TnKNuZZtaX9JUSPgMFdAkk6pump",
+      "scenario": "pumpswap_buy_and_sell",
+      "pool": null,
+      "current_applicability": false,
+      "historical_versus_current": "UNKNOWN",
+      "gato_fees_not_transferred": false
+    },
+    "historical_versus_current": "UNKNOWN",
+    "inventory": {
+      "found_transaction_base_fee": false,
+      "found_signature_count": false,
+      "found_compute_unit_limit": false,
+      "found_compute_unit_price": false,
+      "found_priority_fee_observation": false
+    },
+    "checklist": {
+      "network_fee_estimated": {
+        "result": "UNKNOWN",
+        "explanation": "base_network_fee required inputs are incomplete. Missing: signature_count, transaction_structure. Not treated as zero."
+      },
+      "priority_fee_estimated": {
+        "result": "UNKNOWN",
+        "explanation": "priority_fee required inputs are incomplete. Missing: compute_unit_limit, compute_unit_price_micro_lamports, priority_fee_instruction. Not treated as zero."
+      },
+      "expected_cost_not_understated": {
+        "result": "FAIL",
+        "explanation": "Expected cost remains FAIL because network, priority, or other important components are missing, historical-only, or unsupported. A documented fee formula is not sufficient."
+      }
+    },
+    "round_trip": {
+      "buy_transaction_network_fee": "UNKNOWN",
+      "buy_transaction_priority_fee": "UNKNOWN",
+      "sell_transaction_network_fee": "UNKNOWN",
+      "sell_transaction_priority_fee": "UNKNOWN",
+      "historical_pool_trading_fees": "0.0148888",
+      "historical_pool_trading_fees_status": "HISTORICAL_ONLY",
+      "amm_price_impact": "0.0148888",
+      "future_slippage": "UNKNOWN",
+      "known_components": [
+        "historical_pool_trading_fees",
+        "amm_price_impact_modeled_with_pool_fees"
+      ],
+      "missing_components": [
+        "buy_transaction_network_fee",
+        "buy_transaction_priority_fee",
+        "sell_transaction_network_fee",
+        "sell_transaction_priority_fee",
+        "future_slippage"
+      ],
+      "partial_estimate": true,
+      "complete_total": null,
+      "complete_total_status": "UNKNOWN",
+      "collapsed_unknown_into_total": false,
+      "note": "Partial estimate only. UNKNOWN components are listed and are not treated as zero."
+    },
+    "missing_transaction_inputs": [
+      "compute_unit_limit",
+      "compute_unit_price_micro_lamports",
+      "priority_fee_instruction",
+      "signature_count",
+      "transaction_structure"
+    ],
+    "trading_authorized": false,
+    "executable_quote": false,
+    "live_solana_rpc": false,
+    "external_request": false,
+    "wrote_database": false,
+    "buy_sell": false
+  },
+  "other_token": {
+    "mint": "Other1111111111111111111111111111111111113",
+    "intended_scenario": "pumpswap_buy_and_sell",
+    "base_fee": {
+      "kind": "base_network_fee",
+      "status": "UNKNOWN",
+      "lamports": "UNKNOWN",
+      "missing_inputs": [
+        "signature_count",
+        "transaction_structure"
+      ],
+      "observation_source": "DOCUMENTED_ESTIMATE",
+      "observation_slot": null,
+      "observation_timestamp": null,
+      "evidence_confidence": "UNKNOWN",
+      "applicability": {
+        "applicable": false,
+        "status": "UNKNOWN",
+        "reason": "NO_STORED_TRANSACTION_FEE_OBSERVATION",
+        "observation_mint": null,
+        "evaluated_mint": "Other1111111111111111111111111111111111113",
+        "scenario": "pumpswap_buy_and_sell",
+        "pool": null,
+        "current_applicability": false,
+        "historical_versus_current": "UNKNOWN",
+        "gato_fees_not_transferred": true
+      },
+      "formula": "signature_count * documented_fee_per_signature",
+      "calculation": {
+        "lamports": "UNKNOWN",
+        "missing_inputs": [
+          "signature_count",
+          "transaction_structure"
+        ],
+        "formula": "signature_count * documented_fee_per_signature"
+      },
+      "documented_formula_is_not_measured_fee": true,
+      "zero_not_assumed": true,
+      "executable_quote": false
+    },
+    "priority_fee": {
+      "kind": "priority_fee",
+      "status": "UNKNOWN",
+      "lamports": "UNKNOWN",
+      "missing_inputs": [
+        "compute_unit_limit",
+        "compute_unit_price_micro_lamports",
+        "priority_fee_instruction"
+      ],
+      "observation_source": "UNKNOWN",
+      "observation_slot": null,
+      "observation_timestamp": null,
+      "evidence_confidence": "UNKNOWN",
+      "applicability": {
+        "applicable": false,
+        "status": "UNKNOWN",
+        "reason": "NO_STORED_TRANSACTION_FEE_OBSERVATION",
+        "observation_mint": null,
+        "evaluated_mint": "Other1111111111111111111111111111111111113",
+        "scenario": "pumpswap_buy_and_sell",
+        "pool": null,
+        "current_applicability": false,
+        "historical_versus_current": "UNKNOWN",
+        "gato_fees_not_transferred": true
+      },
+      "formula": "ceil(compute_unit_limit * compute_unit_price / 1_000_000)",
+      "calculation": {
+        "lamports": "UNKNOWN",
+        "missing_inputs": [
+          "compute_unit_limit",
+          "compute_unit_price_micro_lamports",
+          "priority_fee_instruction"
+        ],
+        "formula": "ceil(compute_unit_limit * compute_unit_price / 1_000_000)",
+        "zero_not_assumed": true
+      },
+      "documented_formula_is_not_measured_fee": true,
+      "zero_not_assumed": true,
+      "executable_quote": false
+    },
+    "compute_unit_limit": "UNKNOWN",
+    "compute_unit_price_micro_lamports": "UNKNOWN",
+    "signature_count": "UNKNOWN",
+    "transaction_structure": {
+      "status": "UNKNOWN",
+      "instruction_composition": "UNKNOWN",
+      "transaction_version": "UNKNOWN",
+      "supported": false
+    },
+    "documented_fee_per_signature": {
+      "status": "DOCUMENTED_ESTIMATE",
+      "lamports": 5000,
+      "source": "Solana protocol static base fee: 5000 lamports per signature. This is a documented rate, not a measured PumpSwap transaction fee, and not a current network observation.",
+      "is_measured_transaction_fee": false
+    },
+    "applicability": {
+      "applicable": false,
+      "status": "UNKNOWN",
+      "reason": "NO_STORED_TRANSACTION_FEE_OBSERVATION",
+      "observation_mint": null,
+      "evaluated_mint": "Other1111111111111111111111111111111111113",
+      "scenario": "pumpswap_buy_and_sell",
+      "pool": null,
+      "current_applicability": false,
+      "historical_versus_current": "UNKNOWN",
+      "gato_fees_not_transferred": true
+    },
+    "historical_versus_current": "UNKNOWN",
+    "inventory": {
+      "found_transaction_base_fee": false,
+      "found_signature_count": false,
+      "found_compute_unit_limit": false,
+      "found_compute_unit_price": false,
+      "found_priority_fee_observation": false
+    },
+    "checklist": {
+      "network_fee_estimated": {
+        "result": "UNKNOWN",
+        "explanation": "base_network_fee required inputs are incomplete. Missing: signature_count, transaction_structure. Not treated as zero."
+      },
+      "priority_fee_estimated": {
+        "result": "UNKNOWN",
+        "explanation": "priority_fee required inputs are incomplete. Missing: compute_unit_limit, compute_unit_price_micro_lamports, priority_fee_instruction. Not treated as zero."
+      },
+      "expected_cost_not_understated": {
+        "result": "FAIL",
+        "explanation": "Expected cost remains FAIL because network, priority, or other important components are missing, historical-only, or unsupported. A documented fee formula is not sufficient."
+      }
+    },
+    "round_trip": {
+      "buy_transaction_network_fee": "UNKNOWN",
+      "buy_transaction_priority_fee": "UNKNOWN",
+      "sell_transaction_network_fee": "UNKNOWN",
+      "sell_transaction_priority_fee": "UNKNOWN",
+      "historical_pool_trading_fees": "UNKNOWN",
+      "historical_pool_trading_fees_status": "COST_UNKNOWN",
+      "amm_price_impact": "UNKNOWN",
+      "future_slippage": "UNKNOWN",
+      "known_components": [],
+      "missing_components": [
+        "historical_pool_trading_fees",
+        "amm_price_impact",
+        "buy_transaction_network_fee",
+        "buy_transaction_priority_fee",
+        "sell_transaction_network_fee",
+        "sell_transaction_priority_fee",
+        "future_slippage"
+      ],
+      "partial_estimate": true,
+      "complete_total": null,
+      "complete_total_status": "UNKNOWN",
+      "collapsed_unknown_into_total": false,
+      "note": "Partial estimate only. UNKNOWN components are listed and are not treated as zero."
+    },
+    "missing_transaction_inputs": [
+      "compute_unit_limit",
+      "compute_unit_price_micro_lamports",
+      "priority_fee_instruction",
+      "signature_count",
+      "transaction_structure"
+    ],
+    "trading_authorized": false,
+    "executable_quote": false,
+    "live_solana_rpc": false,
+    "external_request": false,
+    "wrote_database": false,
+    "buy_sell": false
+  },
+  "trading_authorized": false,
+  "executable_quote": false,
+  "live_solana_rpc": false,
+  "buy_sell": false,
+  "catalog_before": {
+    "database_url_scheme": "sqlite",
+    "resolved_path": "C:\\Users\\user\\Desktop\\curs\\memeHUNTERaI\\meme-hunter-ai\\meme_hunter.db",
+    "filename": "meme_hunter.db",
+    "exists": true,
+    "size_bytes": 76046336,
+    "mtime_epoch": 1795207868.5419674,
+    "protected_catalog": true,
+    "ephemeral_test_database": false,
+    "note": "Relative sqlite URLs resolve against the process working directory."
+  },
+  "evaluated_at": "2026-11-22T20:02:00.336500+00:00",
+  "catalog_after": {
+    "database_url_scheme": "sqlite",
+    "resolved_path": "C:\\Users\\user\\Desktop\\curs\\memeHUNTERaI\\meme-hunter-ai\\meme_hunter.db",
+    "filename": "meme_hunter.db",
+    "exists": true,
+    "size_bytes": 76046336,
+    "mtime_epoch": 1795207868.5419674,
+    "protected_catalog": true,
+    "ephemeral_test_database": false,
+    "note": "Relative sqlite URLs resolve against the process working directory."
+  },
+  "catalog_unchanged": true
+}

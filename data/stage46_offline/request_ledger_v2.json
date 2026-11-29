@@ -1,0 +1,170 @@
+{
+  "stage": 46,
+  "version": "stage46-gecko-v2",
+  "status": "RECORDED",
+  "dispatched": true,
+  "attempt_count": 14,
+  "max_attempts": 14,
+  "manifest_sha256": "be4fd63208e44f17a9df7612158034596f922f358eebaa3c995889e4cba060ab",
+  "live_http": true,
+  "live_rpc": true,
+  "known_cost": "UNKNOWN",
+  "original_stage46_ledger_untouched": true,
+  "calls": [
+    {
+      "id": "G1",
+      "method": "GET",
+      "url": "https://api.geckoterminal.com/api/v2/networks/solana/new_pools?include=base_token,quote_token,dex&page=1",
+      "status": "RECORDED",
+      "reserved_at": "2026-11-26T17:45:01.875258+00:00",
+      "http_status": 200,
+      "ok": true,
+      "error": null,
+      "recorded_at": "2026-11-26T17:45:03.245681+00:00"
+    },
+    {
+      "id": "S1-1",
+      "method": "POST",
+      "url": "https://api.mainnet-beta.solana.com",
+      "status": "RECORDED",
+      "reserved_at": "2026-11-26T17:45:03.254308+00:00",
+      "http_status": 200,
+      "ok": true,
+      "error": null,
+      "recorded_at": "2026-11-26T17:45:05.642240+00:00"
+    },
+    {
+      "id": "S1-2",
+      "method": "POST",
+      "url": "https://api.mainnet-beta.solana.com",
+      "status": "RECORDED",
+      "reserved_at": "2026-11-26T17:45:05.681604+00:00",
+      "http_status": 200,
+      "ok": true,
+      "error": null,
+      "recorded_at": "2026-11-26T17:45:07.226801+00:00"
+    },
+    {
+      "id": "S1-3",
+      "method": "POST",
+      "url": "https://api.mainnet-beta.solana.com",
+      "status": "RECORDED",
+      "reserved_at": "2026-11-26T17:45:07.231385+00:00",
+      "http_status": 200,
+      "ok": true,
+      "error": null,
+      "recorded_at": "2026-11-26T17:45:08.443504+00:00"
+    },
+    {
+      "id": "S1-4",
+      "method": "POST",
+      "url": "https://api.mainnet-beta.solana.com",
+      "status": "RECORDED",
+      "reserved_at": "2026-11-26T17:45:08.450915+00:00",
+      "http_status": 200,
+      "ok": true,
+      "error": null,
+      "recorded_at": "2026-11-26T17:45:11.063983+00:00"
+    },
+    {
+      "id": "S1-5",
+      "method": "POST",
+      "url": "https://api.mainnet-beta.solana.com",
+      "status": "RECORDED",
+      "reserved_at": "2026-11-26T17:45:11.069520+00:00",
+      "http_status": 200,
+      "ok": true,
+      "error": null,
+      "recorded_at": "2026-11-26T17:45:12.807043+00:00"
+    },
+    {
+      "id": "S2-1",
+      "method": "POST",
+      "url": "https://api.mainnet-beta.solana.com",
+      "status": "RECORDED",
+      "reserved_at": "2026-11-26T17:45:12.813819+00:00",
+      "http_status": 429,
+      "ok": false,
+      "error": "HTTP_429",
+      "recorded_at": "2026-11-26T17:45:14.130384+00:00"
+    },
+    {
+      "id": "S2-2",
+      "method": "POST",
+      "url": "https://api.mainnet-beta.solana.com",
+      "status": "RECORDED",
+      "reserved_at": "2026-11-26T17:45:14.136720+00:00",
+      "http_status": 429,
+      "ok": false,
+      "error": "HTTP_429",
+      "recorded_at": "2026-11-26T17:45:15.932418+00:00"
+    },
+    {
+      "id": "S2-3",
+      "method": "POST",
+      "url": "https://api.mainnet-beta.solana.com",
+      "status": "RECORDED",
+      "reserved_at": "2026-11-26T17:45:15.936702+00:00",
+      "http_status": 429,
+      "ok": false,
+      "error": "HTTP_429",
+      "recorded_at": "2026-11-26T17:45:18.042564+00:00"
+    },
+    {
+      "id": "S2-4",
+      "method": "POST",
+      "url": "https://api.mainnet-beta.solana.com",
+      "status": "RECORDED",
+      "reserved_at": "2026-11-26T17:45:18.053454+00:00",
+      "http_status": 429,
+      "ok": false,
+      "error": "HTTP_429",
+      "recorded_at": "2026-11-26T17:45:20.729380+00:00"
+    },
+    {
+      "id": "S2-5",
+      "method": "POST",
+      "url": "https://api.mainnet-beta.solana.com",
+      "status": "RECORDED",
+      "reserved_at": "2026-11-26T17:45:20.735364+00:00",
+      "http_status": 429,
+      "ok": false,
+      "error": "HTTP_429",
+      "recorded_at": "2026-11-26T17:45:22.087770+00:00"
+    },
+    {
+      "id": "G2",
+      "method": "GET",
+      "url": "https://api.geckoterminal.com/api/v2/networks/solana/pools/multi/9kD314eyrd8cKGWV1Rs7YvnPzJyoHAr5ngL59in4XX71,573ecAdFYkAsLsoH9eJZre4FsDZHtMCjxQHVRuZ1Xox1,5dUvvAngWE4MzhS1ujYP8n5KN4eP9nBVKBTToRUcqLVk,8VBTt5vmsFGtjrAjPtJBeJbNNDaJvjoxjCsCRriymcUN,D5NSevzo9NaEM7iego5nY2XQDJR8HZ6kyQ2svCV3s452?include=base_token,quote_token,dex",
+      "status": "RECORDED",
+      "reserved_at": "2026-11-26T17:50:03.257438+00:00",
+      "http_status": 200,
+      "ok": true,
+      "error": null,
+      "recorded_at": "2026-11-26T17:50:06.130509+00:00"
+    },
+    {
+      "id": "G3",
+      "method": "GET",
+      "url": "https://api.geckoterminal.com/api/v2/networks/solana/pools/multi/9kD314eyrd8cKGWV1Rs7YvnPzJyoHAr5ngL59in4XX71,573ecAdFYkAsLsoH9eJZre4FsDZHtMCjxQHVRuZ1Xox1,5dUvvAngWE4MzhS1ujYP8n5KN4eP9nBVKBTToRUcqLVk,8VBTt5vmsFGtjrAjPtJBeJbNNDaJvjoxjCsCRriymcUN,D5NSevzo9NaEM7iego5nY2XQDJR8HZ6kyQ2svCV3s452?include=base_token,quote_token,dex",
+      "status": "RECORDED",
+      "reserved_at": "2026-11-26T18:00:03.254057+00:00",
+      "http_status": 200,
+      "ok": true,
+      "error": null,
+      "recorded_at": "2026-11-26T18:00:05.016669+00:00"
+    },
+    {
+      "id": "G4",
+      "method": "GET",
+      "url": "https://api.geckoterminal.com/api/v2/networks/solana/pools/multi/9kD314eyrd8cKGWV1Rs7YvnPzJyoHAr5ngL59in4XX71,573ecAdFYkAsLsoH9eJZre4FsDZHtMCjxQHVRuZ1Xox1,5dUvvAngWE4MzhS1ujYP8n5KN4eP9nBVKBTToRUcqLVk,8VBTt5vmsFGtjrAjPtJBeJbNNDaJvjoxjCsCRriymcUN,D5NSevzo9NaEM7iego5nY2XQDJR8HZ6kyQ2svCV3s452?include=base_token,quote_token,dex",
+      "status": "RECORDED",
+      "reserved_at": "2026-11-26T18:45:03.265065+00:00",
+      "http_status": 200,
+      "ok": true,
+      "error": null,
+      "recorded_at": "2026-11-26T18:45:05.921887+00:00"
+    }
+  ],
+  "stopped": null
+}

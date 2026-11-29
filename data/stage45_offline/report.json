@@ -1,0 +1,325 @@
+{
+  "stage": 45,
+  "status": "AWAITING_LIVE_AUTHORIZATION",
+  "mode": "PAPER_ONLY",
+  "offline": true,
+  "live_rpc_executed": false,
+  "live_http_executed": false,
+  "trading_authorized": false,
+  "executable_quote": false,
+  "copy_trading": false,
+  "automatic_orders": false,
+  "catalog_before": {
+    "database_url_scheme": "sqlite",
+    "resolved_path": "C:\\Users\\user\\Desktop\\curs\\memeHUNTERaI\\meme-hunter-ai\\meme_hunter.db",
+    "filename": "meme_hunter.db",
+    "exists": true,
+    "size_bytes": 76046336,
+    "mtime_epoch": 1795629376.0390868,
+    "protected_catalog": true,
+    "ephemeral_test_database": false,
+    "note": "Relative sqlite URLs resolve against the process working directory."
+  },
+  "catalog_after": {
+    "database_url_scheme": "sqlite",
+    "resolved_path": "C:\\Users\\user\\Desktop\\curs\\memeHUNTERaI\\meme-hunter-ai\\meme_hunter.db",
+    "filename": "meme_hunter.db",
+    "exists": true,
+    "size_bytes": 76046336,
+    "mtime_epoch": 1795629376.0390868,
+    "protected_catalog": true,
+    "ephemeral_test_database": false,
+    "note": "Relative sqlite URLs resolve against the process working directory."
+  },
+  "catalog_unchanged": true,
+  "prior_evidence": {
+    "stage43_attempt_count": 4,
+    "stage43_max_attempts": 5,
+    "stage34_remaining_unspent": true,
+    "stage44_stage45_not_executed": true,
+    "stage44_genuine_wallets": 0
+  },
+  "prior_evidence_unchanged": true,
+  "reconstruction": {
+    "events": [
+      {
+        "signature": "sig-buy",
+        "wallet": "3MTRCXmasCTTp1qrvFVE1apSfKYqnGJQ3biw7wRLfdZM",
+        "slot": 100,
+        "block_timestamp": "2025-11-24T16:00:00+00:00",
+        "fee_lamports": 5000,
+        "fee_usd": "UNKNOWN",
+        "quote_usd": "UNKNOWN",
+        "usd_valuation": "UNKNOWN",
+        "native_sol_delta_lamports": -5000,
+        "account_rent": "UNSUPPORTED",
+        "token_ownership": "PARTIAL_PRE_POST_OWNER_FIELD",
+        "swap_programs": [
+          "PumpSwap"
+        ],
+        "evidence_kind": "LOCAL_FIXTURE",
+        "live_rpc": false,
+        "trade": true,
+        "copy_trading": false,
+        "direction": "BUY",
+        "mint": "HsprHxBRgiVaQdRf3TnKNuZZtaX9JUSPgMFdAkk6pump",
+        "token_qty": 100.0,
+        "quote_mint": "So11111111111111111111111111111111111111112",
+        "quote_qty": 0.5,
+        "hops": [
+          "DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263"
+        ],
+        "multi_hop": true,
+        "partial_exit": false,
+        "reason": "known_program_quote_and_token_delta"
+      },
+      {
+        "signature": "sig-failed",
+        "wallet": "3MTRCXmasCTTp1qrvFVE1apSfKYqnGJQ3biw7wRLfdZM",
+        "slot": 101,
+        "block_timestamp": "2025-11-24T16:01:00+00:00",
+        "fee_lamports": 5000,
+        "fee_usd": "UNKNOWN",
+        "quote_usd": "UNKNOWN",
+        "usd_valuation": "UNKNOWN",
+        "native_sol_delta_lamports": "UNKNOWN",
+        "account_rent": "UNSUPPORTED",
+        "token_ownership": "PARTIAL_PRE_POST_OWNER_FIELD",
+        "swap_programs": [],
+        "evidence_kind": "LOCAL_FIXTURE",
+        "live_rpc": false,
+        "trade": false,
+        "copy_trading": false,
+        "direction": "FAILED_TRANSACTION",
+        "reason": "transaction_error",
+        "token_qty": "UNKNOWN"
+      },
+      {
+        "signature": "sig-transfer",
+        "wallet": "3MTRCXmasCTTp1qrvFVE1apSfKYqnGJQ3biw7wRLfdZM",
+        "slot": 102,
+        "block_timestamp": "2025-11-24T16:02:00+00:00",
+        "fee_lamports": 5000,
+        "fee_usd": "UNKNOWN",
+        "quote_usd": "UNKNOWN",
+        "usd_valuation": "UNKNOWN",
+        "native_sol_delta_lamports": "UNKNOWN",
+        "account_rent": "UNSUPPORTED",
+        "token_ownership": "PARTIAL_PRE_POST_OWNER_FIELD",
+        "swap_programs": [],
+        "evidence_kind": "LOCAL_FIXTURE",
+        "live_rpc": false,
+        "trade": false,
+        "copy_trading": false,
+        "direction": "TRANSFER_IN",
+        "mint": "HsprHxBRgiVaQdRf3TnKNuZZtaX9JUSPgMFdAkk6pump",
+        "token_qty": 40.0,
+        "reason": "token_delta_without_quote"
+      }
+    ],
+    "trade_count": 1,
+    "skipped": [
+      "failed",
+      "duplicate"
+    ],
+    "usd_valuation": "UNKNOWN",
+    "fee_usd": "UNKNOWN",
+    "performance_not_claimed": true
+  },
+  "wallet_discovery": {
+    "genuine_wallets": [],
+    "genuine_count": 0,
+    "rejected": [
+      {
+        "wallet": "3MTRCXmasCTTp1qrvFVE1apSfKYqnGJQ3biw7wRLfdZM",
+        "evidence_kind": "MOCK",
+        "valid_pubkey": true,
+        "reason": "not_genuine_collected_history"
+      },
+      {
+        "wallet": "not-a-wallet",
+        "evidence_kind": "GENUINE_PROVIDER",
+        "valid_pubkey": false,
+        "reason": "not_genuine_collected_history"
+      }
+    ],
+    "collection_triggered": false,
+    "live_rpc": false,
+    "copy_trading": false,
+    "mocked_displayed_as_genuine": false
+  },
+  "wallet_selection": {
+    "selected": "7iVCXQn4u6tiTEfNVqbWSEsRdEi69E9oYsSMiepuECwi",
+    "suitable": true,
+    "candidate_count": 356,
+    "observation_count": 13,
+    "earliest_block_timestamp": "2026-11-23T09:02:00Z",
+    "sources": [
+      "C:\\Users\\user\\Desktop\\curs\\memeHUNTERaI\\meme-hunter-ai\\data\\stage37_offline\\request_ledger.json",
+      "C:\\Users\\user\\Desktop\\curs\\memeHUNTERaI\\meme-hunter-ai\\data\\stage38_offline\\request_ledger.json"
+    ],
+    "discovery_source": "stored GeckoTerminal pool trades tx_from_address",
+    "pool": "5E3dXLXGwmTDCokA51WYYaKttjFZBwqCoyUHBUi5gt2m",
+    "selection_rule": "earliest block_timestamp, then address; not profit or frequency",
+    "ranked_by_profit": false,
+    "profitability_classification": "UNKNOWN",
+    "evidence_kind": "GENUINE_PROVIDER",
+    "history_collected": false
+  },
+  "trader_study": {
+    "stage": 45,
+    "ranking_by_total_profit_alone": false,
+    "automatic_discovery_objective": "identify public traders from provider evidence without customer wallet input",
+    "criteria": {
+      "consistently_profitable": "Closed lots after fees, with sample size and variance. Stage 44 cohort CONSISTENT_PROFITABLE requires repeated positive after-cost results, not one large gain.",
+      "early_entry": "Entry timestamp compared with the verified pool or narrative clock. A first tape print is not an early entry until that clock is known.",
+      "effective_exits": "Partial and full exits, remaining inventory, and whether exits occur before later adverse moves. One sell is not a strategy.",
+      "emerging_narratives": "Repeated early participation across separately verified narrative windows. One pool tape cannot establish this.",
+      "comparison_set": "Keep CONSISTENT_UNPROFITABLE, HIGH_VARIANCE, and INCOMPLETE_COST_BASIS wallets. Do not drop losers.",
+      "suspicious_or_coordinated": "Shared timing, shared funding patterns, and repeated identical routes. Flag as SUSPICIOUS_ACTIVITY for review. Do not copy them."
+    },
+    "current_limit": "The selected address is one observed pool-tape signer. It is not classified as profitable, early, or skilled.",
+    "copy_trading": false
+  },
+  "decoder_coverage": {
+    "native_sol": "PARTIAL",
+    "wsol": "PARTIAL",
+    "inner_instructions_and_cpi": "PARTIAL",
+    "multi_hop": "PARTIAL",
+    "token_ownership": "PARTIAL",
+    "account_rent": "UNSUPPORTED",
+    "partial_exits": "PARTIAL",
+    "multiple_entries": "PARTIAL_DOWNSTREAM",
+    "jupiter": "UNSUPPORTED",
+    "pump_fun": "PARTIAL",
+    "pumpswap": "PARTIAL",
+    "raydium": "PARTIAL",
+    "orca": "PARTIAL",
+    "meteora": "PARTIAL",
+    "notes": {
+      "native_sol": "Signer lamport delta is recorded when pre/post balances exist. It is not classified as a swap. Fee, rent, and transfers stay mixed.",
+      "wsol": "WSOL is a quote mint when its owner-field balance changes. Wrapped and native SOL are not reconciled.",
+      "inner_instructions_and_cpi": "Inner parsed instructions contribute mints only. Full CPI account decoding is not implemented.",
+      "multi_hop": "A parsed intermediate mint that is absent from the net owner delta is recorded as a hop. More than one non-quote net delta stays UNKNOWN.",
+      "token_ownership": "Uses pre/postTokenBalances owner only. Token-account owner resolution is not performed here.",
+      "account_rent": "No rent exemption or rent movement decoder.",
+      "partial_exits": "A remaining post balance on an identified SELL is marked partial. The event still carries the full transaction delta.",
+      "multiple_entries": "Each transaction yields one net delta. Repeated buys are stacked later by Stage 44 FIFO, and only when quote and fee USD are known.",
+      "jupiter": "No Jupiter program id is recognized in the local AMM map.",
+      "pump_fun": "Program id is recognized. Instruction layout is not decoded. Classification uses balance deltas plus program presence.",
+      "pumpswap": "Program id is recognized. Instruction layout is not decoded. Classification uses balance deltas plus program presence.",
+      "raydium": "AMM v4, CPMM, and CLMM ids are recognized. Instruction layouts are not decoded.",
+      "orca": "Whirlpool and Token Swap ids are recognized. Instruction layouts are not decoded.",
+      "meteora": "DLMM, AMM, and DAMM ids are recognized. Instruction layouts are not decoded.",
+      "not_a_swap": "Quote and token balance movement without a recognized AMM program stays UNKNOWN and trade=false."
+    }
+  },
+  "request_ledger": {
+    "stage": 45,
+    "status": "RESERVED",
+    "dispatched": false,
+    "attempt_count": 0,
+    "max_attempts": 6,
+    "manifest_sha256": "620421065cc21a80189ebb1de141562e2141ac56c2a59a7ece9707ba67757e83",
+    "wallet_selected": "7iVCXQn4u6tiTEfNVqbWSEsRdEi69E9oYsSMiepuECwi",
+    "endpoint": "https://api.mainnet-beta.solana.com",
+    "requests": [
+      {
+        "id": "S1",
+        "method": "RPC",
+        "name": "getSignaturesForAddress",
+        "limit": 20,
+        "commitment": "confirmed",
+        "pagination": "single page; before cursor not used in this bound",
+        "known_cost": "UNKNOWN"
+      },
+      {
+        "id": "S2",
+        "method": "RPC",
+        "name": "getTransaction",
+        "encoding": "jsonParsed",
+        "max": 5,
+        "maxSupportedTransactionVersion": 0,
+        "commitment": "confirmed",
+        "known_cost": "UNKNOWN"
+      }
+    ],
+    "live_rpc": false,
+    "known_cost": "UNKNOWN"
+  },
+  "trader_intelligence": {
+    "role": "secondary_research",
+    "genuine_histories": 0,
+    "can_override_opportunity_blockers": false,
+    "automatic_buy_sell": false,
+    "prepared": true,
+    "collection_triggered": false
+  },
+  "collection_manifest": {
+    "stage": 45,
+    "status": "AWAITING_LIVE_AUTHORIZATION",
+    "executed": false,
+    "dispatched": false,
+    "live_rpc": false,
+    "live_http": false,
+    "mode": "PAPER_ONLY",
+    "trading_authorized": false,
+    "executable_quote": false,
+    "copy_trading": false,
+    "wallet_selected": "7iVCXQn4u6tiTEfNVqbWSEsRdEi69E9oYsSMiepuECwi",
+    "wallet_discovery_source": "stored GeckoTerminal pool trades tx_from_address",
+    "wallet_selection_rule": "earliest block_timestamp, then address; not profit or frequency",
+    "wallet_profitability_classification": "UNKNOWN",
+    "rpc": {
+      "endpoint": "https://api.mainnet-beta.solana.com",
+      "configured_endpoint_matches_public_default": true,
+      "configured_endpoint_recorded": false
+    },
+    "required_operator_authorization": "CONFIRM_STAGE45_WALLET_HISTORY_RESEARCH_PILOT",
+    "spec_phrase_is_not_authorization": true,
+    "do_not_spend_stage34_or_stage43_remaining": true,
+    "known_cost": "UNKNOWN",
+    "request_parameters": {
+      "S1": [
+        "7iVCXQn4u6tiTEfNVqbWSEsRdEi69E9oYsSMiepuECwi",
+        {
+          "limit": 20,
+          "commitment": "confirmed"
+        }
+      ],
+      "S2": {
+        "encoding": "jsonParsed",
+        "maxSupportedTransactionVersion": 0,
+        "commitment": "confirmed",
+        "maximum_transactions": 5
+      }
+    },
+    "transaction_selection": "Sort S1 signatures by slot ascending, then signature ascending. Skip entries with err. Take the first 5.",
+    "sequence": [
+      {
+        "id": "S1",
+        "method": "RPC",
+        "name": "getSignaturesForAddress",
+        "limit": 20,
+        "commitment": "confirmed",
+        "pagination": "single page; before cursor not used in this bound",
+        "known_cost": "UNKNOWN"
+      },
+      {
+        "id": "S2",
+        "method": "RPC",
+        "name": "getTransaction",
+        "encoding": "jsonParsed",
+        "max": 5,
+        "maxSupportedTransactionVersion": 0,
+        "commitment": "confirmed",
+        "known_cost": "UNKNOWN"
+      }
+    ],
+    "max_rpc_calls": 6,
+    "note": "Manifest only. Stage 45 offline preflight does not dispatch.",
+    "manifest_sha256": "620421065cc21a80189ebb1de141562e2141ac56c2a59a7ece9707ba67757e83"
+  },
+  "product_vision": "docs/PRODUCT_VISION.md",
+  "chatbot": false
+}

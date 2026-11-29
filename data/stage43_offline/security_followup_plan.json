@@ -1,0 +1,22 @@
+{
+  "stage": "future_bounded_security_investigation",
+  "rpc_in_stage43": false,
+  "missing_security_is_not_safe": true,
+  "checks": [
+    "mint_authority",
+    "freeze_authority",
+    "holder_concentration",
+    "developer_activity",
+    "liquidity_risks",
+    "manipulation_indicators"
+  ],
+  "proposed_future_requests": [
+    {
+      "purpose": "on-chain mint/freeze authority",
+      "provider": "solana_rpc",
+      "authorized_in_stage43": false,
+      "note": "Requires a later bounded RPC manifest. Not dispatched here."
+    }
+  ],
+  "known_cost": "UNKNOWN"
+}

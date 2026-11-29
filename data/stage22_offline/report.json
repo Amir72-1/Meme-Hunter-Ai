@@ -1,0 +1,640 @@
+{
+  "stage": 22,
+  "offline_only": true,
+  "live_rpc": false,
+  "live_http": false,
+  "production_writes": false,
+  "buy_sell": false,
+  "scheduler": false,
+  "fastapi_lifespan_started": false,
+  "executable_quote": false,
+  "paper_fee_bps_unchanged": 30.0,
+  "paper_slippage_bps_unchanged": 50.0,
+  "sdk": {
+    "ok": true,
+    "path": "C:\\Users\\user\\Desktop\\curs\\memeHUNTERaI\\meme-hunter-ai\\vendor\\pump-fun-pump-swap-sdk\\PROVENANCE.json",
+    "package": "@pump-fun/pump-swap-sdk",
+    "publisher": "Pump Fun",
+    "pinned_version": "2.1.0",
+    "license": "MIT",
+    "dist_integrity": "sha512-O0ulb5In/pMzxpcWIkzU17N27HQNZhGGof4fhgXZUkRj/vDbrZsDrViNoouhR52bvtfRf61e/bSvEg/h+35ueA==",
+    "dist_shasum": "e24bd9444314f28d3a39f68a360bed566c60dc61",
+    "tarball_sha256": "1ef56832347f06653acf154d8e2072f1bfc9343f0e6c203cf4517bb1948e8865",
+    "gitHead": "0bc59090bbd0b8d6c27b8df72d52e30bfc069c3b",
+    "github_public_clone": false,
+    "npm_install_run": false,
+    "install_scripts_executed": false,
+    "copied_upstream_source": true,
+    "idl_copied": false,
+    "mismatches": [],
+    "tarball_ok": true,
+    "executable_quote": false,
+    "on_chain_proof": false
+  },
+  "fee_findings": {
+    "lp": "Independent ceil on the quote amount that prices the swap (buy net or sell gross).",
+    "protocol": "Independent ceil on the same amount. v2 retains un-swept remainder in Pool.protocolFees.",
+    "creator": "Independent ceil unless coinCreator is default pubkey (then 0).",
+    "buyback": "Slice of protocol fee paid in-trade; not a fourth computeFeesBps field.",
+    "dynamic_tiers": "Canonical SOL-like pools use FeeConfig.feeTiers by market cap; non-canonical use flatFees.",
+    "rounding": "ceilDiv(amount * bps, 10000) per component; not a single combined ceil.",
+    "buy_quote_in": "floor(quote * 10000 / (10000+totalFeeBps)) then shave; AMM uses net-1.",
+    "three_fields_need_not_equal_effective_fee": true,
+    "on_chain_proof": false,
+    "evidence": "Official SDK reference"
+  },
+  "virtual_reserves": {
+    "status": "OK",
+    "reject_reason": null,
+    "effective_quote_reserves": 1183436815012,
+    "real_quote_liquidity": 1165852309700,
+    "boost_sigma": 17584505312,
+    "virtual_quote_reserves": 17521351857,
+    "unknown_not_coerced_to_zero": true,
+    "production_quote_path_modified": false,
+    "evidence": "Official SDK reference"
+  },
+  "stage18_pool": {
+    "status": "INSPECTED",
+    "reject_reason": "UNKNOWN_TRAILING_FIELDS",
+    "data_len": 301,
+    "pool_size_sdk": 287,
+    "pool_account_new_size": 301,
+    "unknown_trailing_bytes": 14,
+    "canonical_pump_pool": true,
+    "pool_authority_pda": "8CW4bxSMm3gLCdWgW8qSqTbQkm3jQug4xe1nmmdoCUhY",
+    "fields": {
+      "creator": "8CW4bxSMm3gLCdWgW8qSqTbQkm3jQug4xe1nmmdoCUhY",
+      "base_mint": "HsprHxBRgiVaQdRf3TnKNuZZtaX9JUSPgMFdAkk6pump",
+      "quote_mint": "So11111111111111111111111111111111111111112",
+      "coin_creator": "5MVneCfDge5vtf4C7QZmczCJbBB8vfvDbMqvopvkBLJm",
+      "virtual_quote_reserves": 17521351857,
+      "creator_fee_bps": 0,
+      "is_mayhem_mode": false,
+      "is_cashback_coin": false,
+      "is_holder_reward": false,
+      "protocol_fees": 3007313,
+      "creator_fees": 60146142
+    },
+    "cannot_establish": [
+      "FeeConfig account bytes (not in the six-account snapshot)",
+      "base mint supply (mint account in snapshot is not decoded as supply for market cap)",
+      "meaning of 14 bytes after offset 287 on the 301-byte pool",
+      "whether v1 or v2 trade instructions would execute",
+      "Token-2022 transfer fee on this pool (quote is WSOL)"
+    ],
+    "same_slot": null
+  },
+  "stage18_global_config": {
+    "status": "INSPECTED",
+    "reject_reason": null,
+    "data_len": 949,
+    "lp_fee_basis_points": 20,
+    "protocol_fee_basis_points": 5,
+    "coin_creator_fee_basis_points": 5,
+    "buyback_basis_points": 5000,
+    "creator_fee_configurable": true,
+    "boost_enabled": true
+  },
+  "reference_tests": [
+    {
+      "id": "tiny_buy_quote_in",
+      "evidence": "Official SDK reference",
+      "result": {
+        "base": -2,
+        "internal_quote_without_fees": 0,
+        "lp_fee": 0,
+        "protocol_fee": 0,
+        "coin_creator_fee": 0,
+        "effective_quote_reserve": 1000000000,
+        "input_amount_minus_one": -1,
+        "evidence": "Official SDK reference",
+        "executable_quote": false
+      }
+    },
+    {
+      "id": "independent_vs_combined_ceil",
+      "evidence": "Official SDK reference",
+      "independent_sum": 30000,
+      "combined_one_ceil": 30000,
+      "equal": true
+    },
+    {
+      "id": "ordinary_buy_then_sell",
+      "evidence": "Official SDK reference",
+      "buy": {
+        "base": 9871664,
+        "internal_quote_without_fees": 9970087,
+        "lp_fee": 19941,
+        "protocol_fee": 4986,
+        "coin_creator_fee": 4986,
+        "effective_quote_reserve": 1000000000,
+        "input_amount_minus_one": 9970086,
+        "evidence": "Official SDK reference",
+        "executable_quote": false
+      },
+      "sell": {
+        "ui_quote": 9940172,
+        "internal_quote_amount_out": 9970085,
+        "lp_fee": 19941,
+        "protocol_fee": 4986,
+        "coin_creator_fee": 4986,
+        "effective_quote_reserve": 1009970087,
+        "evidence": "Official SDK reference",
+        "executable_quote": false
+      }
+    },
+    {
+      "id": "large_buy_quote_in",
+      "evidence": "Official SDK reference",
+      "result": {
+        "base": 199600796,
+        "internal_quote_without_fees": 249376557,
+        "lp_fee": 498754,
+        "protocol_fee": 124689,
+        "coin_creator_fee": 0,
+        "effective_quote_reserve": 1000000000,
+        "input_amount_minus_one": 249376556,
+        "evidence": "Official SDK reference",
+        "executable_quote": false
+      }
+    },
+    {
+      "id": "positive_virtual_reserves",
+      "evidence": "Official SDK reference",
+      "result": {
+        "base": 9876051,
+        "internal_quote_without_fees": 9975061,
+        "lp_fee": 19951,
+        "protocol_fee": 4988,
+        "coin_creator_fee": 0,
+        "effective_quote_reserve": 1000050000,
+        "input_amount_minus_one": 9975060,
+        "evidence": "Official SDK reference",
+        "executable_quote": false
+      }
+    },
+    {
+      "id": "negative_virtual_reserves",
+      "evidence": "Official SDK reference",
+      "result": {
+        "base": 9877029,
+        "internal_quote_without_fees": 9975061,
+        "lp_fee": 19951,
+        "protocol_fee": 4988,
+        "coin_creator_fee": 0,
+        "effective_quote_reserve": 999950000,
+        "input_amount_minus_one": 9975060,
+        "evidence": "Official SDK reference",
+        "executable_quote": false
+      }
+    },
+    {
+      "id": "exact_base_out_buy",
+      "evidence": "Official SDK reference",
+      "result": {
+        "internal_quote_amount": 1001,
+        "ui_quote": 1005,
+        "lp_fee": 3,
+        "protocol_fee": 1,
+        "coin_creator_fee": 0,
+        "effective_quote_reserve": 1000000000,
+        "evidence": "Official SDK reference",
+        "executable_quote": false
+      }
+    },
+    {
+      "id": "exact_quote_in_fee_split",
+      "evidence": "Official SDK reference",
+      "result": {
+        "net_quote_for_swap": 9970087,
+        "lp_fee": 19941,
+        "protocol_fee": 4986,
+        "coin_creator_fee": 4986
+      }
+    },
+    {
+      "id": "exact_quote_out_sell",
+      "evidence": "Official SDK reference",
+      "result": {
+        "internal_raw_quote": 5012532,
+        "base": 5037785,
+        "evidence": "Official SDK reference",
+        "executable_quote": false
+      }
+    },
+    {
+      "id": "dynamic_fee_tiers",
+      "evidence": "Official SDK reference",
+      "below_first": "SdkFees(lp_fee_bps=15, protocol_fee_bps=5, creator_fee_bps=5)",
+      "mid": "SdkFees(lp_fee_bps=20, protocol_fee_bps=5, creator_fee_bps=5)",
+      "last": "SdkFees(lp_fee_bps=15, protocol_fee_bps=2, creator_fee_bps=3)"
+    },
+    {
+      "id": "fee_retention_and_sweeps",
+      "evidence": "Official documentation",
+      "protocol_and_creator_stay_in_vault_until_sweep": true,
+      "lp_stays_in_reserves_on_sell": true,
+      "buyback_is_protocol_slice_not_fourth_bps": true
+    },
+    {
+      "id": "token_2022_transfer_fees",
+      "evidence": "Official SDK reference",
+      "supported_in_fee_helpers": false,
+      "status": "UNVERIFIED",
+      "note": "SDK pricing uses raw amounts; transfer-fee extension is not applied in fee()/buy/sell."
+    },
+    {
+      "id": "unknown_virtual_not_zero",
+      "evidence": "MHA-generated fixture",
+      "result": "MISSING_VIRTUAL_QUOTE_RESERVES"
+    }
+  ],
+  "historical_simulation": {
+    "status": "COMPARED_WITH_GLOBALCONFIG_FALLBACK",
+    "on_chain_fee_schedule": {
+      "status": "BLOCKED",
+      "reason": "Stage 18 snapshot has no FeeConfig account and no base mint supply; dynamic tiers cannot be priced.",
+      "missing_inputs": [
+        "FeeConfig",
+        "base_mint_supply"
+      ],
+      "network_fee": "UNKNOWN",
+      "priority_fee": "UNKNOWN",
+      "executable_quote": false,
+      "evidence": "Official SDK reference"
+    },
+    "rows": [
+      {
+        "quote_in_wsol": "0.01",
+        "status": "COMPARED",
+        "previous_mha_buy_base_ui": "303.846744",
+        "sdk_buy_base_ui": "299.350767",
+        "buy_abs_diff": "-4.495977",
+        "buy_pct_diff": "-1.479685758949584136402659625",
+        "previous_mha_sell_quote_ui": "0.009940089",
+        "sdk_sell_quote_ui": "0.009940172",
+        "sell_abs_diff": "8.3E-8",
+        "sell_pct_diff": "0.0008350025839808878974826080531",
+        "explanation": "MHA charges independent ceils on gross quote-in then floors the AMM. SDK buyQuoteInput floors net = quote*10000/(10000+totalFeeBps), independent-ceils on net, shaves to budget, then AMM-inputs net-1 against vault+virtual. FeeConfig/mint-supply missing so this uses GlobalConfig 20/5/5 fallback only.",
+        "network_fee": "UNKNOWN",
+        "priority_fee": "UNKNOWN",
+        "executable_quote": false,
+        "evidence": "Official SDK reference",
+        "fee_config": "null_globalconfig_fallback",
+        "virtual_quote_reserves": 17521351857,
+        "fee_buckets_total": 63153455
+      },
+      {
+        "quote_in_wsol": "0.05",
+        "status": "COMPARED",
+        "previous_mha_buy_base_ui": "1519.181759",
+        "sdk_buy_base_ui": "1496.703879",
+        "buy_abs_diff": "-22.477880",
+        "buy_pct_diff": "-1.479604390115639875847140158",
+        "previous_mha_sell_quote_ui": "0.049700449",
+        "sdk_sell_quote_ui": "0.049700892",
+        "sell_abs_diff": "4.43E-7",
+        "sell_pct_diff": "0.0008913400359823711049371002664",
+        "explanation": "MHA charges independent ceils on gross quote-in then floors the AMM. SDK buyQuoteInput floors net = quote*10000/(10000+totalFeeBps), independent-ceils on net, shaves to budget, then AMM-inputs net-1 against vault+virtual. FeeConfig/mint-supply missing so this uses GlobalConfig 20/5/5 fallback only.",
+        "network_fee": "UNKNOWN",
+        "priority_fee": "UNKNOWN",
+        "executable_quote": false,
+        "evidence": "Official SDK reference",
+        "fee_config": "null_globalconfig_fallback",
+        "virtual_quote_reserves": 17521351857,
+        "fee_buckets_total": 63153455
+      },
+      {
+        "quote_in_wsol": "0.10",
+        "status": "COMPARED",
+        "previous_mha_buy_base_ui": "3038.233621",
+        "sdk_buy_base_ui": "2993.281767",
+        "buy_abs_diff": "-44.951854",
+        "buy_pct_diff": "-1.479539087754700348633920933",
+        "previous_mha_sell_quote_ui": "0.099400899",
+        "sdk_sell_quote_ui": "0.09940179",
+        "sell_abs_diff": "8.91E-7",
+        "sell_pct_diff": "0.0008963701626078854679171463027",
+        "explanation": "MHA charges independent ceils on gross quote-in then floors the AMM. SDK buyQuoteInput floors net = quote*10000/(10000+totalFeeBps), independent-ceils on net, shaves to budget, then AMM-inputs net-1 against vault+virtual. FeeConfig/mint-supply missing so this uses GlobalConfig 20/5/5 fallback only.",
+        "network_fee": "UNKNOWN",
+        "priority_fee": "UNKNOWN",
+        "executable_quote": false,
+        "evidence": "Official SDK reference",
+        "fee_config": "null_globalconfig_fallback",
+        "virtual_quote_reserves": 17521351857,
+        "fee_buckets_total": 63153455
+      },
+      {
+        "quote_in_wsol": "0.25",
+        "status": "COMPARED",
+        "previous_mha_buy_base_ui": "7594.60999",
+        "sdk_buy_base_ui": "7482.259037",
+        "buy_abs_diff": "-112.350953",
+        "buy_pct_diff": "-1.479351186538019972767554848",
+        "previous_mha_sell_quote_ui": "0.248502249",
+        "sdk_sell_quote_ui": "0.24850448",
+        "sell_abs_diff": "0.000002231",
+        "sell_pct_diff": "0.0008977785951546861050742442174",
+        "explanation": "MHA charges independent ceils on gross quote-in then floors the AMM. SDK buyQuoteInput floors net = quote*10000/(10000+totalFeeBps), independent-ceils on net, shaves to budget, then AMM-inputs net-1 against vault+virtual. FeeConfig/mint-supply missing so this uses GlobalConfig 20/5/5 fallback only.",
+        "network_fee": "UNKNOWN",
+        "priority_fee": "UNKNOWN",
+        "executable_quote": false,
+        "evidence": "Official SDK reference",
+        "fee_config": "null_globalconfig_fallback",
+        "virtual_quote_reserves": 17521351857,
+        "fee_buckets_total": 63153455
+      }
+    ],
+    "executable_quote": false
+  },
+  "compatibility": {
+    "counts": {
+      "VERIFIED": 7,
+      "DOCUMENTED_BUT_NOT_LIVE_VERIFIED": 18,
+      "UNVERIFIED": 3,
+      "UNSUPPORTED": 3
+    },
+    "any_verified_program_rule": true,
+    "allows_executable_quote": false,
+    "executable_quote": false,
+    "reason": "SDK 2.1.0 documents fee rounding and signed virtual reserves. Stage 18 still lacks FeeConfig and mint supply. Executable quotes stay disabled.",
+    "rules": {
+      "global_config.account_discriminator": {
+        "status": "VERIFIED",
+        "source": "https://raw.githubusercontent.com/pump-fun/pump-public-docs/bc35796152027d2744ca02066d305438e34b67e7/idl/pump_amm.json",
+        "version": "bc35796152027d2744ca02066d305438e34b67e7",
+        "provenance": "IDL account discriminator [149,8,156,202,160,252,176,217] matches sha256(b'account:GlobalConfig')[:8] and Stage 18.",
+        "notes": "Official pump_amm.json + live prefix.",
+        "executable_quote": false
+      },
+      "global_config.account_size": {
+        "status": "VERIFIED",
+        "source": "https://raw.githubusercontent.com/pump-fun/pump-public-docs/bc35796152027d2744ca02066d305438e34b67e7/idl/pump_amm.json",
+        "version": "bc35796152027d2744ca02066d305438e34b67e7",
+        "provenance": "Official sequential layout is 949 bytes; Stage 18 account is 949.",
+        "notes": "Live size matches the current IDL type, including boost and creator-fee-config fields.",
+        "executable_quote": false
+      },
+      "global_config.field_offsets_and_types": {
+        "status": "VERIFIED",
+        "source": "https://raw.githubusercontent.com/pump-fun/pump-public-docs/bc35796152027d2744ca02066d305438e34b67e7/idl/pump_amm.json",
+        "version": "bc35796152027d2744ca02066d305438e34b67e7",
+        "provenance": "Field order taken from idl/pump_amm.json type globalConfig. IDL file not copied (license UNDECLARED).",
+        "notes": "Decode of Stage 18 bytes against that order.",
+        "executable_quote": false
+      },
+      "global_config.fee_parameters": {
+        "status": "VERIFIED",
+        "source": "https://raw.githubusercontent.com/pump-fun/pump-public-docs/bc35796152027d2744ca02066d305438e34b67e7/idl/pump_amm.json",
+        "version": "bc35796152027d2744ca02066d305438e34b67e7",
+        "provenance": "lp/protocol/creator u64 fields at official offsets; slot-bound admin-updatable values.",
+        "notes": "Not immortal constants.",
+        "executable_quote": false
+      },
+      "global_config.fee_recipients": {
+        "status": "VERIFIED",
+        "source": "https://raw.githubusercontent.com/pump-fun/pump-public-docs/bc35796152027d2744ca02066d305438e34b67e7/idl/pump_amm.json",
+        "version": "bc35796152027d2744ca02066d305438e34b67e7",
+        "provenance": "protocol_fee_recipients pubkey[8] in official type; Stage 18 decode populated eight keys.",
+        "notes": "README also lists an example set; rotation docs exist separately.",
+        "executable_quote": false
+      },
+      "global_config.dynamic_fee_configuration": {
+        "status": "DOCUMENTED_BUT_NOT_LIVE_VERIFIED",
+        "source": "https://raw.githubusercontent.com/pump-fun/pump-public-docs/bc35796152027d2744ca02066d305438e34b67e7/idl/pump_amm.json",
+        "version": "bc35796152027d2744ca02066d305438e34b67e7",
+        "provenance": "FEE_PROGRAM_README.md documents market-cap tiers for canonical pools when FeeConfig is present.",
+        "notes": "Not confirmed that GATO used FeeConfig at slot 472553429.",
+        "executable_quote": false
+      },
+      "global_config.additional_swap_fields": {
+        "status": "VERIFIED",
+        "source": "https://raw.githubusercontent.com/pump-fun/pump-public-docs/bc35796152027d2744ca02066d305438e34b67e7/idl/pump_amm.json",
+        "version": "bc35796152027d2744ca02066d305438e34b67e7",
+        "provenance": "Post-321-byte fields are named in the official type, not guessed from unexplained bytes.",
+        "notes": "buyback, mayhem, cashback, boost, creator-fee-config.",
+        "executable_quote": false
+      },
+      "global_config.deployed_program_compatibility": {
+        "status": "VERIFIED",
+        "source": "https://raw.githubusercontent.com/pump-fun/pump-public-docs/bc35796152027d2744ca02066d305438e34b67e7/idl/pump_amm.json",
+        "version": "bc35796152027d2744ca02066d305438e34b67e7",
+        "provenance": "Program ID, discriminator, and 949-byte size match the pinned IDL type.",
+        "notes": "Swap integer math is a separate rule.",
+        "executable_quote": false
+      },
+      "global_config.tail_unused_assumption": {
+        "status": "UNSUPPORTED",
+        "source": "https://raw.githubusercontent.com/pump-fun/pump-public-docs/bc35796152027d2744ca02066d305438e34b67e7/idl/pump_amm.json",
+        "version": "bc35796152027d2744ca02066d305438e34b67e7",
+        "provenance": "Official type occupies the full 949 bytes. Claiming unused tail is false.",
+        "notes": "Those bytes are documented fields, not padding.",
+        "executable_quote": false
+      },
+      "fees.lp_fees": {
+        "status": "DOCUMENTED_BUT_NOT_LIVE_VERIFIED",
+        "source": "@pump-fun/pump-swap-sdk@2.1.0",
+        "version": "2.1.0",
+        "provenance": "LP fee ceil on quote-in (buy) or quote-out (sell). Sell LP stays in reserves.",
+        "notes": "Not live-traced on GATO.",
+        "executable_quote": false
+      },
+      "fees.protocol_fees": {
+        "status": "DOCUMENTED_BUT_NOT_LIVE_VERIFIED",
+        "source": "@pump-fun/pump-swap-sdk@2.1.0",
+        "version": "2.1.0",
+        "provenance": "Protocol fee independent ceil. v2 accrues in Pool.protocolFees; buyback is a slice paid in-trade.",
+        "notes": "buyback_basis_points is not a fourth swap bps in computeFeesBps.",
+        "executable_quote": false
+      },
+      "fees.creator_fees": {
+        "status": "DOCUMENTED_BUT_NOT_LIVE_VERIFIED",
+        "source": "@pump-fun/pump-swap-sdk@2.1.0",
+        "version": "2.1.0",
+        "provenance": "Zero when coinCreator is the default pubkey; else independent ceil.",
+        "notes": "Canonical + FeeConfig tiers can replace GlobalConfig creator bps.",
+        "executable_quote": false
+      },
+      "fees.buy_side_fees": {
+        "status": "DOCUMENTED_BUT_NOT_LIVE_VERIFIED",
+        "source": "pump-fun/pump-public-docs PUMP_SWAP_README.md / PUMP_SWAP_CREATOR_FEE_README.md / FEE_PROGRAM_README.md",
+        "version": null,
+        "provenance": "README: fees on buy and sell, not deposit/withdraw.",
+        "notes": "buy is exact-base-out; MHA helper is quote-in.",
+        "executable_quote": false
+      },
+      "fees.sell_side_fees": {
+        "status": "DOCUMENTED_BUT_NOT_LIVE_VERIFIED",
+        "source": "pump-fun/pump-public-docs PUMP_SWAP_README.md / PUMP_SWAP_CREATOR_FEE_README.md / FEE_PROGRAM_README.md",
+        "version": null,
+        "provenance": "README: fees on sell.",
+        "notes": "sell is exact-base-in / minQuoteOut.",
+        "executable_quote": false
+      },
+      "fees.fee_rounding": {
+        "status": "DOCUMENTED_BUT_NOT_LIVE_VERIFIED",
+        "source": "@pump-fun/pump-swap-sdk@2.1.0",
+        "version": "2.1.0",
+        "provenance": "util.ts fee() = ceilDiv(amount * bps, 10000); independent per LP/protocol/creator.",
+        "notes": "SDK reference, not live instruction trace. buy.ts comment saying floor is wrong vs util.ts.",
+        "executable_quote": false
+      },
+      "fees.fee_ordering": {
+        "status": "DOCUMENTED_BUT_NOT_LIVE_VERIFIED",
+        "source": "@pump-fun/pump-swap-sdk@2.1.0",
+        "version": "2.1.0",
+        "provenance": "Independent ceils on the same net/gross quote, then optional shave so net+fees fit the budget.",
+        "notes": "Not sequential remaining. Combined bps only estimates net via floor(quote*10000/(10000+total)).",
+        "executable_quote": false
+      },
+      "fees.creator_fee_eligibility": {
+        "status": "DOCUMENTED_BUT_NOT_LIVE_VERIFIED",
+        "source": "@pump-fun/pump-swap-sdk@2.1.0",
+        "version": "2.1.0",
+        "provenance": "isPumpPool = pool.creator == pump pool-authority PDA(baseMint).",
+        "notes": "FeeConfig account was not in the Stage 18 snapshot.",
+        "executable_quote": false
+      },
+      "fees.fee_recipient_accounting": {
+        "status": "DOCUMENTED_BUT_NOT_LIVE_VERIFIED",
+        "source": "@pump-fun/pump-swap-sdk@2.1.0",
+        "version": "2.1.0",
+        "provenance": "v2: protocolFees+creatorFees in pool; sweeps later. Buyback paid during trade from protocol slice.",
+        "notes": "Recipient selection uses Math.random in SDK helpers; not used here.",
+        "executable_quote": false
+      },
+      "fees.lp_fee_retention_in_reserves": {
+        "status": "DOCUMENTED_BUT_NOT_LIVE_VERIFIED",
+        "source": "@pump-fun/pump-swap-sdk@2.1.0",
+        "version": "2.1.0",
+        "provenance": "sellAmounts: LP remains; protocol+creator leave user proceeds. v2 keeps those in vault buckets.",
+        "notes": "",
+        "executable_quote": false
+      },
+      "fees.independent_fee_ceilings": {
+        "status": "DOCUMENTED_BUT_NOT_LIVE_VERIFIED",
+        "source": "@pump-fun/pump-swap-sdk@2.1.0",
+        "version": "2.1.0",
+        "provenance": "Each of lp/protocol/creator uses fee() separately on the same amount.",
+        "notes": "Sums can exceed combined-bps ceil; exact-quote-in shaves the net.",
+        "executable_quote": false
+      },
+      "fees.combined_fee_ceiling": {
+        "status": "UNSUPPORTED",
+        "source": "@pump-fun/pump-swap-sdk@2.1.0",
+        "version": "2.1.0",
+        "provenance": "SDK does not charge a single combined ceil as the three fee amounts.",
+        "notes": "Do not assume 20+5+5 independent ceils equal one 30 bps ceil in all sizes.",
+        "executable_quote": false
+      },
+      "fees.sequential_fee_deductions": {
+        "status": "UNSUPPORTED",
+        "source": "@pump-fun/pump-swap-sdk@2.1.0",
+        "version": "2.1.0",
+        "provenance": "SDK does not apply fees sequentially on remaining quote.",
+        "notes": "",
+        "executable_quote": false
+      },
+      "swap.constant_product": {
+        "status": "DOCUMENTED_BUT_NOT_LIVE_VERIFIED",
+        "source": "pump-fun/pump-public-docs PUMP_SWAP_README.md",
+        "version": null,
+        "provenance": "README: PumpSwap is a constant-product AMM. No integer x*y=k vector is published in the pin.",
+        "notes": "MHA floor division is not official.",
+        "executable_quote": false
+      },
+      "swap.integer_arithmetic": {
+        "status": "DOCUMENTED_BUT_NOT_LIVE_VERIFIED",
+        "source": "@pump-fun/pump-swap-sdk@2.1.0",
+        "version": "2.1.0",
+        "provenance": "Constant product with BN.div floor; buy exact-base-out uses ceilDiv; buyQuoteInput subtracts 1 lamport before AMM.",
+        "notes": "Not on-chain proof.",
+        "executable_quote": false
+      },
+      "swap.reserve_updates": {
+        "status": "DOCUMENTED_BUT_NOT_LIVE_VERIFIED",
+        "source": "@pump-fun/pump-swap-sdk@2.1.0",
+        "version": "2.1.0",
+        "provenance": "Pricing uses vault + signed virtual_quote_reserves. Liquidity = vault - protocolFees - creatorFees.",
+        "notes": "Stage 18 GATO pool is 301 bytes; IDL/SDK POOL_SIZE is 287.",
+        "executable_quote": false
+      },
+      "swap.token_decimals": {
+        "status": "UNVERIFIED",
+        "source": "pump-fun/pump-public-docs PUMP_SWAP_README.md",
+        "version": null,
+        "provenance": "Not specified in pinned markdown.",
+        "notes": "MHA ROUND_DOWN to atoms.",
+        "executable_quote": false
+      },
+      "swap.rounding_direction": {
+        "status": "DOCUMENTED_BUT_NOT_LIVE_VERIFIED",
+        "source": "@pump-fun/pump-swap-sdk@2.1.0",
+        "version": "2.1.0",
+        "provenance": "Fees ceil; AMM quotients floor except buyBaseInput quote_in and sellQuoteInput inverses which ceilDiv.",
+        "notes": "",
+        "executable_quote": false
+      },
+      "swap.minimum_output_rules": {
+        "status": "DOCUMENTED_BUT_NOT_LIVE_VERIFIED",
+        "source": "pump-fun/pump-public-docs PUMP_SWAP_README.md",
+        "version": null,
+        "provenance": "buy(baseOut, maxQuoteIn); sell(baseIn, minQuoteOut).",
+        "notes": "MHA simulates quote-in, which maps to a different instruction helper.",
+        "executable_quote": false
+      },
+      "swap.buy_sell_asymmetry": {
+        "status": "DOCUMENTED_BUT_NOT_LIVE_VERIFIED",
+        "source": "@pump-fun/pump-swap-sdk@2.1.0",
+        "version": "2.1.0",
+        "provenance": "buyBaseInput exact-base-out; buyQuoteInput exact-quote-in with net-1; sellBaseInput exact-base-in.",
+        "notes": "MHA production path is quote-in round-trip without the SDK net-1 term.",
+        "executable_quote": false
+      },
+      "swap.token_2022_transfer_fees": {
+        "status": "UNVERIFIED",
+        "source": "@pump-fun/pump-swap-sdk@2.1.0",
+        "version": "2.1.0",
+        "provenance": "Pricing helpers operate on raw amounts. Transfer-fee withholding is not in fee()/buy/sell helpers.",
+        "notes": "UNKNOWN",
+        "executable_quote": false
+      },
+      "swap.unsupported_pool_versions": {
+        "status": "UNVERIFIED",
+        "source": "pump-fun/pump-public-docs PUMP_SWAP_README.md",
+        "version": null,
+        "provenance": "README: shorter pools omit appended fields (read as 0/false). MHA discriminator reject is local policy.",
+        "notes": "Not an official version table.",
+        "executable_quote": false
+      }
+    },
+    "sdk_parity_is_not_onchain_proof": true
+  },
+  "production_simulator_sha256_before": "cf0250f79e74e8980f30e3dedf3e9cda638d9318266e8447460af946fb8dc840",
+  "production_simulator_sha256_after": "cf0250f79e74e8980f30e3dedf3e9cda638d9318266e8447460af946fb8dc840",
+  "production_simulator_modified": false,
+  "stage18_ledger_sha256": "baceede5275a99385863585b56987a5ee3f292734156e344e362355f2a395f13",
+  "stage18_report_sha256": "21373e68df87b9491ab818c94a1195994d8bde911d9aef9d2e3dd72591c1601b",
+  "stage18_files_rewritten": false,
+  "gato_readonly": {
+    "token_lookup_column": "token_address",
+    "gato_found": true,
+    "gato_quantity": "4.911132323928662266",
+    "paper_orders": 1,
+    "paper_market_quotes": 3,
+    "production_writes": false
+  },
+  "catalog_fingerprint": {
+    "database_url_scheme": "sqlite",
+    "resolved_path": "C:\\Users\\user\\Desktop\\curs\\memeHUNTERaI\\meme-hunter-ai\\meme_hunter.db",
+    "filename": "meme_hunter.db",
+    "exists": true,
+    "size_bytes": 76046336,
+    "mtime_epoch": 1795207868.5419674,
+    "protected_catalog": true,
+    "ephemeral_test_database": false,
+    "note": "Relative sqlite URLs resolve against the process working directory."
+  },
+  "sdk_parity_is_not_onchain_proof": true
+}

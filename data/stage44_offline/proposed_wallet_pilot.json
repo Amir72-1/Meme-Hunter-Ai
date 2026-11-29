@@ -1,0 +1,29 @@
+{
+  "stage": 45,
+  "executed": false,
+  "required_operator_authorization": "CONFIRM_STAGE45_WALLET_HISTORY_RESEARCH_PILOT",
+  "spec_phrase_is_not_authorization": true,
+  "do_not_spend_stage34_or_stage43_remaining": true,
+  "max_http_or_rpc_calls": "UNKNOWN",
+  "proposed_sequence": [
+    {
+      "id": "S1",
+      "method": "RPC",
+      "name": "getSignaturesForAddress",
+      "purpose": "list recent signatures for one MOCK-to-genuine validated public wallet after operator picks it",
+      "limit": 20,
+      "known_cost": "UNKNOWN"
+    },
+    {
+      "id": "S2",
+      "method": "RPC",
+      "name": "getTransaction",
+      "purpose": "decode up to 5 signatures with blockTime",
+      "max": 5,
+      "known_cost": "UNKNOWN"
+    }
+  ],
+  "no_private_keys": true,
+  "copy_trading": false,
+  "note": "Not dispatched in Stage 44. Stage 43 leftover GET and Stage 34 leftover GET stay unspent."
+}

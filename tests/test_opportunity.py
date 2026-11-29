@@ -215,6 +215,7 @@ def test_confirmed_security_penalty() -> None:
     risk = TokenRiskAssessment(
         token_id=1,
         scanned_at=NOW,
+        observed_at=NOW,
         status="scored",
         observed_risk=80,
         observed_risk_band="critical",
@@ -240,7 +241,7 @@ def test_confirmed_security_penalty() -> None:
         max(0.0, result.positive_opportunity_score - 16.0), abs=0.11
     )
     security = next(item for item in result.components if item.name == SECURITY)
-    assert security.status == "CONFIRMED"
+    assert security.status == "CONFIRMED_CURRENT"
 
 
 def test_unknown_and_low_confidence_security_are_not_confirmed_penalties() -> None:
@@ -253,6 +254,7 @@ def test_unknown_and_low_confidence_security_are_not_confirmed_penalties() -> No
     weak_risk = TokenRiskAssessment(
         token_id=1,
         scanned_at=NOW,
+        observed_at=NOW,
         status="scored",
         observed_risk=None,
         risk_score=75,

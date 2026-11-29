@@ -8,6 +8,12 @@ from typing import Any
 
 from app.config import Settings
 from app.services.dexscreener_client import SOLANA_CHAIN_ID
+from app.timeutil import as_utc, utc_now
+
+DEX_PROVIDER_TS_KEYS = ("updatedAt", "priceTimestamp", "lastTradeTimestamp", "timestamp")
+NOT_PROVIDER_OBSERVATION_KEYS = ("pairCreatedAt", "pool_created_at", "createdAt")
+CLOCK_PROVIDER = "PROVIDER_TIMESTAMP"
+CLOCK_INGEST_ONLY = "INGEST_CLOCK_ONLY"
 
 SOURCE_PROFILE = "profile"
 SOURCE_BOOST_LATEST = "boost_latest"
@@ -52,6 +58,12 @@ class NormalizedMarket:
     filter_status: str
     filter_reasons: str
     snapshot_at: datetime
+    provider_name: str | None = None
+    provider_observation_time: datetime | None = None
+    provider_retrieved_at: datetime | None = None
+    ingested_at: datetime | None = None
+    observation_time_source: str | None = None
+    provider_timestamp_raw: str | None = None
 
 
 def extract_solana_addresses(
@@ -164,6 +176,9 @@ def normalize_pair(
         now=snapshot_at or datetime.now(timezone.utc),
     )
     sources = ",".join(sorted(discovered.sources)) or SOURCE_PROFILE
+    retrieved = as_utc(snapshot_at) or utc_now()
+    provider_at, provider_raw = extract_provider_timestamp(pair)
+    source = CLOCK_PROVIDER if provider_at is not None else CLOCK_INGEST_ONLY
 
     return NormalizedMarket(
         token_address=token_address,
@@ -194,6 +209,12 @@ def normalize_pair(
         filter_status=filter_status,
         filter_reasons=filter_reasons,
         snapshot_at=snapshot_at or datetime.now(timezone.utc),
+        provider_name="dexscreener",
+        provider_observation_time=provider_at,
+        provider_retrieved_at=retrieved,
+        ingested_at=utc_now(),
+        observation_time_source=source,
+        provider_timestamp_raw=provider_raw,
     )
 
 
@@ -257,6 +278,24 @@ def to_int(value: Any) -> int | None:
         return int(float(value))
     except (TypeError, ValueError):
         return None
+
+
+def extract_provider_timestamp(pair: dict[str, Any] | None) -> tuple[datetime | None, str | None]:
+    """Return a genuine DexScreener observation timestamp. HTTP time and pairCreatedAt are not used."""
+
+    if not isinstance(pair, dict):
+        return None, None
+    for key in DEX_PROVIDER_TS_KEYS:
+        raw = pair.get(key)
+        parsed = parse_epoch(raw)
+        if parsed is None and isinstance(raw, str) and raw.strip():
+            try:
+                parsed = as_utc(datetime.fromisoformat(raw.replace("Z", "+00:00")))
+            except ValueError:
+                parsed = None
+        if parsed is not None:
+            return parsed, str(raw)
+    return None, None
 
 
 def parse_epoch(value: Any) -> datetime | None:

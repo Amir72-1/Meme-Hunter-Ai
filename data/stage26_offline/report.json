@@ -1,0 +1,809 @@
+{
+  "stage": 26,
+  "mode": "PAPER_ONLY",
+  "safety_preflight": {
+    "ok": true,
+    "failures": [],
+    "quote_age_seconds": 60.0,
+    "paper_fee_bps": 30.0,
+    "paper_slippage_bps": 50.0,
+    "scheduler_started_this_process": false,
+    "fastapi_lifespan_started": false,
+    "wallet_operations": false,
+    "live_solana_rpc": false,
+    "production_writes": false,
+    "env_modified": false,
+    "security_scan": false,
+    "note": "Stage 14 uses MockTransport only. SolanaRpcClient retries are not used."
+  },
+  "gato": {
+    "overall": "BLOCKED",
+    "research_classification": true,
+    "trading_authorized": false,
+    "executable_quote": false,
+    "automatic_recommendation": false,
+    "buy_sell": false,
+    "quote_created": false,
+    "mint": "HsprHxBRgiVaQdRf3TnKNuZZtaX9JUSPgMFdAkk6pump",
+    "items": [
+      {
+        "id": "token_in_catalog",
+        "group": "identity",
+        "result": "PASS",
+        "explanation": "Token exists in the stored catalog.",
+        "evidence": {
+          "mint": "HsprHxBRgiVaQdRf3TnKNuZZtaX9JUSPgMFdAkk6pump"
+        }
+      },
+      {
+        "id": "tracked_pair_known",
+        "group": "identity",
+        "result": "PASS",
+        "explanation": "Tracked pair is recorded.",
+        "evidence": {
+          "tracked_pool": "5E3dXLXGwmTDCokA51WYYaKttjFZBwqCoyUHBUi5gt2m"
+        }
+      },
+      {
+        "id": "pair_identity_verified",
+        "group": "identity",
+        "result": "PASS",
+        "explanation": "Stored identity status is VERIFIED. Historical VERIFIED is not a live guarantee.",
+        "evidence": {
+          "identity_status": "VERIFIED",
+          "live_guarantee": false
+        }
+      },
+      {
+        "id": "evidence_matches_tracked_pair",
+        "group": "identity",
+        "result": "PASS",
+        "explanation": "Identity evidence refers to the tracked pair.",
+        "evidence": {
+          "matches_tracked_pool": true,
+          "tracked_pool": "5E3dXLXGwmTDCokA51WYYaKttjFZBwqCoyUHBUi5gt2m"
+        }
+      },
+      {
+        "id": "identity_sufficiently_recent",
+        "group": "identity",
+        "result": "PASS",
+        "explanation": "Identity evidence age 0.0s vs TTL 60s. Not a live guarantee.",
+        "evidence": {
+          "verified_at": "2026-11-22T19:30:00+00:00",
+          "age_seconds": 0.0,
+          "ttl_seconds": 60.0
+        }
+      },
+      {
+        "id": "security_assessment_exists",
+        "group": "security",
+        "result": "PASS",
+        "explanation": "A stored security assessment exists.",
+        "evidence": {
+          "status": "scored"
+        }
+      },
+      {
+        "id": "security_completeness",
+        "group": "security",
+        "result": "PASS",
+        "explanation": "Completeness 0.80 vs required 0.50.",
+        "evidence": {
+          "completeness": 0.8,
+          "required": 0.5
+        }
+      },
+      {
+        "id": "security_confidence",
+        "group": "security",
+        "result": "PASS",
+        "explanation": "Confidence 0.80 vs required 0.50.",
+        "evidence": {
+          "confidence": 0.8,
+          "required": 0.5
+        }
+      },
+      {
+        "id": "no_blocking_security_risk",
+        "group": "security",
+        "result": "PASS",
+        "explanation": "No confirmed high-risk band on the stored assessment. Not a safety certification.",
+        "evidence": {
+          "band": "LOW",
+          "score": 20.0
+        }
+      },
+      {
+        "id": "missing_security_categories_disclosed",
+        "group": "security",
+        "result": "PASS",
+        "explanation": "No UNKNOWN security categories were recorded.",
+        "evidence": {
+          "unknown_categories": []
+        }
+      },
+      {
+        "id": "price_provider_timestamp",
+        "group": "market",
+        "result": "PASS",
+        "explanation": "Stored quote has a provider observation timestamp.",
+        "evidence": {
+          "market_observed_at": "2026-11-22T19:30:00+00:00",
+          "freshness_basis": "PROVIDER_TIMESTAMP"
+        }
+      },
+      {
+        "id": "price_age_within_ttl",
+        "group": "market",
+        "result": "PASS",
+        "explanation": "Price observation age 12.0s vs TTL 60s.",
+        "evidence": {
+          "quote_age_seconds": 12.0,
+          "ttl_seconds": 60.0
+        }
+      },
+      {
+        "id": "liquidity_known",
+        "group": "market",
+        "result": "PASS",
+        "explanation": "Liquidity is present on stored evidence.",
+        "evidence": {
+          "liquidity_usd": 25000.0
+        }
+      },
+      {
+        "id": "liquidity_meets_threshold",
+        "group": "market",
+        "result": "PASS",
+        "explanation": "Liquidity 25000.0 vs paper_min_liquidity_usd 10000.0.",
+        "evidence": {
+          "liquidity_usd": 25000.0,
+          "required_usd": 10000.0
+        }
+      },
+      {
+        "id": "price_liquidity_same_pair",
+        "group": "market",
+        "result": "PASS",
+        "explanation": "Price/liquidity pair matches the tracked pool.",
+        "evidence": {
+          "tracked_pool": "5E3dXLXGwmTDCokA51WYYaKttjFZBwqCoyUHBUi5gt2m",
+          "evidence_pair": "5E3dXLXGwmTDCokA51WYYaKttjFZBwqCoyUHBUi5gt2m"
+        }
+      },
+      {
+        "id": "feeconfig_known",
+        "group": "fees",
+        "result": "PASS",
+        "explanation": "Stage 23/24 FeeConfig is historically verified.",
+        "evidence": {
+          "cost_status": "HISTORICAL_ONLY",
+          "revision": "POST_EXOTIC",
+          "slot": 472647917
+        }
+      },
+      {
+        "id": "fee_tier_from_valid_evidence",
+        "group": "fees",
+        "result": "PASS",
+        "explanation": "Fee tier comes from same-slot Stage 23 evidence.",
+        "evidence": {
+          "fee_tier": {
+            "index": 10,
+            "lp_fee_bps": 20,
+            "protocol_fee_bps": 5,
+            "creator_fee_bps": 50
+          },
+          "slot": 472647917
+        }
+      },
+      {
+        "id": "sdk_quote_model_supported",
+        "group": "fees",
+        "result": "PASS",
+        "explanation": "SDK-compatible reference @pump-fun/pump-swap-sdk@2.1.0 is used for historical estimates.",
+        "evidence": {
+          "sdk_package": "@pump-fun/pump-swap-sdk",
+          "sdk_version": "2.1.0"
+        }
+      },
+      {
+        "id": "network_fee_estimated",
+        "group": "fees",
+        "result": "UNKNOWN",
+        "explanation": "Network fee is UNKNOWN; it is not estimated from evidence.",
+        "evidence": {
+          "network_fee": "UNKNOWN"
+        }
+      },
+      {
+        "id": "priority_fee_estimated",
+        "group": "fees",
+        "result": "UNKNOWN",
+        "explanation": "Priority fee is UNKNOWN; it is not estimated from evidence.",
+        "evidence": {
+          "priority_fee": "UNKNOWN"
+        }
+      },
+      {
+        "id": "slippage_assumptions_disclosed",
+        "group": "fees",
+        "result": "PASS",
+        "explanation": "Paper slippage is a disclosed assumption, not an on-chain measurement.",
+        "evidence": {
+          "paper_slippage_bps": 50.0,
+          "future_slippage": "UNKNOWN"
+        }
+      },
+      {
+        "id": "expected_cost_not_understated",
+        "group": "fees",
+        "result": "FAIL",
+        "explanation": "Round-trip pool fees omit UNKNOWN network and priority costs, so a complete expected cost is not claimed.",
+        "evidence": {
+          "round_trip_loss": "0.0148888",
+          "network_fee": "UNKNOWN",
+          "priority_fee": "UNKNOWN"
+        }
+      },
+      {
+        "id": "paper_cash_sufficient",
+        "group": "risk",
+        "result": "PASS",
+        "explanation": "Available paper cash is 80.00000000.",
+        "evidence": {
+          "cash_available_usd": "80.00000000"
+        }
+      },
+      {
+        "id": "position_limits",
+        "group": "risk",
+        "result": "PASS",
+        "explanation": "Open positions 1 vs max 3.",
+        "evidence": {
+          "open_positions": 1,
+          "max_open_positions": 3
+        }
+      },
+      {
+        "id": "position_count",
+        "group": "risk",
+        "result": "PASS",
+        "explanation": "Position count 1 is within the limit.",
+        "evidence": {
+          "open_positions": 1,
+          "max_open_positions": 3
+        }
+      },
+      {
+        "id": "max_exposure",
+        "group": "risk",
+        "result": "PASS",
+        "explanation": "Position cost basis 20.00000000 vs max exposure 50.000000000.",
+        "evidence": {
+          "position_cost_basis_usd": "20.00000000",
+          "max_exposure_usd": "50.000000000"
+        }
+      },
+      {
+        "id": "daily_loss_limits",
+        "group": "risk",
+        "result": "PASS",
+        "explanation": "Daily realized loss 0E-8 vs limit -10.00000000.",
+        "evidence": {
+          "daily_realized_loss_usd": "0E-8",
+          "max_daily_realized_loss_usd": "10.00000000"
+        }
+      },
+      {
+        "id": "manual_approval_absent",
+        "group": "authorization",
+        "result": "PASS",
+        "explanation": "No Stage 26 manual paper-order approval is present.",
+        "evidence": {
+          "manual_approval_present": false
+        }
+      },
+      {
+        "id": "automatic_trading_disabled",
+        "group": "authorization",
+        "result": "PASS",
+        "explanation": "Auto-entry, auto-exit, and auto-trading are disabled.",
+        "evidence": {
+          "paper_auto_entry_enabled": false,
+          "paper_auto_exit_enabled": false,
+          "paper_auto_trading": false
+        }
+      },
+      {
+        "id": "no_executable_quote",
+        "group": "authorization",
+        "result": "PASS",
+        "explanation": "executable_quote remains false. Historical estimates are not promoted.",
+        "evidence": {
+          "executable_quote": false
+        }
+      },
+      {
+        "id": "no_order_creation_permitted",
+        "group": "authorization",
+        "result": "PASS",
+        "explanation": "This checklist cannot create paper or live orders.",
+        "evidence": {
+          "buy_sell": false
+        }
+      }
+    ],
+    "passed": [
+      "token_in_catalog",
+      "tracked_pair_known",
+      "pair_identity_verified",
+      "evidence_matches_tracked_pair",
+      "identity_sufficiently_recent",
+      "security_assessment_exists",
+      "security_completeness",
+      "security_confidence",
+      "no_blocking_security_risk",
+      "missing_security_categories_disclosed",
+      "price_provider_timestamp",
+      "price_age_within_ttl",
+      "liquidity_known",
+      "liquidity_meets_threshold",
+      "price_liquidity_same_pair",
+      "feeconfig_known",
+      "fee_tier_from_valid_evidence",
+      "sdk_quote_model_supported",
+      "slippage_assumptions_disclosed",
+      "paper_cash_sufficient",
+      "position_limits",
+      "position_count",
+      "max_exposure",
+      "daily_loss_limits",
+      "manual_approval_absent",
+      "automatic_trading_disabled",
+      "no_executable_quote",
+      "no_order_creation_permitted"
+    ],
+    "failed": [
+      "expected_cost_not_understated"
+    ],
+    "unknown": [
+      "network_fee_estimated",
+      "priority_fee_estimated"
+    ],
+    "blockers": [
+      "expected_cost_not_understated",
+      "network_fee_estimated",
+      "priority_fee_estimated"
+    ],
+    "timestamps": {
+      "evaluated_at": "2026-11-22T19:30:00+00:00",
+      "identity_verified_at": "2026-11-22T19:30:00+00:00",
+      "security_scanned_at": "2026-11-22 19:30:00+00:00",
+      "quote_market_observed_at": "2026-11-22T19:30:00+00:00",
+      "fee_slot_observed_at": "2026-11-22T18:51:50+00:00",
+      "fee_slot": 472647917
+    },
+    "cost": {
+      "status": "HISTORICAL_ONLY",
+      "slot": 472647917,
+      "fee_tier": {
+        "index": 10,
+        "lp_fee_bps": 20,
+        "protocol_fee_bps": 5,
+        "creator_fee_bps": 50
+      }
+    },
+    "explanation": "Checklist is BLOCKED by FAIL items. UNKNOWN is not treated as PASS. Trading is not authorized.",
+    "wrote_database": false,
+    "external_request": false,
+    "scan": false,
+    "live_solana_rpc": false
+  },
+  "other_token": {
+    "overall": "BLOCKED",
+    "research_classification": true,
+    "trading_authorized": false,
+    "executable_quote": false,
+    "automatic_recommendation": false,
+    "buy_sell": false,
+    "quote_created": false,
+    "mint": "Other1111111111111111111111111111111111113",
+    "items": [
+      {
+        "id": "token_in_catalog",
+        "group": "identity",
+        "result": "PASS",
+        "explanation": "Token exists in the stored catalog.",
+        "evidence": {
+          "mint": "Other1111111111111111111111111111111111113"
+        }
+      },
+      {
+        "id": "tracked_pair_known",
+        "group": "identity",
+        "result": "PASS",
+        "explanation": "Tracked pair is recorded.",
+        "evidence": {
+          "tracked_pool": "5E3dXLXGwmTDCokA51WYYaKttjFZBwqCoyUHBUi5gt2m"
+        }
+      },
+      {
+        "id": "pair_identity_verified",
+        "group": "identity",
+        "result": "PASS",
+        "explanation": "Stored identity status is VERIFIED. Historical VERIFIED is not a live guarantee.",
+        "evidence": {
+          "identity_status": "VERIFIED",
+          "live_guarantee": false
+        }
+      },
+      {
+        "id": "evidence_matches_tracked_pair",
+        "group": "identity",
+        "result": "PASS",
+        "explanation": "Identity evidence refers to the tracked pair.",
+        "evidence": {
+          "matches_tracked_pool": true,
+          "tracked_pool": "5E3dXLXGwmTDCokA51WYYaKttjFZBwqCoyUHBUi5gt2m"
+        }
+      },
+      {
+        "id": "identity_sufficiently_recent",
+        "group": "identity",
+        "result": "PASS",
+        "explanation": "Identity evidence age 0.0s vs TTL 60s. Not a live guarantee.",
+        "evidence": {
+          "verified_at": "2026-11-22T19:30:00+00:00",
+          "age_seconds": 0.0,
+          "ttl_seconds": 60.0
+        }
+      },
+      {
+        "id": "security_assessment_exists",
+        "group": "security",
+        "result": "PASS",
+        "explanation": "A stored security assessment exists.",
+        "evidence": {
+          "status": "scored"
+        }
+      },
+      {
+        "id": "security_completeness",
+        "group": "security",
+        "result": "PASS",
+        "explanation": "Completeness 0.80 vs required 0.50.",
+        "evidence": {
+          "completeness": 0.8,
+          "required": 0.5
+        }
+      },
+      {
+        "id": "security_confidence",
+        "group": "security",
+        "result": "PASS",
+        "explanation": "Confidence 0.80 vs required 0.50.",
+        "evidence": {
+          "confidence": 0.8,
+          "required": 0.5
+        }
+      },
+      {
+        "id": "no_blocking_security_risk",
+        "group": "security",
+        "result": "PASS",
+        "explanation": "No confirmed high-risk band on the stored assessment. Not a safety certification.",
+        "evidence": {
+          "band": "LOW",
+          "score": 20.0
+        }
+      },
+      {
+        "id": "missing_security_categories_disclosed",
+        "group": "security",
+        "result": "PASS",
+        "explanation": "No UNKNOWN security categories were recorded.",
+        "evidence": {
+          "unknown_categories": []
+        }
+      },
+      {
+        "id": "price_provider_timestamp",
+        "group": "market",
+        "result": "PASS",
+        "explanation": "Stored quote has a provider observation timestamp.",
+        "evidence": {
+          "market_observed_at": "2026-11-22T19:30:00+00:00",
+          "freshness_basis": "PROVIDER_TIMESTAMP"
+        }
+      },
+      {
+        "id": "price_age_within_ttl",
+        "group": "market",
+        "result": "PASS",
+        "explanation": "Price observation age 12.0s vs TTL 60s.",
+        "evidence": {
+          "quote_age_seconds": 12.0,
+          "ttl_seconds": 60.0
+        }
+      },
+      {
+        "id": "liquidity_known",
+        "group": "market",
+        "result": "PASS",
+        "explanation": "Liquidity is present on stored evidence.",
+        "evidence": {
+          "liquidity_usd": 25000.0
+        }
+      },
+      {
+        "id": "liquidity_meets_threshold",
+        "group": "market",
+        "result": "PASS",
+        "explanation": "Liquidity 25000.0 vs paper_min_liquidity_usd 10000.0.",
+        "evidence": {
+          "liquidity_usd": 25000.0,
+          "required_usd": 10000.0
+        }
+      },
+      {
+        "id": "price_liquidity_same_pair",
+        "group": "market",
+        "result": "PASS",
+        "explanation": "Price/liquidity pair matches the tracked pool.",
+        "evidence": {
+          "tracked_pool": "5E3dXLXGwmTDCokA51WYYaKttjFZBwqCoyUHBUi5gt2m",
+          "evidence_pair": "5E3dXLXGwmTDCokA51WYYaKttjFZBwqCoyUHBUi5gt2m"
+        }
+      },
+      {
+        "id": "feeconfig_known",
+        "group": "fees",
+        "result": "FAIL",
+        "explanation": "No verified FeeConfig for this mint. GATO fees are not transferred.",
+        "evidence": {
+          "cost_status": "COST_UNKNOWN",
+          "revision": null,
+          "slot": null
+        }
+      },
+      {
+        "id": "fee_tier_from_valid_evidence",
+        "group": "fees",
+        "result": "FAIL",
+        "explanation": "Fee tier is not derived from verified evidence.",
+        "evidence": {
+          "fee_tier": null,
+          "slot": null
+        }
+      },
+      {
+        "id": "sdk_quote_model_supported",
+        "group": "fees",
+        "result": "FAIL",
+        "explanation": "SDK fee-aware preview is not available for this mint.",
+        "evidence": {
+          "sdk_package": "@pump-fun/pump-swap-sdk",
+          "sdk_version": "2.1.0"
+        }
+      },
+      {
+        "id": "network_fee_estimated",
+        "group": "fees",
+        "result": "UNKNOWN",
+        "explanation": "Network fee is UNKNOWN; it is not estimated from evidence.",
+        "evidence": {
+          "network_fee": "UNKNOWN"
+        }
+      },
+      {
+        "id": "priority_fee_estimated",
+        "group": "fees",
+        "result": "UNKNOWN",
+        "explanation": "Priority fee is UNKNOWN; it is not estimated from evidence.",
+        "evidence": {
+          "priority_fee": "UNKNOWN"
+        }
+      },
+      {
+        "id": "slippage_assumptions_disclosed",
+        "group": "fees",
+        "result": "PASS",
+        "explanation": "Paper slippage is a disclosed assumption, not an on-chain measurement.",
+        "evidence": {
+          "paper_slippage_bps": 50.0,
+          "future_slippage": "UNKNOWN"
+        }
+      },
+      {
+        "id": "expected_cost_not_understated",
+        "group": "fees",
+        "result": "FAIL",
+        "explanation": "Round-trip pool fees omit UNKNOWN network and priority costs, so a complete expected cost is not claimed.",
+        "evidence": {
+          "round_trip_loss": null,
+          "network_fee": "UNKNOWN",
+          "priority_fee": "UNKNOWN"
+        }
+      },
+      {
+        "id": "paper_cash_sufficient",
+        "group": "risk",
+        "result": "PASS",
+        "explanation": "Available paper cash is 80.00000000.",
+        "evidence": {
+          "cash_available_usd": "80.00000000"
+        }
+      },
+      {
+        "id": "position_limits",
+        "group": "risk",
+        "result": "PASS",
+        "explanation": "Open positions 1 vs max 3.",
+        "evidence": {
+          "open_positions": 1,
+          "max_open_positions": 3
+        }
+      },
+      {
+        "id": "position_count",
+        "group": "risk",
+        "result": "PASS",
+        "explanation": "Position count 1 is within the limit.",
+        "evidence": {
+          "open_positions": 1,
+          "max_open_positions": 3
+        }
+      },
+      {
+        "id": "max_exposure",
+        "group": "risk",
+        "result": "PASS",
+        "explanation": "Position cost basis 20.00000000 vs max exposure 50.000000000.",
+        "evidence": {
+          "position_cost_basis_usd": "20.00000000",
+          "max_exposure_usd": "50.000000000"
+        }
+      },
+      {
+        "id": "daily_loss_limits",
+        "group": "risk",
+        "result": "PASS",
+        "explanation": "Daily realized loss 0E-8 vs limit -10.00000000.",
+        "evidence": {
+          "daily_realized_loss_usd": "0E-8",
+          "max_daily_realized_loss_usd": "10.00000000"
+        }
+      },
+      {
+        "id": "manual_approval_absent",
+        "group": "authorization",
+        "result": "PASS",
+        "explanation": "No Stage 26 manual paper-order approval is present.",
+        "evidence": {
+          "manual_approval_present": false
+        }
+      },
+      {
+        "id": "automatic_trading_disabled",
+        "group": "authorization",
+        "result": "PASS",
+        "explanation": "Auto-entry, auto-exit, and auto-trading are disabled.",
+        "evidence": {
+          "paper_auto_entry_enabled": false,
+          "paper_auto_exit_enabled": false,
+          "paper_auto_trading": false
+        }
+      },
+      {
+        "id": "no_executable_quote",
+        "group": "authorization",
+        "result": "PASS",
+        "explanation": "executable_quote remains false. Historical estimates are not promoted.",
+        "evidence": {
+          "executable_quote": false
+        }
+      },
+      {
+        "id": "no_order_creation_permitted",
+        "group": "authorization",
+        "result": "PASS",
+        "explanation": "This checklist cannot create paper or live orders.",
+        "evidence": {
+          "buy_sell": false
+        }
+      }
+    ],
+    "passed": [
+      "token_in_catalog",
+      "tracked_pair_known",
+      "pair_identity_verified",
+      "evidence_matches_tracked_pair",
+      "identity_sufficiently_recent",
+      "security_assessment_exists",
+      "security_completeness",
+      "security_confidence",
+      "no_blocking_security_risk",
+      "missing_security_categories_disclosed",
+      "price_provider_timestamp",
+      "price_age_within_ttl",
+      "liquidity_known",
+      "liquidity_meets_threshold",
+      "price_liquidity_same_pair",
+      "slippage_assumptions_disclosed",
+      "paper_cash_sufficient",
+      "position_limits",
+      "position_count",
+      "max_exposure",
+      "daily_loss_limits",
+      "manual_approval_absent",
+      "automatic_trading_disabled",
+      "no_executable_quote",
+      "no_order_creation_permitted"
+    ],
+    "failed": [
+      "feeconfig_known",
+      "fee_tier_from_valid_evidence",
+      "sdk_quote_model_supported",
+      "expected_cost_not_understated"
+    ],
+    "unknown": [
+      "network_fee_estimated",
+      "priority_fee_estimated"
+    ],
+    "blockers": [
+      "feeconfig_known",
+      "fee_tier_from_valid_evidence",
+      "sdk_quote_model_supported",
+      "expected_cost_not_understated",
+      "network_fee_estimated",
+      "priority_fee_estimated"
+    ],
+    "timestamps": {
+      "evaluated_at": "2026-11-22T19:30:00+00:00",
+      "identity_verified_at": "2026-11-22T19:30:00+00:00",
+      "security_scanned_at": "2026-11-22 19:30:00+00:00",
+      "quote_market_observed_at": "2026-11-22T19:30:00+00:00",
+      "fee_slot_observed_at": null,
+      "fee_slot": null
+    },
+    "cost": {
+      "status": "COST_UNKNOWN",
+      "slot": null,
+      "fee_tier": null
+    },
+    "explanation": "Checklist is BLOCKED by FAIL items. UNKNOWN is not treated as PASS. Trading is not authorized.",
+    "wrote_database": false,
+    "external_request": false,
+    "scan": false,
+    "live_solana_rpc": false
+  },
+  "trading_authorized": false,
+  "executable_quote": false,
+  "live_solana_rpc": false,
+  "buy_sell": false,
+  "catalog_before": {
+    "database_url_scheme": "sqlite",
+    "resolved_path": "C:\\Users\\user\\Desktop\\curs\\memeHUNTERaI\\meme-hunter-ai\\meme_hunter.db",
+    "filename": "meme_hunter.db",
+    "exists": true,
+    "size_bytes": 76046336,
+    "mtime_epoch": 1795207868.5419674,
+    "protected_catalog": true,
+    "ephemeral_test_database": false,
+    "note": "Relative sqlite URLs resolve against the process working directory."
+  },
+  "catalog_after": {
+    "database_url_scheme": "sqlite",
+    "resolved_path": "C:\\Users\\user\\Desktop\\curs\\memeHUNTERaI\\meme-hunter-ai\\meme_hunter.db",
+    "filename": "meme_hunter.db",
+    "exists": true,
+    "size_bytes": 76046336,
+    "mtime_epoch": 1795207868.5419674,
+    "protected_catalog": true,
+    "ephemeral_test_database": false,
+    "note": "Relative sqlite URLs resolve against the process working directory."
+  },
+  "catalog_unchanged": true
+}

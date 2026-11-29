@@ -11,7 +11,7 @@ from sqlalchemy.orm import Session
 
 from app.config import Settings, get_settings
 from app.database import get_db
-from app.models import IntelligenceScan, OpportunityAssessment, Token
+from app.models import IntelligenceScan, OpportunityAssessment, Token, TokenRiskAssessment
 from app.schemas import (
     OpportunityAssessmentOut,
     OpportunityComponentOut,
@@ -24,13 +24,15 @@ from app.schemas import (
     TokenOpportunityOut,
 )
 from app.services.opportunity_scan import (
-    assessment_is_stale,
-    assess_stored_token,
+    describe_staleness,
     latest_opportunity,
-    load_usable_snapshots,
     scan_opportunities,
+    usable_snapshot_windows,
 )
-from app.services.opportunity_scoring import OpportunityResult, classify_opportunity
+from app.services.opportunity_scoring import UNSCORED, classify_opportunity
+from app.services.security_freshness import evaluate_security_freshness
+from app.services.token_intelligence import _latest_rows
+from app.timeutil import utc_now
 
 router = APIRouter(prefix="/api/v1/opportunities", tags=["opportunities"])
 
@@ -84,8 +86,8 @@ def opportunity_status(db: Session = Depends(get_db)) -> OpportunityStatusRespon
         last_scan_at=stamp,
         tokens_scanned=row.items_saved if row else None,
         note=(
-            "Ranks tokens from stored DexScreener snapshots, narrative matches, and security "
-            "assessments. No live RPC or social fetch runs during ranking."
+            "GET returns stored opportunity assessments only. It does not scan, evaluate, "
+            "or persist scores. POST /scan writes new historical assessments."
         ),
     )
 
@@ -101,22 +103,40 @@ def list_opportunities(
     min_confidence: float | None = Query(default=None, ge=0, le=1),
     min_liquidity_usd: float | None = Query(default=None, ge=0),
     exclude_insufficient: bool = Query(default=False),
-    include_stale: bool = Query(default=False),
+    include_stale: bool = Query(
+        default=False,
+        description="Kept for compatibility. GET never recomputes; stale stored rows are always returned labeled stale.",
+    ),
 ) -> OpportunityListResponse:
+    _ = include_stale
+    now = utc_now()
     tokens = list(db.scalars(select(Token)).all())
+    token_ids = [token.id for token in tokens]
+    windows = usable_snapshot_windows(db, token_ids, now)
+    persisted_map = _latest_rows(
+        db, OpportunityAssessment, token_ids, OpportunityAssessment.assessed_at, OpportunityAssessment.id
+    )
+    risk_map = _latest_rows(
+        db, TokenRiskAssessment, token_ids, TokenRiskAssessment.scanned_at, TokenRiskAssessment.id
+    )
     ranked: list[TokenOpportunityOut] = []
     for token in tokens:
-        payload = _current_token_out(db, token, settings, include_stale=include_stale)
-        if payload is None or payload.assessment is None:
-            continue
+        payload = _stored_token_out(
+            token,
+            settings,
+            now=now,
+            persisted=persisted_map.get(token.id),
+            window=windows.get(token.id, (0, None, None)),
+            risk=risk_map.get(token.id),
+        )
         viewed = payload.assessment
-        if payload.freshness and payload.freshness.is_stale and not include_stale:
+        if viewed is None:
             continue
         if assessment_status and viewed.status != assessment_status:
             continue
         if ranking_label and viewed.ranking_label != ranking_label:
             continue
-        if exclude_insufficient and viewed.status == "INSUFFICIENT_DATA":
+        if exclude_insufficient and viewed.status in {"INSUFFICIENT_DATA", UNSCORED}:
             continue
         if min_confidence is not None and viewed.confidence < min_confidence:
             continue
@@ -148,15 +168,19 @@ def get_opportunity(
     token = db.scalar(select(Token).where(Token.token_address == token_address))
     if token is None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Token not found")
-    payload = _current_token_out(db, token, settings, include_stale=False)
-    if payload is None:
-        return TokenOpportunityOut(
-            token_address=token.token_address,
-            symbol=token.symbol,
-            name=token.name,
-            assessment=None,
-        )
-    return payload
+    return _stored_token_out(
+        token,
+        settings,
+        now=utc_now(),
+        persisted=latest_opportunity(db, token.id),
+        window=usable_snapshot_windows(db, [token.id]).get(token.id, (0, None, None)),
+        risk=db.scalar(
+            select(TokenRiskAssessment)
+            .where(TokenRiskAssessment.token_id == token.id)
+            .order_by(TokenRiskAssessment.scanned_at.desc(), TokenRiskAssessment.id.desc())
+            .limit(1)
+        ),
+    )
 
 
 @router.get("/{token_address}/history", response_model=OpportunityHistoryResponse)
@@ -181,48 +205,31 @@ def get_opportunity_history(
     )
 
 
-def _current_token_out(
-    db: Session,
+def _stored_token_out(
     token: Token,
     settings: Settings,
-    include_stale: bool = False,
-) -> TokenOpportunityOut | None:
-    now = datetime.now(timezone.utc)
-    persisted = latest_opportunity(db, token.id)
-    snapshots = load_usable_snapshots(db, token.id, now)
-    current_count = len(snapshots)
-    last_snap = snapshots[-1].recorded_at if snapshots else None
-    liquidity = snapshots[-1].liquidity_usd if snapshots else None
-    stale, reason, _, _ = assessment_is_stale(db, token.id, persisted, now)
-
-    if persisted is None and current_count == 0:
-        return None
-
-    source = "persisted"
-    viewed: OpportunityAssessmentOut | None = None
-    assessed_at = persisted.assessed_at if persisted else None
-    assessment_count = persisted.snapshot_count if persisted else None
-
-    if persisted is not None and not stale:
+    *,
+    now: datetime,
+    persisted: OpportunityAssessment | None,
+    window: tuple[int, datetime | None, float | None],
+    risk: TokenRiskAssessment | None,
+) -> TokenOpportunityOut:
+    current_count, last_snap, liquidity = window
+    if persisted is None:
+        stale, reason = True, "No persisted opportunity assessment."
+        viewed = _unscored_out(now, current_count, last_snap)
+        source = "missing_stored_assessment"
+        assessed_at = None
+        assessment_count = None
+    else:
+        stale, reason = describe_staleness(persisted, current_count, last_snap, now)
         viewed = _assessment_out(persisted, settings)
         source = "persisted"
+        assessed_at = persisted.assessed_at
         assessment_count = viewed.snapshot_count
-    elif stale and include_stale and persisted is not None:
-        viewed = _assessment_out(persisted, settings)
-        source = "persisted"
-        assessment_count = viewed.snapshot_count
-    elif stale or persisted is None:
-        recomputed = assess_stored_token(db, settings, token)
-        viewed = _result_out(recomputed)
-        source = "recomputed_from_stored_snapshots"
-        assessed_at = recomputed.assessed_at
-        assessment_count = recomputed.snapshot_count
-        stale = False
-        reason = None
 
-    if viewed is None:
-        return None
-
+    security_freshness = evaluate_security_freshness(risk, settings, now)
+    security_stale = bool(security_freshness.stale)
     age = None
     if assessed_at is not None:
         stamp = assessed_at if assessed_at.tzinfo else assessed_at.replace(tzinfo=timezone.utc)
@@ -244,43 +251,40 @@ def _current_token_out(
             is_stale=stale,
             stale_reason=reason,
             source=source,
+            security_is_stale=security_stale,
+            security_stale_reason=security_freshness.reason if security_stale else None,
+            stored_status=persisted.status if persisted is not None else None,
+            stored_ranking_label=persisted.ranking_label if persisted is not None else None,
         ),
     )
 
 
-def _result_out(result: OpportunityResult) -> OpportunityAssessmentOut:
+def _unscored_out(
+    now: datetime,
+    snapshot_count: int,
+    last_snapshot_at: datetime | None,
+) -> OpportunityAssessmentOut:
     return OpportunityAssessmentOut(
-        status=result.status,
-        ranking_label=result.ranking_label,
-        opportunity_score=result.opportunity_score,
-        positive_opportunity_score=result.positive_opportunity_score,
-        security_adjustment=result.security_adjustment,
-        confidence=result.confidence,
-        data_completeness=result.data_completeness,
-        available_components=result.available_components,
-        missing_components=result.missing_components,
-        positive_signals=result.positive_signals,
-        negative_signals=result.negative_signals,
-        warnings=result.warnings,
-        components=[
-            OpportunityComponentOut(
-                name=item.name,
-                weight=item.weight,
-                score=item.score,
-                confidence=item.confidence,
-                status=item.status,
-                explanation=item.explanation,
-                metrics=item.metrics,
-            )
-            for item in result.components
-        ],
-        explanation=result.explanation,
-        assessed_at=result.assessed_at,
-        snapshot_count=result.snapshot_count,
-        last_snapshot_at=result.last_snapshot_at,
-        snapshot_age_hours=result.snapshot_age_hours,
-        narrative_match_count=result.narrative_match_count,
-        security_coverage=result.security_coverage,
+        status=UNSCORED,
+        ranking_label=UNSCORED,
+        opportunity_score=None,
+        positive_opportunity_score=None,
+        security_adjustment=0.0,
+        confidence=0.0,
+        data_completeness=0.0,
+        available_components=[],
+        missing_components=[],
+        positive_signals=[],
+        negative_signals=[],
+        warnings=["No stored opportunity assessment."],
+        components=[],
+        explanation="No stored opportunity assessment. GET does not evaluate or persist scores.",
+        assessed_at=now,
+        snapshot_count=snapshot_count or None,
+        last_snapshot_at=last_snapshot_at,
+        snapshot_age_hours=None,
+        narrative_match_count=None,
+        security_coverage=None,
     )
 
 

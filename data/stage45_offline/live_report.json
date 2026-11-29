@@ -1,0 +1,182 @@
+{
+  "stage": 45,
+  "status": "COLLECTED",
+  "mode": "PAPER_ONLY",
+  "offline": false,
+  "live_rpc_executed": true,
+  "trading_authorized": false,
+  "executable_quote": false,
+  "copy_trading": false,
+  "automatic_orders": false,
+  "wallet": "7iVCXQn4u6tiTEfNVqbWSEsRdEi69E9oYsSMiepuECwi",
+  "endpoint": "https://api.mainnet-beta.solana.com",
+  "manifest_sha256": "620421065cc21a80189ebb1de141562e2141ac56c2a59a7ece9707ba67757e83",
+  "rpc_calls": 6,
+  "max_rpc_calls": 6,
+  "signature_page_count": 20,
+  "selected_signatures": [
+    {
+      "signature": "5ZcQraqqnE2dDiCjpbkFV3zmvdVzTK4pAqQShwL2nHDJ1DhDxDqAK2CF4tWWBLGErZPekBLZh4cfbcLkpXZidqTt",
+      "slot": 474204340,
+      "blockTime": 1795708184
+    },
+    {
+      "signature": "64Uer1XJFAZhUjgxmXPJ7nzDFhVbuVLYkuuR8FhYeBpkWzHjcXs3FiCXXLoPQfxvUMjUfuPbxvGpuuAqdxcwmGvF",
+      "slot": 474204606,
+      "blockTime": 1795708241
+    },
+    {
+      "signature": "k1xAYYJxyAyW8w2rjz8poGBkFx2hhq5f82f5RLBbyT2579hHAEB2rdi7BAPuUU8qYLW2SoYaRSjo6tTsAMoRfFd",
+      "slot": 474204625,
+      "blockTime": 1795708245
+    },
+    {
+      "signature": "5X8ReLT3VdpAwz8xQyJQoY5WybjjrzAXQwhUjKPBGc5ujD1bDndBqxeHvg3RpJLhJGLHPghL5sSsLoF3mQ9HJgzy",
+      "slot": 474204634,
+      "blockTime": 1795708247
+    },
+    {
+      "signature": "44Jiy4fQ12vgfAhDUw8Mcpitybm4RYC5nwUkQi8TWaHXDogRQChSkefFvdWYQ9VvLhqB4GDsanHeu1FGdUbHvZw1",
+      "slot": 474204825,
+      "blockTime": 1795708287
+    }
+  ],
+  "stopped": null,
+  "events": [
+    {
+      "signature": "5ZcQraqqnE2dDiCjpbkFV3zmvdVzTK4pAqQShwL2nHDJ1DhDxDqAK2CF4tWWBLGErZPekBLZh4cfbcLkpXZidqTt",
+      "wallet": "7iVCXQn4u6tiTEfNVqbWSEsRdEi69E9oYsSMiepuECwi",
+      "slot": 474204340,
+      "block_timestamp": "2026-11-26T15:49:44+00:00",
+      "fee_lamports": 12274,
+      "fee_usd": "UNKNOWN",
+      "quote_usd": "UNKNOWN",
+      "usd_valuation": "UNKNOWN",
+      "native_sol_delta_lamports": -1012274,
+      "account_rent": "UNSUPPORTED",
+      "token_ownership": "PARTIAL_PRE_POST_OWNER_FIELD",
+      "swap_programs": [
+        "PumpSwap"
+      ],
+      "evidence_kind": "GENUINE_PROVIDER",
+      "live_rpc": true,
+      "trade": false,
+      "copy_trading": false,
+      "direction": "UNKNOWN",
+      "reason": "no_wallet_token_delta",
+      "token_qty": "UNKNOWN"
+    },
+    {
+      "signature": "64Uer1XJFAZhUjgxmXPJ7nzDFhVbuVLYkuuR8FhYeBpkWzHjcXs3FiCXXLoPQfxvUMjUfuPbxvGpuuAqdxcwmGvF",
+      "wallet": "7iVCXQn4u6tiTEfNVqbWSEsRdEi69E9oYsSMiepuECwi",
+      "slot": 474204606,
+      "block_timestamp": "2026-11-26T15:50:41+00:00",
+      "fee_lamports": 5651,
+      "fee_usd": "UNKNOWN",
+      "quote_usd": "UNKNOWN",
+      "usd_valuation": "UNKNOWN",
+      "native_sol_delta_lamports": -2519490,
+      "account_rent": "UNSUPPORTED",
+      "token_ownership": "PARTIAL_PRE_POST_OWNER_FIELD",
+      "swap_programs": [
+        "PumpSwap"
+      ],
+      "evidence_kind": "GENUINE_PROVIDER",
+      "live_rpc": true,
+      "trade": false,
+      "copy_trading": false,
+      "direction": "UNKNOWN",
+      "reason": "unresolved_balance_changes",
+      "deltas": {
+        "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v": -195.31999999983236
+      }
+    },
+    {
+      "signature": "k1xAYYJxyAyW8w2rjz8poGBkFx2hhq5f82f5RLBbyT2579hHAEB2rdi7BAPuUU8qYLW2SoYaRSjo6tTsAMoRfFd",
+      "wallet": "7iVCXQn4u6tiTEfNVqbWSEsRdEi69E9oYsSMiepuECwi",
+      "slot": 474204625,
+      "block_timestamp": "2026-11-26T15:50:45+00:00",
+      "fee_lamports": 10479,
+      "fee_usd": "UNKNOWN",
+      "quote_usd": "UNKNOWN",
+      "usd_valuation": "UNKNOWN",
+      "native_sol_delta_lamports": -1010479,
+      "account_rent": "UNSUPPORTED",
+      "token_ownership": "PARTIAL_PRE_POST_OWNER_FIELD",
+      "swap_programs": [
+        "PumpSwap"
+      ],
+      "evidence_kind": "GENUINE_PROVIDER",
+      "live_rpc": true,
+      "trade": false,
+      "copy_trading": false,
+      "direction": "UNKNOWN",
+      "reason": "no_wallet_token_delta",
+      "token_qty": "UNKNOWN"
+    },
+    {
+      "signature": "5X8ReLT3VdpAwz8xQyJQoY5WybjjrzAXQwhUjKPBGc5ujD1bDndBqxeHvg3RpJLhJGLHPghL5sSsLoF3mQ9HJgzy",
+      "wallet": "7iVCXQn4u6tiTEfNVqbWSEsRdEi69E9oYsSMiepuECwi",
+      "slot": 474204634,
+      "block_timestamp": "2026-11-26T15:50:47+00:00",
+      "fee_lamports": 5000,
+      "fee_usd": "UNKNOWN",
+      "quote_usd": "UNKNOWN",
+      "usd_valuation": "UNKNOWN",
+      "native_sol_delta_lamports": -2493440,
+      "account_rent": "UNSUPPORTED",
+      "token_ownership": "PARTIAL_PRE_POST_OWNER_FIELD",
+      "swap_programs": [
+        "Meteora DAMM"
+      ],
+      "evidence_kind": "GENUINE_PROVIDER",
+      "live_rpc": true,
+      "trade": false,
+      "copy_trading": false,
+      "direction": "UNKNOWN",
+      "reason": "unresolved_balance_changes",
+      "deltas": {
+        "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v": -47.610000000335276
+      }
+    },
+    {
+      "signature": "44Jiy4fQ12vgfAhDUw8Mcpitybm4RYC5nwUkQi8TWaHXDogRQChSkefFvdWYQ9VvLhqB4GDsanHeu1FGdUbHvZw1",
+      "wallet": "7iVCXQn4u6tiTEfNVqbWSEsRdEi69E9oYsSMiepuECwi",
+      "slot": 474204825,
+      "block_timestamp": "2026-11-26T15:51:27+00:00",
+      "fee_lamports": 5000,
+      "fee_usd": "UNKNOWN",
+      "quote_usd": "UNKNOWN",
+      "usd_valuation": "UNKNOWN",
+      "native_sol_delta_lamports": -1005000,
+      "account_rent": "UNSUPPORTED",
+      "token_ownership": "PARTIAL_PRE_POST_OWNER_FIELD",
+      "swap_programs": [
+        "Meteora DLMM"
+      ],
+      "evidence_kind": "GENUINE_PROVIDER",
+      "live_rpc": true,
+      "trade": false,
+      "copy_trading": false,
+      "direction": "UNKNOWN",
+      "reason": "unresolved_balance_changes",
+      "deltas": {
+        "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v": -29.84999999962747
+      }
+    }
+  ],
+  "trade_count": 0,
+  "quote_usd": "UNKNOWN",
+  "fee_usd": "UNKNOWN",
+  "profitability_classification": "UNKNOWN",
+  "known_cost": "UNKNOWN",
+  "catalog_unchanged": true,
+  "prior_evidence": {
+    "stage43_attempt_count": 4,
+    "stage43_max_attempts": 5,
+    "stage34_remaining_unspent": true,
+    "stage44_stage45_not_executed": true,
+    "stage44_genuine_wallets": 0
+  },
+  "prior_evidence_unchanged": true
+}

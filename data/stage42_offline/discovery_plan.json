@@ -1,0 +1,70 @@
+{
+  "stage": 42,
+  "executed": false,
+  "clocks_are_not_interchangeable": [
+    "token_creation_time",
+    "pool_creation_time",
+    "first_observed_time",
+    "provider_listing_time",
+    "mha_discovery_time"
+  ],
+  "signals": [
+    "newly_launched_solana_tokens",
+    "newly_created_liquidity_pools",
+    "recently_listed_tokens",
+    "unusual_trading_activity",
+    "accelerating_volume",
+    "emerging_narrative_matches",
+    "tokens_attracting_increasing_market_attention"
+  ],
+  "existing_adapters": {
+    "dexscreener.get_latest_profiles": "/token-profiles/latest/v1",
+    "dexscreener.get_latest_boosts": "/token-boosts/latest/v1",
+    "dexscreener.get_top_boosts": "/token-boosts/top/v1",
+    "dexscreener.get_tokens": "/tokens/v1/solana/{comma_mints}",
+    "dexscreener.get_token_pairs": "/token-pairs/v1/solana/{mint}",
+    "dexscreener.get_pairs_by_address": "/pairs/v1/solana/{pair}",
+    "geckoterminal.trades": "https://api.geckoterminal.com/api/v2/networks/solana/pools/{pool}/trades",
+    "geckoterminal.pool": "https://api.geckoterminal.com/api/v2/networks/solana/pools/{pool}"
+  },
+  "future_endpoints_not_executed": [
+    {
+      "url": "https://api.dexscreener.com/token-profiles/latest/v1",
+      "purpose": "recently listed / newly profiled tokens",
+      "clock": "provider_listing_time at best; MHA discovery time on ingest",
+      "budget": "1 GET"
+    },
+    {
+      "url": "https://api.dexscreener.com/token-boosts/latest/v1",
+      "purpose": "tokens attracting increasing attention",
+      "clock": "provider_listing_time UNKNOWN unless payload includes it",
+      "budget": "1 GET"
+    },
+    {
+      "url": "https://api.dexscreener.com/token-boosts/top/v1",
+      "purpose": "market attention ranking",
+      "clock": "not token_creation_time",
+      "budget": "1 GET"
+    },
+    {
+      "url": "https://api.dexscreener.com/tokens/v1/solana/{up_to_30_new_mints}",
+      "purpose": "batched market fields for newly discovered mints only",
+      "clock": "INGEST_CLOCK_ONLY unless updatedAt present",
+      "budget": "1 GET (batch)"
+    },
+    {
+      "url": "https://api.geckoterminal.com/api/v2/networks/solana/pools/{new_pool}",
+      "purpose": "pool age and reserve_in_usd for a newly discovered pool",
+      "clock": "INGEST_CLOCK_ONLY for reserve; pool_created_at if present",
+      "budget": "1 GET"
+    }
+  ],
+  "prefer_fresh_over_stale_catalog": true,
+  "do_not_repeat_stage_34_41": true,
+  "limitations": [
+    "Dex token-profiles do not equal on-chain token creation",
+    "Boosts are paid attention, not organic volume",
+    "Batch tokens may omit liquidity and provider timestamps (Stage 41)",
+    "Gecko pool reserve is ingest-clock unless separately timestamped"
+  ]
+}

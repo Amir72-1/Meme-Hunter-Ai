@@ -73,9 +73,25 @@ def test_backend_restart_recovers_orphan_via_scheduler_start() -> None:
 
     async def exercise() -> None:
         scheduler = DiscoveryScheduler()
-        settings = Settings(auto_discovery_enabled=False, auto_discovery_interval_minutes=15)
+        settings = Settings(
+            auto_discovery_enabled=True,
+            auto_discovery_interval_minutes=15,
+            discovery_startup_catchup_delay_seconds=2,
+        )
+
+        async def wait(_seconds: float) -> bool:
+            assert scheduler._stop is not None
+            scheduler._stop.set()
+            return True
+
+        async def tick(_settings) -> None:
+            return None
+
+        scheduler._wait = wait
+        scheduler._scheduled_tick = tick
         await scheduler.start(settings)
         assert scheduler.recovered_abandoned_scan_ids
+        await scheduler._task
         await scheduler.stop()
 
     run(exercise())
@@ -83,6 +99,45 @@ def test_backend_restart_recovers_orphan_via_scheduler_start() -> None:
     statuses = list(session.scalars(select(DiscoveryScan.status)).all())
     assert "running" not in statuses
     assert "interrupted" in statuses
+    session.close()
+
+
+def test_disabled_scheduler_skips_catchup_and_abandoned_recovery() -> None:
+    session = _session()
+    now = utc_now()
+    session.add(
+        DiscoveryScan(
+            started_at=now - timedelta(minutes=40),
+            finished_at=now - timedelta(minutes=20),
+            status="completed",
+        )
+    )
+    session.add(
+        DiscoveryScan(
+            started_at=now - timedelta(minutes=10),
+            status="running",
+        )
+    )
+    session.commit()
+    running_id = session.scalar(select(DiscoveryScan.id).where(DiscoveryScan.status == "running"))
+    session.close()
+
+    async def exercise() -> None:
+        scheduler = DiscoveryScheduler()
+        settings = Settings(auto_discovery_enabled=False, auto_discovery_interval_minutes=15)
+        await scheduler.start(settings)
+        assert scheduler.enabled is False
+        assert scheduler.running is False
+        assert scheduler.catchup_pending is False
+        assert scheduler.next_run_at is None
+        assert scheduler.recovered_abandoned_scan_ids == []
+        await scheduler.stop()
+
+    run(exercise())
+    session = _session()
+    still_running = session.get(DiscoveryScan, running_id)
+    assert still_running is not None
+    assert still_running.status == "running"
     session.close()
 
 

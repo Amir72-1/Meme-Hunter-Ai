@@ -1,0 +1,204 @@
+{
+  "stage": 25,
+  "mode": "PAPER_ONLY",
+  "safety_preflight": {
+    "ok": true,
+    "failures": [],
+    "quote_age_seconds": 60.0,
+    "paper_fee_bps": 30.0,
+    "paper_slippage_bps": 50.0,
+    "scheduler_started_this_process": false,
+    "fastapi_lifespan_started": false,
+    "wallet_operations": false,
+    "live_solana_rpc": false,
+    "production_writes": false,
+    "env_modified": false,
+    "security_scan": false,
+    "note": "Stage 14 uses MockTransport only. SolanaRpcClient retries are not used."
+  },
+  "gato": {
+    "status": "HISTORICAL_ONLY",
+    "research_classification": true,
+    "trade_signal": false,
+    "trading_authorized": false,
+    "automatic_recommendation": false,
+    "executable_quote": false,
+    "mint": "HsprHxBRgiVaQdRf3TnKNuZZtaX9JUSPgMFdAkk6pump",
+    "symbol": "TST",
+    "name": "Test",
+    "tracked_pool": "pool",
+    "identity": {
+      "token_address": "HsprHxBRgiVaQdRf3TnKNuZZtaX9JUSPgMFdAkk6pump",
+      "symbol": "TST",
+      "tracked_pool": "pool"
+    },
+    "opportunity": {
+      "status": "SCORED",
+      "score": 40.0,
+      "confidence": 0.7,
+      "completeness": 0.7,
+      "stale": false
+    },
+    "security": {
+      "status": "scored",
+      "confidence": 0.8,
+      "completeness": 0.8,
+      "risk_band": "LOW",
+      "risk_score": 20.0,
+      "blockers": []
+    },
+    "liquidity": {
+      "usd": 25000.0,
+      "available": true
+    },
+    "price_freshness": {
+      "class": "FRESH",
+      "age_seconds": 12.0,
+      "price_usd": 0.02,
+      "blockers": []
+    },
+    "pair_identity": {
+      "status": "VERIFIED",
+      "live_guarantee": false,
+      "matches_tracked_pool": true,
+      "historical_verified_is_not_live": true
+    },
+    "cost": {
+      "status": "HISTORICAL_ONLY",
+      "reason": null,
+      "source": "Stage 23 historical RPC evidence",
+      "slot": 472647917,
+      "block_time": 1795373510,
+      "slot_observed_at": "2026-11-22T18:51:50+00:00",
+      "snapshot_age_seconds": 1809.20997,
+      "freshness_class": "STALE_HISTORICAL",
+      "fee_config_revision": "POST_EXOTIC",
+      "fee_tier": {
+        "index": 10,
+        "lp_fee_bps": 20,
+        "protocol_fee_bps": 5,
+        "creator_fee_bps": 50
+      },
+      "quote_in_wsol": "0.01",
+      "estimated_round_trip_loss": "0.0148888",
+      "break_even_gross_return": "0.015113826743620415644447043",
+      "network_fee": "UNKNOWN",
+      "priority_fee": "UNKNOWN",
+      "future_slippage": "UNKNOWN",
+      "not_a_current_market_quote": true,
+      "gato_fee_tier_not_transferred": true,
+      "executable_quote": false
+    },
+    "missing": [],
+    "blockers": [
+      "HISTORICAL_COST_ONLY"
+    ],
+    "explanation": "Fee evidence is a Stage 23/24 historical estimate, not a current executable quote. Trading is not authorized. This dashboard is PAPER_ONLY research. Stored evidence is not a live market quote, not a safety certification, and not a buy or sell signal. executable_quote=false.",
+    "paper_auto_entry_enabled": false,
+    "paper_auto_exit_enabled": false,
+    "wrote_database": false,
+    "external_request": false,
+    "scan": false,
+    "live_solana_rpc": false,
+    "quote_created": false,
+    "buy_sell": false
+  },
+  "other_token": {
+    "status": "COST_UNKNOWN",
+    "research_classification": true,
+    "trade_signal": false,
+    "trading_authorized": false,
+    "automatic_recommendation": false,
+    "executable_quote": false,
+    "mint": "Other1111111111111111111111111111111111111",
+    "symbol": "TST",
+    "name": "Test",
+    "tracked_pool": "pool",
+    "identity": {
+      "token_address": "Other1111111111111111111111111111111111112",
+      "symbol": "TST",
+      "tracked_pool": "pool"
+    },
+    "opportunity": {
+      "status": "SCORED",
+      "score": 40.0,
+      "confidence": 0.7,
+      "completeness": 0.7,
+      "stale": false
+    },
+    "security": {
+      "status": "scored",
+      "confidence": 0.8,
+      "completeness": 0.8,
+      "risk_band": "LOW",
+      "risk_score": 20.0,
+      "blockers": []
+    },
+    "liquidity": {
+      "usd": 25000.0,
+      "available": true
+    },
+    "price_freshness": {
+      "class": "FRESH",
+      "age_seconds": 12.0,
+      "price_usd": 0.02,
+      "blockers": []
+    },
+    "pair_identity": {
+      "status": "VERIFIED",
+      "live_guarantee": false,
+      "matches_tracked_pool": true,
+      "historical_verified_is_not_live": true
+    },
+    "cost": {
+      "status": "COST_UNKNOWN",
+      "reason": "NO_VERIFIED_HISTORICAL_FEE_EVIDENCE",
+      "gato_fee_tier_not_transferred": true,
+      "network_fee": "UNKNOWN",
+      "priority_fee": "UNKNOWN",
+      "future_slippage": "UNKNOWN",
+      "executable_quote": false
+    },
+    "missing": [],
+    "blockers": [
+      "COST_UNKNOWN"
+    ],
+    "explanation": "Verified historical trading-cost evidence is missing for this mint. GATO fees are not reused. Trading is not authorized. This dashboard is PAPER_ONLY research. Stored evidence is not a live market quote, not a safety certification, and not a buy or sell signal. executable_quote=false.",
+    "paper_auto_entry_enabled": false,
+    "paper_auto_exit_enabled": false,
+    "wrote_database": false,
+    "external_request": false,
+    "scan": false,
+    "live_solana_rpc": false,
+    "quote_created": false,
+    "buy_sell": false
+  },
+  "executable_quote": false,
+  "live_solana_rpc": false,
+  "scheduler": false,
+  "buy_sell": false,
+  "production_writes": false,
+  "catalog_before": {
+    "database_url_scheme": "sqlite",
+    "resolved_path": "C:\\Users\\user\\Desktop\\curs\\memeHUNTERaI\\meme-hunter-ai\\meme_hunter.db",
+    "filename": "meme_hunter.db",
+    "exists": true,
+    "size_bytes": 76046336,
+    "mtime_epoch": 1795207868.5419674,
+    "protected_catalog": true,
+    "ephemeral_test_database": false,
+    "note": "Relative sqlite URLs resolve against the process working directory."
+  },
+  "catalog_after": {
+    "database_url_scheme": "sqlite",
+    "resolved_path": "C:\\Users\\user\\Desktop\\curs\\memeHUNTERaI\\meme-hunter-ai\\meme_hunter.db",
+    "filename": "meme_hunter.db",
+    "exists": true,
+    "size_bytes": 76046336,
+    "mtime_epoch": 1795207868.5419674,
+    "protected_catalog": true,
+    "ephemeral_test_database": false,
+    "note": "Relative sqlite URLs resolve against the process working directory."
+  },
+  "catalog_unchanged": true
+}

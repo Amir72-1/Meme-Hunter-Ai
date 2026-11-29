@@ -1,0 +1,10 @@
+{
+  "stage": 46,
+  "status": "RESERVED",
+  "dispatched": false,
+  "attempt_count": 0,
+  "max_attempts": 4,
+  "manifest_sha256": "0afdd0148fb59ca175400d2d1bfc0e08e53b835b200168506d733154cd8b4854",
+  "live_http": false,
+  "known_cost": "UNKNOWN"
+}

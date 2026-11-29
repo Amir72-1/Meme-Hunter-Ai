@@ -29,6 +29,8 @@ from app.models import (
     PaperAutoExitAttempt,
     PaperAutoExitCycle,
     PaperPositionObservation,
+    PaperCombinedEvidence,
+    PaperPairIdentityEvidence,
     PaperMarketQuote,
     PaperOpportunityDecision,
     PaperOrder,
@@ -108,6 +110,42 @@ def test_model_tables_are_created() -> None:
     lock_columns = {column["name"] for column in inspector.get_columns("paper_auto_entry_locks")}
     assert "cycle_kind" in lock_columns
     assert PaperMarketQuote.__tablename__ in Base.metadata.tables
+    assert "paper_combined_evidence" in tables
+    assert PaperCombinedEvidence.__tablename__ in Base.metadata.tables
+    assert "paper_pair_identity_evidence" in tables
+    assert PaperPairIdentityEvidence.__tablename__ in Base.metadata.tables
+    evidence_columns = {column["name"] for column in inspector.get_columns("paper_combined_evidence")}
+    assert {
+        "mint_address",
+        "pool_address",
+        "status",
+        "price_source",
+        "price_usd",
+        "price_observed_at",
+        "tx_signature",
+        "trade_block_number",
+        "reserve_source",
+        "reserve_snapshot_slot",
+        "reserve_observed_at",
+        "base_amount_raw",
+        "quote_amount_raw",
+        "base_decimals",
+        "quote_decimals",
+        "reject_reason",
+        "ingested_at",
+        "executable",
+        "liquidity_usd",
+    }.issubset(evidence_columns)
+    quote_columns = {column["name"] for column in inspector.get_columns("paper_market_quotes")}
+    assert {
+        "liquidity_source",
+        "liquidity_observed_at",
+        "liquidity_freshness_basis",
+        "price_source",
+        "tx_signature",
+        "block_number",
+        "trade_id",
+    }.issubset(quote_columns)
     assert PaperOpportunityDecision.__tablename__ in Base.metadata.tables
     assert PaperPortfolio.__tablename__ in Base.metadata.tables
     assert PaperOrder.__tablename__ in Base.metadata.tables

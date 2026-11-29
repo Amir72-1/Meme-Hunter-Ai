@@ -1,0 +1,296 @@
+{
+  "stage": 35,
+  "mode": "PAPER_ONLY",
+  "offline": true,
+  "live_http_executed": false,
+  "remaining_stage34_get_spent": false,
+  "remaining_stage34_http_budget": 1,
+  "http_budget_unchanged": true,
+  "safety_preflight": {
+    "ok": true,
+    "failures": [],
+    "quote_age_seconds": 60.0,
+    "paper_fee_bps": 30.0,
+    "paper_slippage_bps": 50.0,
+    "scheduler_started_this_process": false,
+    "fastapi_lifespan_started": false,
+    "wallet_operations": false,
+    "live_solana_rpc": false,
+    "production_writes": false,
+    "env_modified": false,
+    "security_scan": false,
+    "note": "Stage 14 uses MockTransport only. SolanaRpcClient retries are not used."
+  },
+  "trading_authorized": false,
+  "executable_quote": false,
+  "orders_created": false,
+  "scheduler_started": false,
+  "live_solana_rpc": false,
+  "historical_gato_rewritten": false,
+  "isolated_database": "C:\\Users\\user\\Desktop\\curs\\memeHUNTERaI\\meme-hunter-ai\\data\\stage33_offline\\stage33.db",
+  "evidence_sources": {
+    "stage34_report": "C:\\Users\\user\\Desktop\\curs\\memeHUNTERaI\\meme-hunter-ai\\data\\stage34_offline\\report.json",
+    "stage34_ledger": "C:\\Users\\user\\Desktop\\curs\\memeHUNTERaI\\meme-hunter-ai\\data\\stage34_offline\\request_ledger.json",
+    "stage33_isolated_db": "C:\\Users\\user\\Desktop\\curs\\memeHUNTERaI\\meme-hunter-ai\\data\\stage33_offline\\stage33.db"
+  },
+  "ledger": {
+    "path": "C:\\Users\\user\\Desktop\\curs\\memeHUNTERaI\\meme-hunter-ai\\data\\stage34_offline\\request_ledger.json",
+    "status": "RECORDED",
+    "attempt_count": 1,
+    "max_attempts": 2,
+    "remaining": 1,
+    "http_status": 200,
+    "http_ok": true,
+    "url": "https://api.dexscreener.com/token-pairs/v1/solana/HsprHxBRgiVaQdRf3TnKNuZZtaX9JUSPgMFdAkk6pump",
+    "reserved_at": "2026-11-22T22:51:39.145408+00:00",
+    "recorded_at": "2026-11-22T22:51:41.563912+00:00",
+    "retrieved_at": "2026-11-22T22:51:41.531379+00:00",
+    "payload_pair_count": 8,
+    "payload_omitted_from_stage35_report": true
+  },
+  "stage34_report_summary": {
+    "path": "C:\\Users\\user\\Desktop\\curs\\memeHUNTERaI\\meme-hunter-ai\\data\\stage34_offline\\report.json",
+    "present": true,
+    "authorization_status": "AUTHORIZED_DISPATCHED",
+    "request_count": 1,
+    "http_statuses": [
+      200
+    ],
+    "accepted": true,
+    "live_http_executed": true,
+    "catalog_unchanged": true,
+    "remaining_http_budget": 1,
+    "observation": {
+      "pair_address": "5E3dXLXGwmTDCokA51WYYaKttjFZBwqCoyUHBUi5gt2m",
+      "price_usd": 0.001918,
+      "liquidity_usd": 149200.85,
+      "provider_observation_time": null,
+      "observation_time_source": "INGEST_CLOCK_ONLY",
+      "provider_retrieved_at": "2026-11-22 22:51:41.531379+00:00",
+      "ingested_at": "2026-11-22 22:51:41.641638+00:00"
+    }
+  },
+  "evidence_integrity": {
+    "ok": true,
+    "mismatches": [],
+    "ledger_remaining_unspent": 1,
+    "stage34_get_not_dispatched": true,
+    "identity_matches_tracked_gato": true,
+    "current_pair_verification_rows": 0,
+    "historical_gato_rows_not_rewritten": true,
+    "live_observation_rows": 1,
+    "observation_count": 2,
+    "identity_count": 2
+  },
+  "observation_counts": {
+    "total": 2,
+    "PROVIDER_TIMESTAMPED": 0,
+    "INGEST_CLOCK_ONLY": 2,
+    "INVALID": 0,
+    "UNSUPPORTED": 0,
+    "identity_rows": 2,
+    "known_liquidity": 2,
+    "missing_liquidity": 0
+  },
+  "classifications": [
+    {
+      "id": 1,
+      "classification": "INGEST_CLOCK_ONLY",
+      "token_mint": "HsprHxBRgiVaQdRf3TnKNuZZtaX9JUSPgMFdAkk6pump",
+      "pair_address": "5E3dXLXGwmTDCokA51WYYaKttjFZBwqCoyUHBUi5gt2m",
+      "provider_name": "dexscreener",
+      "validation_status": "ACCEPTED",
+      "observation_time_source": "INGEST_CLOCK_ONLY",
+      "provider_observation_time": null,
+      "provider_retrieved_at": "2026-11-22 22:33:59.250018+00:00",
+      "ingested_at": "2026-11-22 22:34:13.282319+00:00",
+      "price_usd": 0.006,
+      "liquidity_usd": 15000.0,
+      "market_cap_usd": 100000.0,
+      "volume_usd": 2000.0,
+      "eligible_for_provider_clock_backtest": false,
+      "reject_reasons": [],
+      "clocks_kept_separate": true,
+      "retrieval_not_used_as_provider_time": true,
+      "ingest_not_used_as_provider_time": true
+    },
+    {
+      "id": 2,
+      "classification": "INGEST_CLOCK_ONLY",
+      "token_mint": "HsprHxBRgiVaQdRf3TnKNuZZtaX9JUSPgMFdAkk6pump",
+      "pair_address": "5E3dXLXGwmTDCokA51WYYaKttjFZBwqCoyUHBUi5gt2m",
+      "provider_name": "dexscreener",
+      "validation_status": "ACCEPTED",
+      "observation_time_source": "INGEST_CLOCK_ONLY",
+      "provider_observation_time": null,
+      "provider_retrieved_at": "2026-11-22 22:51:41.531379+00:00",
+      "ingested_at": "2026-11-22 22:51:41.641638+00:00",
+      "price_usd": 0.001918,
+      "liquidity_usd": 149200.85,
+      "market_cap_usd": 1893103.0,
+      "volume_usd": 196216.19,
+      "eligible_for_provider_clock_backtest": false,
+      "reject_reasons": [],
+      "clocks_kept_separate": true,
+      "retrieval_not_used_as_provider_time": true,
+      "ingest_not_used_as_provider_time": true
+    }
+  ],
+  "timestamp_provenance": {
+    "provider_timestamped": 0,
+    "ingest_clock_only": 2,
+    "provider_observation_time_null_count": 2,
+    "http_or_pairCreatedAt_used_as_observation_time": false,
+    "retrieval_and_ingest_kept_separate": true
+  },
+  "pair_identity_consistency": {
+    "tracked_mint": "HsprHxBRgiVaQdRf3TnKNuZZtaX9JUSPgMFdAkk6pump",
+    "tracked_pool": "5E3dXLXGwmTDCokA51WYYaKttjFZBwqCoyUHBUi5gt2m",
+    "all_isolated_observations_match_tracked_pool": true,
+    "identity_rows_match_tracked_pool": true,
+    "current_verification_promoted": false,
+    "substituted_pool": false
+  },
+  "research_eligibility": {
+    "stage30_evaluate_token": {
+      "eligible": false,
+      "reasons": [
+        "discovery_timestamp_unsupported",
+        "no_eligible_feature_snapshot",
+        "no_provider_price_observations"
+      ],
+      "fabricated_score": false,
+      "historical_opportunity_score": null,
+      "horizons": {
+        "1h": {
+          "status": "NOT_EVALUABLE"
+        },
+        "6h": {
+          "status": "NOT_EVALUABLE"
+        },
+        "24h": {
+          "status": "NOT_EVALUABLE"
+        },
+        "7d": {
+          "status": "NOT_EVALUABLE"
+        }
+      }
+    },
+    "provider_timestamped_sample_insufficient": true,
+    "strict_backtest_eligible_tokens": 0,
+    "invented_market_returns": false,
+    "future_data_leakage": false,
+    "fabricated_pair_verification": false,
+    "executable_quote_promoted": false,
+    "coverage": {
+      "total_snapshots": 2,
+      "provider_timestamped_snapshots": 0,
+      "ingest_clock_only_snapshots": 2,
+      "tokens_with_multiple_valid_provider_observations": 0,
+      "known_liquidity_count": 2,
+      "missing_liquidity_percentage": {
+        "value": 0.0,
+        "numerator": 0,
+        "denominator": 2,
+        "unit": "isolated_observations"
+      },
+      "pair_identity_evidence_coverage": {
+        "numerator": 2,
+        "denominator": 2,
+        "unit": "isolated_identity_rows",
+        "current_verification_rows": 0
+      },
+      "tokens_potentially_eligible_for_future_evaluation": 0,
+      "historical_identity_promoted": false
+    }
+  },
+  "permitted_research_uses": [
+    "data_collection_monitoring",
+    "api_response_quality",
+    "provider_availability",
+    "descriptive_price_and_liquidity_snapshots",
+    "data_coverage_analysis"
+  ],
+  "prohibited_claims": [
+    "verified_pre_pump_detection",
+    "exact_historical_market_timing",
+    "executable_trade_prices",
+    "proven_strategy_profitability",
+    "strict_provider_clock_backtesting"
+  ],
+  "provider_suitability": {
+    "provider": "dexscreener",
+    "endpoint_used": "/token-pairs/v1/solana/{mint}",
+    "current_descriptive_market_monitoring": {
+      "supported": true,
+      "caveat": "Price and liquidity are descriptive at HTTP retrieval/ingest time, not at a proven provider observation time."
+    },
+    "strict_historical_price_evaluation": {
+      "supported": false,
+      "reason": "token-pairs documents for GATO lacked provider observation timestamp keys."
+    },
+    "liquidity_monitoring": {
+      "supported": "descriptive_only",
+      "reason": "liquidity.usd was present on the tracked pair; clock is ingest-only."
+    },
+    "pair_identity_discovery": {
+      "supported": true,
+      "caveat": "Tracked PumpSwap pair was present among multiple pairs. Identity rows remain HISTORICAL_OBSERVATION, not current verification."
+    },
+    "timestamp_provenance": {
+      "supported": false,
+      "candidate_keys_absent": [
+        "updatedAt",
+        "priceTimestamp",
+        "lastTradeTimestamp",
+        "timestamp"
+      ],
+      "not_observation_keys": [
+        "pairCreatedAt",
+        "HTTP Date",
+        "retrieved_at",
+        "ingested_at"
+      ]
+    },
+    "future_provider_evidence_required": [
+      "Genuine per-sample provider observation timestamp that is not HTTP time or pairCreatedAt",
+      "At least two accepted PROVIDER_TIMESTAMPED observations per token with known liquidity",
+      "Tracked pair identity confirmed as current verification, separate from historical observation",
+      "Liquidity timestamp provenance if liquidity can move independently of last trade time"
+    ]
+  },
+  "future_data_requirements": [
+    "Genuine per-sample provider observation timestamp that is not HTTP time or pairCreatedAt",
+    "At least two accepted PROVIDER_TIMESTAMPED observations per token with known liquidity",
+    "Tracked pair identity confirmed as current verification, separate from historical observation",
+    "Liquidity timestamp provenance if liquidity can move independently of last trade time"
+  ],
+  "catalog_before": {
+    "database_url_scheme": "sqlite",
+    "resolved_path": "C:\\Users\\user\\Desktop\\curs\\memeHUNTERaI\\meme-hunter-ai\\meme_hunter.db",
+    "filename": "meme_hunter.db",
+    "exists": true,
+    "size_bytes": 76046336,
+    "mtime_epoch": 1795207868.5419674,
+    "protected_catalog": true,
+    "ephemeral_test_database": false,
+    "note": "Relative sqlite URLs resolve against the process working directory."
+  },
+  "catalog_after": {
+    "database_url_scheme": "sqlite",
+    "resolved_path": "C:\\Users\\user\\Desktop\\curs\\memeHUNTERaI\\meme-hunter-ai\\meme_hunter.db",
+    "filename": "meme_hunter.db",
+    "exists": true,
+    "size_bytes": 76046336,
+    "mtime_epoch": 1795207868.5419674,
+    "protected_catalog": true,
+    "ephemeral_test_database": false,
+    "note": "Relative sqlite URLs resolve against the process working directory."
+  },
+  "catalog_unchanged": true,
+  "evaluated_at": "2026-11-23T13:18:01.220971+00:00",
+  "tests": {
+    "targeted_stage35": "12 passed",
+    "full_backend": "853 passed, 2 warnings"
+  }
+}

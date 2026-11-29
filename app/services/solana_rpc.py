@@ -15,6 +15,7 @@ import httpx
 
 from app.config import Settings, get_settings
 from app.services.rpc_accounting import (
+    KIND_BUDGET_EXHAUSTED,
     KIND_CLIENT,
     KIND_COOLDOWN_ACTIVE,
     KIND_PROVIDER,
@@ -22,6 +23,7 @@ from app.services.rpc_accounting import (
     KIND_RETRYABLE,
     KIND_TIMEOUT,
     RpcAccounting,
+    RpcAttemptBudget,
 )
 from app.services.rpc_cooldown import RpcCooldownStore, compute_cooldown_seconds, get_cooldown_store
 from app.timeutil import utc_now
@@ -75,12 +77,22 @@ class RpcCallResult:
     from_cache: bool = False
 
 
+@dataclass
+class RpcMultipleAccountsResult:
+    value: list[dict[str, Any] | None]
+    slot: int | None = None
+    observed_at: datetime | None = None
+    from_cache: bool = False
+
+
 class SolanaRpcClient:
     def __init__(
         self,
         settings: Settings | None = None,
         transport: httpx.BaseTransport | httpx.AsyncBaseTransport | None = None,
         cache_ttl_seconds: float = 45.0,
+        attempt_budget: RpcAttemptBudget | None = None,
+        stop_on_first_429: bool = False,
     ) -> None:
         self.settings = settings or get_settings()
         self._transport = transport
@@ -92,6 +104,8 @@ class SolanaRpcClient:
         self.last_attempt_at: datetime | None = None
         self.cooldown_store: RpcCooldownStore = get_cooldown_store()
         self._cooldown_until: datetime | None = None
+        self.attempt_budget = attempt_budget
+        self.stop_on_first_429 = bool(stop_on_first_429)
 
     async def __aenter__(self) -> SolanaRpcClient:
         kwargs: dict[str, Any] = {
@@ -197,6 +211,51 @@ class SolanaRpcClient:
             [signature, {"encoding": encoding, "maxSupportedTransactionVersion": 0}],
         )
 
+    async def get_multiple_accounts(
+        self,
+        addresses: list[str],
+        *,
+        encoding: str = "jsonParsed",
+        commitment: str | None = "confirmed",
+        min_context_slot: int | None = None,
+    ) -> RpcMultipleAccountsResult:
+        options: dict[str, Any] = {"encoding": encoding}
+        if commitment:
+            options["commitment"] = commitment
+        if min_context_slot is not None:
+            options["minContextSlot"] = int(min_context_slot)
+        call = await self.rpc("getMultipleAccounts", [list(addresses), options])
+        result = call.result
+        if not isinstance(result, dict):
+            raise SolanaRpcError("Malformed getMultipleAccounts result")
+        slot = None
+        context = result.get("context")
+        if isinstance(context, dict) and context.get("slot") is not None:
+            try:
+                slot = int(context["slot"])
+            except (TypeError, ValueError):
+                slot = None
+        raw = result.get("value")
+        if not isinstance(raw, list):
+            raise SolanaRpcError("getMultipleAccounts value is not a list")
+        accounts: list[dict[str, Any] | None] = []
+        for item in raw:
+            if item is None:
+                accounts.append(None)
+            elif isinstance(item, dict):
+                accounts.append(item)
+            else:
+                raise SolanaRpcError("getMultipleAccounts value item is not an object")
+        return RpcMultipleAccountsResult(
+            value=accounts,
+            slot=slot,
+            observed_at=call.observed_at,
+            from_cache=call.from_cache,
+        )
+
+    async def get_block_time(self, slot: int) -> RpcCallResult:
+        return await self.rpc("getBlockTime", [int(slot)])
+
     def cooldown_active(self, now: datetime | None = None) -> bool:
         now = now or utc_now()
         stored = self.cooldown_store.active(now=now) if self.cooldown_store is not None else None
@@ -208,6 +267,12 @@ class SolanaRpcClient:
             return True, KIND_COOLDOWN_ACTIVE
         if self.accounting.stop_reason == KIND_RATE_LIMITED:
             return True, KIND_RATE_LIMITED
+        if self.attempt_budget is not None and self.attempt_budget.exhausted:
+            if self.accounting.stop_reason is None:
+                self.accounting.stop_reason = KIND_BUDGET_EXHAUSTED
+            return True, KIND_BUDGET_EXHAUSTED
+        if self.accounting.stop_reason == KIND_BUDGET_EXHAUSTED:
+            return True, KIND_BUDGET_EXHAUSTED
         return False, None
 
     def resume_after_cooldown(self) -> None:
@@ -236,9 +301,15 @@ class SolanaRpcClient:
     async def rpc(self, method: str, params: list[Any]) -> RpcCallResult:
         blocked, reason = self.halt_state()
         if blocked:
+            if reason == KIND_BUDGET_EXHAUSTED:
+                message = "Solana RPC attempt budget exhausted. No HTTP request was sent."
+                status_code = None
+            else:
+                message = "Solana RPC cooldown is active. No HTTP request was sent."
+                status_code = 429
             raise SolanaRpcError(
-                "Solana RPC cooldown is active. No HTTP request was sent.",
-                status_code=429,
+                message,
+                status_code=status_code,
                 kind=reason or KIND_COOLDOWN_ACTIVE,
                 accounting=self.accounting.copy(),
             )
@@ -257,6 +328,13 @@ class SolanaRpcClient:
         retries = max(0, int(self.settings.solana_rpc_max_retries))
         last_error: SolanaRpcError | None = None
         for attempt in range(retries + 1):
+            if self.attempt_budget is not None and not self.attempt_budget.consume():
+                self.accounting.stop_reason = KIND_BUDGET_EXHAUSTED
+                raise SolanaRpcError(
+                    "Solana RPC attempt budget exhausted. No HTTP request was sent.",
+                    kind=KIND_BUDGET_EXHAUSTED,
+                    accounting=self.accounting.copy(),
+                )
             self.last_attempt_at = utc_now()
             self.accounting.attempts += 1
             self.accounting.bump_method(method, "attempts")
@@ -292,6 +370,9 @@ class SolanaRpcClient:
                     ),
                     rate_limited=True,
                 )
+                if self.stop_on_first_429:
+                    self._mark_rate_limit_stop(retry_after=retry_after)
+                    raise last_error
                 await self._backoff(attempt, retries, retry_after=retry_after)
                 continue
             if response.status_code in RETRYABLE:
@@ -367,7 +448,7 @@ class SolanaRpcClient:
         return error
 
     def _mark_rate_limit_stop(self, retry_after: float | None = None) -> None:
-        threshold = max(1, int(self.settings.solana_rpc_stop_after_429))
+        threshold = 1 if self.stop_on_first_429 else max(1, int(self.settings.solana_rpc_stop_after_429))
         if self.accounting.consecutive_429 < threshold:
             return
         self.accounting.stop_reason = KIND_RATE_LIMITED

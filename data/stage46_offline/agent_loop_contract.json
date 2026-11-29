@@ -1,0 +1,16 @@
+{
+  "product": "autonomous trading agent",
+  "not_a_chatbot": true,
+  "not_a_signal_platform": true,
+  "loop": [
+    "DISCOVER",
+    "VALIDATE",
+    "ANALYZE",
+    "DECIDE",
+    "MANAGE_RISK",
+    "EVALUATE"
+  ],
+  "default_decision": "WAIT",
+  "orders_enabled": false,
+  "mode": "PAPER_ONLY"
+}

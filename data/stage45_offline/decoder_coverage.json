@@ -1,0 +1,33 @@
+{
+  "native_sol": "PARTIAL",
+  "wsol": "PARTIAL",
+  "inner_instructions_and_cpi": "PARTIAL",
+  "multi_hop": "PARTIAL",
+  "token_ownership": "PARTIAL",
+  "account_rent": "UNSUPPORTED",
+  "partial_exits": "PARTIAL",
+  "multiple_entries": "PARTIAL_DOWNSTREAM",
+  "jupiter": "UNSUPPORTED",
+  "pump_fun": "PARTIAL",
+  "pumpswap": "PARTIAL",
+  "raydium": "PARTIAL",
+  "orca": "PARTIAL",
+  "meteora": "PARTIAL",
+  "notes": {
+    "native_sol": "Signer lamport delta is recorded when pre/post balances exist. It is not classified as a swap. Fee, rent, and transfers stay mixed.",
+    "wsol": "WSOL is a quote mint when its owner-field balance changes. Wrapped and native SOL are not reconciled.",
+    "inner_instructions_and_cpi": "Inner parsed instructions contribute mints only. Full CPI account decoding is not implemented.",
+    "multi_hop": "A parsed intermediate mint that is absent from the net owner delta is recorded as a hop. More than one non-quote net delta stays UNKNOWN.",
+    "token_ownership": "Uses pre/postTokenBalances owner only. Token-account owner resolution is not performed here.",
+    "account_rent": "No rent exemption or rent movement decoder.",
+    "partial_exits": "A remaining post balance on an identified SELL is marked partial. The event still carries the full transaction delta.",
+    "multiple_entries": "Each transaction yields one net delta. Repeated buys are stacked later by Stage 44 FIFO, and only when quote and fee USD are known.",
+    "jupiter": "No Jupiter program id is recognized in the local AMM map.",
+    "pump_fun": "Program id is recognized. Instruction layout is not decoded. Classification uses balance deltas plus program presence.",
+    "pumpswap": "Program id is recognized. Instruction layout is not decoded. Classification uses balance deltas plus program presence.",
+    "raydium": "AMM v4, CPMM, and CLMM ids are recognized. Instruction layouts are not decoded.",
+    "orca": "Whirlpool and Token Swap ids are recognized. Instruction layouts are not decoded.",
+    "meteora": "DLMM, AMM, and DAMM ids are recognized. Instruction layouts are not decoded.",
+    "not_a_swap": "Quote and token balance movement without a recognized AMM program stays UNKNOWN and trade=false."
+  }
+}

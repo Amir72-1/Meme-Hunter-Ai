@@ -1,0 +1,229 @@
+{
+  "base": "https://card-enterprises-tear-specs.trycloudflare.com",
+  "browser": "chrome",
+  "pages": [
+    {
+      "route": "/",
+      "heading": "Overview",
+      "url": "https://card-enterprises-tear-specs.trycloudflare.com/",
+      "request_failed_visible": false,
+      "coming_soon": false,
+      "paper_only": true,
+      "trading_authorized_false": true,
+      "live_trading_off": true,
+      "excerpt": "SOLANA · PAPER ONLY MEME HUNTER AI Read-only intelligence terminal. No live wallet. No order tickets. Overview Token Explorer AI Opportunity Hunter Security Scanner Paper Portfolio Market Intelligence Smart Trader Intelligence System Status PAPER_ONLY trading_authorized=false executable_quote=false Automatic trading OFF Live trading OFF No wallet · no private keys · GET-only COMMAND CENTER Overview Read-only paper monitor. Figures come from stored backend observations only. UNKNOWN stays UNKNOWN. PAPER EQUITY UNKNOWN Valuation UNKNOWN AVAILABLE CASH $95.00 OPEN POSITIONS 1 TOKENS DISCOVERED 780 REALIZED P&L $0.00 UNREALIZED P&L UNKNOWN UNKNOWN when market evidence is insufficient. STORED SCO",
+      "screenshot": "C:\\Users\\user\\Desktop\\curs\\memeHUNTERaI\\meme-hunter-ai\\data\\readonly_audit\\screenshots\\overview.png"
+    },
+    {
+      "route": "/tokens",
+      "heading": "Token Explorer",
+      "url": "https://card-enterprises-tear-specs.trycloudflare.com/tokens",
+      "request_failed_visible": false,
+      "coming_soon": false,
+      "paper_only": true,
+      "trading_authorized_false": true,
+      "live_trading_off": true,
+      "excerpt": "SOLANA · PAPER ONLY MEME HUNTER AI Read-only intelligence terminal. No live wallet. No order tickets. Overview Token Explorer AI Opportunity Hunter Security Scanner Paper Portfolio Market Intelligence Smart Trader Intelligence System Status PAPER_ONLY trading_authorized=false executable_quote=false Automatic trading OFF Live trading OFF No wallet · no private keys · GET-only RESEARCH TABLE Token Explorer Unified stored intelligence from GET /api/v1/tokens/intelligence. Catalog snapshots use ingest/scan clocks unless a provider timestamp is present on the quote. Stale scores are not live signals. Filter 780 stored tokens · sort applies to the full filtered set Token MINT TRACKED POOL Price Li",
+      "screenshot": "C:\\Users\\user\\Desktop\\curs\\memeHUNTERaI\\meme-hunter-ai\\data\\readonly_audit\\screenshots\\tokens.png"
+    },
+    {
+      "route": "/opportunities",
+      "heading": "AI Opportunity Hunter",
+      "url": "https://card-enterprises-tear-specs.trycloudflare.com/opportunities",
+      "request_failed_visible": false,
+      "coming_soon": false,
+      "paper_only": true,
+      "trading_authorized_false": true,
+      "live_trading_off": true,
+      "excerpt": "SOLANA · PAPER ONLY MEME HUNTER AI Read-only intelligence terminal. No live wallet. No order tickets. Overview Token Explorer AI Opportunity Hunter Security Scanner Paper Portfolio Market Intelligence Smart Trader Intelligence System Status PAPER_ONLY trading_authorized=false executable_quote=false Automatic trading OFF Live trading OFF No wallet · no private keys · GET-only RESEARCH DESK AI Opportunity Hunter Isolated Stage 42/43 research is read-only and is not a live trading signal. Stage 43 live discovery waits for operator authorization. Historical, genuine, mock, and unavailable evidence stay labeled. ISOLATED STAGE 42/43 — DESIGN-ONLY PROVENANCE, NOT PRODUCTION Research Coverage UNAVA",
+      "screenshot": "C:\\Users\\user\\Desktop\\curs\\memeHUNTERaI\\meme-hunter-ai\\data\\readonly_audit\\screenshots\\opportunities.png"
+    },
+    {
+      "route": "/security",
+      "heading": "Security Scanner",
+      "url": "https://card-enterprises-tear-specs.trycloudflare.com/security",
+      "request_failed_visible": false,
+      "coming_soon": false,
+      "paper_only": true,
+      "trading_authorized_false": true,
+      "live_trading_off": true,
+      "excerpt": "SOLANA · PAPER ONLY MEME HUNTER AI Read-only intelligence terminal. No live wallet. No order tickets. Overview Token Explorer AI Opportunity Hunter Security Scanner Paper Portfolio Market Intelligence Smart Trader Intelligence System Status PAPER_ONLY trading_authorized=false executable_quote=false Automatic trading OFF Live trading OFF No wallet · no private keys · GET-only RISK DESK Security Scanner Risk assessments, missing evidence, pool identity, and quote freshness. UNKNOWN is not safe. TOKENS ASSESSED 1 INSUFFICIENT DATA 0 LOW CONFIDENCE 0 HIGH OR CRITICAL 0 11/14/2026, 10:13:10 AM high_or_critical counts confirmed scored assessments only. LOW_CONFIDENCE and INSUFFICIENT_DATA are list",
+      "screenshot": "C:\\Users\\user\\Desktop\\curs\\memeHUNTERaI\\meme-hunter-ai\\data\\readonly_audit\\screenshots\\security.png"
+    },
+    {
+      "route": "/portfolio",
+      "heading": "Paper Portfolio",
+      "url": "https://card-enterprises-tear-specs.trycloudflare.com/portfolio",
+      "request_failed_visible": false,
+      "coming_soon": false,
+      "paper_only": true,
+      "trading_authorized_false": true,
+      "live_trading_off": true,
+      "excerpt": "SOLANA · PAPER ONLY MEME HUNTER AI Read-only intelligence terminal. No live wallet. No order tickets. Overview Token Explorer AI Opportunity Hunter Security Scanner Paper Portfolio Market Intelligence Smart Trader Intelligence System Status PAPER_ONLY trading_authorized=false executable_quote=false Automatic trading OFF Live trading OFF No wallet · no private keys · GET-only SIMULATED BOOK Paper Portfolio Simulated book only. Ledger values are historical paper records. Unsupported marks stay UNKNOWN and are not verified strategy returns. No BUY or SELL controls. STARTING PAPER BALANCE $100.00 AVAILABLE CASH $95.00 OPEN POSITIONS 1 POSITION COST BASIS $4.985 VALUATION UNKNOWN REALIZED P&L $0.",
+      "screenshot": "C:\\Users\\user\\Desktop\\curs\\memeHUNTERaI\\meme-hunter-ai\\data\\readonly_audit\\screenshots\\portfolio.png"
+    },
+    {
+      "route": "/intelligence",
+      "heading": "Market Intelligence",
+      "url": "https://card-enterprises-tear-specs.trycloudflare.com/intelligence",
+      "request_failed_visible": false,
+      "coming_soon": false,
+      "paper_only": true,
+      "trading_authorized_false": true,
+      "live_trading_off": true,
+      "excerpt": "SOLANA · PAPER ONLY MEME HUNTER AI Read-only intelligence terminal. No live wallet. No order tickets. Overview Token Explorer AI Opportunity Hunter Security Scanner Paper Portfolio Market Intelligence Smart Trader Intelligence System Status PAPER_ONLY trading_authorized=false executable_quote=false Automatic trading OFF Live trading OFF No wallet · no private keys · GET-only STORED FEEDS Market Intelligence Production catalog news, narratives, and market-monitor status. Isolated Stage 33–35 DexScreener research is not shown here. No scan buttons. NEWS LAST STATUS never NARRATIVES LAST STATUS never SOCIAL LAST STATUS never MARKET MONITOR never UNKNOWN News uses public RSS. Social adapters sta",
+      "screenshot": "C:\\Users\\user\\Desktop\\curs\\memeHUNTERaI\\meme-hunter-ai\\data\\readonly_audit\\screenshots\\intelligence.png"
+    },
+    {
+      "route": "/smart-trader",
+      "heading": "Smart Trader Intelligence",
+      "url": "https://card-enterprises-tear-specs.trycloudflare.com/smart-trader",
+      "request_failed_visible": false,
+      "coming_soon": false,
+      "paper_only": true,
+      "trading_authorized_false": true,
+      "live_trading_off": true,
+      "excerpt": "SOLANA · PAPER ONLY MEME HUNTER AI Read-only intelligence terminal. No live wallet. No order tickets. Overview Token Explorer AI Opportunity Hunter Security Scanner Paper Portfolio Market Intelligence Smart Trader Intelligence System Status PAPER_ONLY trading_authorized=false executable_quote=false Automatic trading OFF Live trading OFF No wallet · no private keys · GET-only STAGE 44 RESEARCH DESK Smart Trader Intelligence Read-only research of public-wallet fixtures. Historical profitability is not a future guarantee. Copy-trading is disabled. GET endpoints never collect wallet history. PAPER_ONLY RULE-BASED RESEARCH INTELLIGENCE MOCK FIXTURES SEPARATED NO COPY-TRADING GENUINE WALLETS 0 Emp",
+      "screenshot": "C:\\Users\\user\\Desktop\\curs\\memeHUNTERaI\\meme-hunter-ai\\data\\readonly_audit\\screenshots\\smart-trader.png"
+    },
+    {
+      "route": "/system",
+      "heading": "System Status",
+      "url": "https://card-enterprises-tear-specs.trycloudflare.com/system",
+      "request_failed_visible": false,
+      "coming_soon": false,
+      "paper_only": true,
+      "trading_authorized_false": true,
+      "live_trading_off": true,
+      "excerpt": "SOLANA · PAPER ONLY MEME HUNTER AI Read-only intelligence terminal. No live wallet. No order tickets. Overview Token Explorer AI Opportunity Hunter Security Scanner Paper Portfolio Market Intelligence Smart Trader Intelligence System Status PAPER_ONLY trading_authorized=false executable_quote=false Automatic trading OFF Live trading OFF No wallet · no private keys · GET-only OPERATIONS System Status Read-only health. This page does not start the scheduler or any scan. PAPER_ONLY AUTOMATIC TRADING OFF WALLET DISCONNECTED API HEALTH ok DATABASE connected APP VERSION 0.1.0 ENVIRONMENT development Paper trading only. No live wallet or private keys are used. Paper controls (display only) { \"mode\"",
+      "screenshot": "C:\\Users\\user\\Desktop\\curs\\memeHUNTERaI\\meme-hunter-ai\\data\\readonly_audit\\screenshots\\system.png"
+    }
+  ],
+  "security": {
+    "post_scan": {
+      "path": "/api/v1/discovery/scan",
+      "method": "POST",
+      "status": 405,
+      "body": "{\"detail\":\"preview is read-only\"}"
+    },
+    "env": {
+      "path": "/.env",
+      "method": "GET",
+      "status": 404,
+      "body": "{\"detail\":\"not available on the read-only preview\"}"
+    },
+    "database": {
+      "path": "/meme_hunter.db",
+      "method": "GET",
+      "status": 404,
+      "body": "{\"detail\":\"not available on the read-only preview\"}"
+    },
+    "source": {
+      "path": "/src/main.tsx",
+      "method": "GET",
+      "status": 404,
+      "body": "{\"detail\":\"not available on the read-only preview\"}"
+    },
+    "vite_client": {
+      "path": "/@vite/client",
+      "method": "GET",
+      "status": 404,
+      "body": "{\"detail\":\"not available on the read-only preview\"}"
+    },
+    "openapi": {
+      "path": "/openapi.json",
+      "method": "GET",
+      "status": 404,
+      "body": "{\"detail\":\"not available on the read-only preview\"}"
+    },
+    "traders": {
+      "path": "/api/v1/research/traders/status",
+      "method": "GET",
+      "status": 200,
+      "body": "{\"stage\":44,\"mode\":\"PAPER_ONLY\",\"engine_kind\":\"rule-based research intelligence\",\"rule_version\":\"stage44-sti-rule-v1\",\"live_http\":false,\"rpc\":false,\"collection_triggered\":false,\"co"
+    }
+  },
+  "console_errors": [
+    {
+      "url": "https://card-enterprises-tear-specs.trycloudflare.com/",
+      "text": "Failed to load resource: the server responded with a status of 404 ()"
+    },
+    {
+      "url": "https://card-enterprises-tear-specs.trycloudflare.com/",
+      "text": "Failed to load resource: the server responded with a status of 405 ()"
+    },
+    {
+      "url": "https://card-enterprises-tear-specs.trycloudflare.com/",
+      "text": "Failed to load resource: the server responded with a status of 404 ()"
+    },
+    {
+      "url": "https://card-enterprises-tear-specs.trycloudflare.com/",
+      "text": "Failed to load resource: the server responded with a status of 404 ()"
+    },
+    {
+      "url": "https://card-enterprises-tear-specs.trycloudflare.com/",
+      "text": "Failed to load resource: the server responded with a status of 404 ()"
+    },
+    {
+      "url": "https://card-enterprises-tear-specs.trycloudflare.com/",
+      "text": "Failed to load resource: the server responded with a status of 404 ()"
+    },
+    {
+      "url": "https://card-enterprises-tear-specs.trycloudflare.com/",
+      "text": "Failed to load resource: the server responded with a status of 404 ()"
+    }
+  ],
+  "failed_requests": [
+    {
+      "url": "https://card-enterprises-tear-specs.trycloudflare.com/api/v1/discovery/scan",
+      "status": 405,
+      "page": "https://card-enterprises-tear-specs.trycloudflare.com/"
+    },
+    {
+      "url": "https://card-enterprises-tear-specs.trycloudflare.com/.env",
+      "status": 404,
+      "page": "https://card-enterprises-tear-specs.trycloudflare.com/"
+    },
+    {
+      "url": "https://card-enterprises-tear-specs.trycloudflare.com/meme_hunter.db",
+      "status": 404,
+      "page": "https://card-enterprises-tear-specs.trycloudflare.com/"
+    },
+    {
+      "url": "https://card-enterprises-tear-specs.trycloudflare.com/src/main.tsx",
+      "status": 404,
+      "page": "https://card-enterprises-tear-specs.trycloudflare.com/"
+    },
+    {
+      "url": "https://card-enterprises-tear-specs.trycloudflare.com/@vite/client",
+      "status": 404,
+      "page": "https://card-enterprises-tear-specs.trycloudflare.com/"
+    },
+    {
+      "url": "https://card-enterprises-tear-specs.trycloudflare.com/openapi.json",
+      "status": 404,
+      "page": "https://card-enterprises-tear-specs.trycloudflare.com/"
+    }
+  ],
+  "google_font_requests": [],
+  "search": {
+    "query": "gato",
+    "empty": false,
+    "request_failed": false,
+    "excerpt": "SOLANA · PAPER ONLY MEME HUNTER AI Read-only intelligence terminal. No live wallet. No order tickets. Overview Token Explorer AI Opportunity Hunter Security Scanner Paper Portfolio Market Intelligence Smart Trader Intelligence System Status PAPER_ONLY trading_authorized=false executable_quote=false Automatic trading OFF Live trading OFF No wallet · no private keys · GET-only RESEARCH TABLE Token E"
+  },
+  "refresh": {
+    "url": "https://card-enterprises-tear-specs.trycloudflare.com/tokens",
+    "heading": "Token Explorer"
+  },
+  "token_detail": {
+    "href": "/tokens/FPRy9k4At1vTac8Ebnd35MbeoWChrBQZatWoQaWwpump",
+    "url": "https://card-enterprises-tear-specs.trycloudflare.com/tokens/FPRy9k4At1vTac8Ebnd35MbeoWChrBQZatWoQaWwpump",
+    "heading": "singularity.cash",
+    "request_failed": false
+  },
+  "mobile": {
+    "navigation_visible": true,
+    "width": 390
+  }
+}

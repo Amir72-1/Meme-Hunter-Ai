@@ -202,12 +202,15 @@ class DiscoveryScheduler:
             logger.info("Automatic discovery scheduler already running; not starting a second task")
             return
         self._reset_runtime_stats()
-        self._prepare_startup(settings)
         if not self.enabled:
             self.next_run_at = None
             self.catchup_pending = False
-            logger.info("Automatic discovery is disabled")
+            self._first_wait_seconds = None
+            logger.info(
+                "Automatic discovery is disabled; scheduler not started and no catch-up tick is queued"
+            )
             return
+        self._prepare_startup(settings)
         self._stop = asyncio.Event()
         wait = self._first_wait_seconds or settings.auto_discovery_interval_seconds
         self.next_run_at = utc_now() + timedelta(seconds=wait)

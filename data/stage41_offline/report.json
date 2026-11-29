@@ -1,0 +1,1181 @@
+{
+  "stage": 41,
+  "mode": "PAPER_ONLY",
+  "authorization_status": "AUTHORIZED_DISPATCHED",
+  "approval_supplied": true,
+  "required_confirmation": "CONFIRM_STAGE41_TEN_TOKEN_RESEARCH_PILOT",
+  "spec_phrase_is_not_authorization": true,
+  "live_http_executed": true,
+  "request_count": 1,
+  "http_statuses": [
+    200
+  ],
+  "research_modes": {
+    "PROSPECTIVE_MARKET_MONITORING": "Ingest-clock snapshots may inform monitoring at retrieval time. Market time remains uncertain. Not executable.",
+    "STRICT_HISTORICAL_EVALUATION": "Unchanged Stage 30\u201340 gates. Genuine provider timestamps, sufficient observations, aligned evidence required."
+  },
+  "historical_gates_weakened": false,
+  "stage40_liquidity_attached_to_trades": false,
+  "stage34_remaining_get_spent": false,
+  "stage34_ledger": {
+    "present": true,
+    "attempt_count": 1,
+    "max_attempts": 2,
+    "remaining": 1,
+    "remaining_unspent": true,
+    "path": "C:\\Users\\user\\Desktop\\curs\\memeHUNTERaI\\meme-hunter-ai\\data\\stage34_offline\\request_ledger.json"
+  },
+  "safety_preflight": {
+    "ok": true,
+    "failures": [],
+    "quote_age_seconds": 60.0,
+    "paper_fee_bps": 30.0,
+    "paper_slippage_bps": 50.0,
+    "scheduler_started_this_process": false,
+    "fastapi_lifespan_started": false,
+    "wallet_operations": false,
+    "live_solana_rpc": false,
+    "production_writes": false,
+    "env_modified": false,
+    "security_scan": false,
+    "note": "Stage 14 uses MockTransport only. SolanaRpcClient retries are not used."
+  },
+  "prior_evidence": {
+    "stage34": {
+      "authorization_status": "AUTHORIZED_DISPATCHED",
+      "approval_supplied": true,
+      "live_http_executed": true,
+      "attempt_count": 1,
+      "max_attempts": 2,
+      "remaining_unspent": true,
+      "observation_time_source": "INGEST_CLOCK_ONLY",
+      "liquidity_usd": 149200.85,
+      "note": "INGEST_CLOCK_ONLY DexScreener liquidity is not attached to Gecko trades."
+    },
+    "stage35": {
+      "report_present": true,
+      "live_http": false
+    },
+    "stage36": {
+      "contract_present": true,
+      "offline": true
+    },
+    "stage37": {
+      "present": true,
+      "path": "C:\\Users\\user\\Desktop\\curs\\memeHUNTERaI\\meme-hunter-ai\\data\\stage37_offline\\request_ledger.json",
+      "status": "RECORDED",
+      "attempt_count": 1,
+      "max_attempts": 2,
+      "http_status": 200,
+      "url": "https://api.geckoterminal.com/api/v2/networks/solana/pools/5E3dXLXGwmTDCokA51WYYaKttjFZBwqCoyUHBUi5gt2m/trades",
+      "trade_id": "solana_472966838_3ymwDFYuxVSJY2cfS2MmnqJ6dZTsu2PepxoGX1No9togdvB8HiLaEACuBtojpzujmBkc9pJgf9JuaFoQgup5HqRv_210_1795442229",
+      "tx_hash": "3ymwDFYuxVSJY2cfS2MmnqJ6dZTsu2PepxoGX1No9togdvB8HiLaEACuBtojpzujmBkc9pJgf9JuaFoQgup5HqRv",
+      "block_timestamp": "2026-11-23T13:55:15Z",
+      "kind": "buy",
+      "from_token_address": "So11111111111111111111111111111111111111112",
+      "to_token_address": "HsprHxBRgiVaQdRf3TnKNuZZtaX9JUSPgMFdAkk6pump",
+      "price_to_in_usd": "0.0018409155390548996719194815369437221154939543524629738140121718",
+      "payload_omitted_from_report": true,
+      "current_report_authorization_status": "AWAITING_LIVE_AUTHORIZATION",
+      "official_confirmation_supplied": false,
+      "preserved_timestamp_ok": true,
+      "classification": "PROVIDER_TIMESTAMPED",
+      "pool": "5E3dXLXGwmTDCokA51WYYaKttjFZBwqCoyUHBUi5gt2m",
+      "mint": "HsprHxBRgiVaQdRf3TnKNuZZtaX9JUSPgMFdAkk6pump",
+      "not_repeated": true,
+      "not_backdated_to_official_confirmation": true
+    },
+    "stage38": {
+      "present": true,
+      "path": "C:\\Users\\user\\Desktop\\curs\\memeHUNTERaI\\meme-hunter-ai\\data\\stage38_offline\\request_ledger.json",
+      "status": "RECORDED",
+      "attempt_count": 1,
+      "max_attempts": 1,
+      "http_status": 200,
+      "url": "https://api.geckoterminal.com/api/v2/networks/solana/pools/5E3dXLXGwmTDCokA51WYYaKttjFZBwqCoyUHBUi5gt2m/trades",
+      "trade_id": "solana_473061739_2ZC9AkSE2sV6N35h1Fb3kDvtcJEArnE6mcZRTvGEgJ1bkX3L6MhTUiVzSWcQetYMVaDk3CNXUpUie977BSP9FtKL_50_1795462519",
+      "tx_hash": "2ZC9AkSE2sV6N35h1Fb3kDvtcJEArnE6mcZRTvGEgJ1bkX3L6MhTUiVzSWcQetYMVaDk3CNXUpUie977BSP9FtKL",
+      "block_timestamp": "2026-11-23T19:35:16Z",
+      "kind": "buy",
+      "from_token_address": "So11111111111111111111111111111111111111112",
+      "to_token_address": "HsprHxBRgiVaQdRf3TnKNuZZtaX9JUSPgMFdAkk6pump",
+      "price_to_in_usd": "0.00188752718912791945403215214263760258695915852385671661471899921",
+      "payload_omitted_from_report": true,
+      "current_report_authorization_status": "AWAITING_LIVE_AUTHORIZATION",
+      "official_confirmation_supplied": false,
+      "preserved_timestamp_ok": true,
+      "classification": "PROVIDER_TIMESTAMPED",
+      "strictly_newer_than_stage37": true,
+      "pool": "5E3dXLXGwmTDCokA51WYYaKttjFZBwqCoyUHBUi5gt2m",
+      "mint": "HsprHxBRgiVaQdRf3TnKNuZZtaX9JUSPgMFdAkk6pump",
+      "not_repeated": true,
+      "not_backdated_to_official_confirmation": true
+    },
+    "two_gecko_prints_necessary_condition": true,
+    "sufficient_for_strategy_backtest": false,
+    "stage34_remaining_get_spent": false,
+    "live_http_this_stage": false,
+    "stage40": {
+      "authorization_status": "AUTHORIZED_DISPATCHED",
+      "approval_supplied": true,
+      "live_http_executed": true,
+      "request_count": 1,
+      "http_statuses": [
+        200
+      ],
+      "liquidity_usd": 120822.7631,
+      "liquidity_matches_expected": true,
+      "classification": "INGEST_CLOCK_ONLY",
+      "ingest_clock_only": true,
+      "not_attached_to_stage37_38_trades": true,
+      "not_repeated": true
+    },
+    "requests_this_stage": 0
+  },
+  "selection": {
+    "selected": [
+      {
+        "mint": "3MTRCXmasCTTp1qrvFVE1apSfKYqnGJQ3biw7wRLfdZM",
+        "pool": "EpptGwt8HMRPdmHAMyvqsn9KmakdWiBnASzTFJ8SGrM3",
+        "chain": "solana",
+        "discovery_time": "2026-11-15 10:11:37.865290",
+        "discovery_is_not_launch_time": true,
+        "token_age": {
+          "hours": 316.2206019211111,
+          "source": "pair_created_at",
+          "not_discovery_time": true
+        },
+        "narratives_present": true,
+        "security_present": false,
+        "liquidity_usd": null,
+        "volume": null,
+        "research_label": "STALE_DATA",
+        "label_reasons": [
+          "snapshot_older_than_24h_ingest"
+        ],
+        "missing": [
+          "liquidity_usd",
+          "security"
+        ],
+        "priority": 285,
+        "high_opportunity_used": false
+      },
+      {
+        "mint": "Egixshu1ZCTsZdGfpCpAVKrWxJydAh98pGfa6vVSpump",
+        "pool": "6bDRk5H9crEaSbMA6pibYvr5L3vzmQowLFRbrJAspb3E",
+        "chain": "solana",
+        "discovery_time": "2026-11-11 20:54:46.287287",
+        "discovery_is_not_launch_time": true,
+        "token_age": {
+          "hours": 311.7267130322222,
+          "source": "pair_created_at",
+          "not_discovery_time": true
+        },
+        "narratives_present": false,
+        "security_present": false,
+        "liquidity_usd": null,
+        "volume": null,
+        "research_label": "STALE_DATA",
+        "label_reasons": [
+          "snapshot_older_than_24h_ingest"
+        ],
+        "missing": [
+          "liquidity_usd",
+          "narrative",
+          "security"
+        ],
+        "priority": 195,
+        "high_opportunity_used": false
+      },
+      {
+        "mint": "3Uw2Qj29qDr5YmCS8pdaBmYaLPc69y9XQD7LxEVEpump",
+        "pool": "GFxQW2tbLfgwL5CV5eqzpXr3DBgu6VYkyJq8oADstk4v",
+        "chain": "solana",
+        "discovery_time": "2026-11-14 19:35:01.271463",
+        "discovery_is_not_launch_time": true,
+        "token_age": {
+          "hours": 311.22949081,
+          "source": "pair_created_at",
+          "not_discovery_time": true
+        },
+        "narratives_present": false,
+        "security_present": false,
+        "liquidity_usd": null,
+        "volume": null,
+        "research_label": "STALE_DATA",
+        "label_reasons": [
+          "snapshot_older_than_24h_ingest"
+        ],
+        "missing": [
+          "liquidity_usd",
+          "narrative",
+          "security"
+        ],
+        "priority": 195,
+        "high_opportunity_used": false
+      },
+      {
+        "mint": "GfwZz1cZX147poWLotst44Sj7VUGenX8M5hspbWpumps",
+        "pool": "61eghuKHDFfKVCEPGyWUUGrKmkNuJmrV7gW1MK8W54Hh",
+        "chain": "solana",
+        "discovery_time": "2026-11-14 19:50:18.271123",
+        "discovery_is_not_launch_time": true,
+        "token_age": {
+          "hours": 311.3556019211111,
+          "source": "pair_created_at",
+          "not_discovery_time": true
+        },
+        "narratives_present": false,
+        "security_present": false,
+        "liquidity_usd": null,
+        "volume": null,
+        "research_label": "STALE_DATA",
+        "label_reasons": [
+          "snapshot_older_than_24h_ingest"
+        ],
+        "missing": [
+          "liquidity_usd",
+          "narrative",
+          "security"
+        ],
+        "priority": 195,
+        "high_opportunity_used": false
+      },
+      {
+        "mint": "ArskTMBHEadnbemcATw4zjipyXYkLksCtju3i41qpump",
+        "pool": "FXnmwqC7yneBGWM1LxtYYiZ87sWAdN3tygGXY3nKtvzs",
+        "chain": "solana",
+        "discovery_time": "2026-11-14 20:08:33.399892",
+        "discovery_is_not_launch_time": true,
+        "token_age": {
+          "hours": 311.65449080999997,
+          "source": "pair_created_at",
+          "not_discovery_time": true
+        },
+        "narratives_present": false,
+        "security_present": false,
+        "liquidity_usd": null,
+        "volume": null,
+        "research_label": "STALE_DATA",
+        "label_reasons": [
+          "snapshot_older_than_24h_ingest"
+        ],
+        "missing": [
+          "liquidity_usd",
+          "narrative",
+          "security"
+        ],
+        "priority": 195,
+        "high_opportunity_used": false
+      },
+      {
+        "mint": "GgWGT8DsacNd8uBANGB8nmHn5JpcHWBXwB8rBCXipump",
+        "pool": "Gkhu1yqDtk6868iqP8AhA6AobTBeGW6NWwUbYDsioCu5",
+        "chain": "solana",
+        "discovery_time": "2026-11-14 20:08:33.399892",
+        "discovery_is_not_launch_time": true,
+        "token_age": {
+          "hours": 321.8428241433333,
+          "source": "pair_created_at",
+          "not_discovery_time": true
+        },
+        "narratives_present": false,
+        "security_present": false,
+        "liquidity_usd": null,
+        "volume": null,
+        "research_label": "STALE_DATA",
+        "label_reasons": [
+          "snapshot_older_than_24h_ingest"
+        ],
+        "missing": [
+          "liquidity_usd",
+          "narrative",
+          "security"
+        ],
+        "priority": 195,
+        "high_opportunity_used": false
+      },
+      {
+        "mint": "EtLCSRptSEr9kj8251rKyFPAQ7ryNkzqf41gWEAmpump",
+        "pool": "HpjFUdGhRbkgoce3Htch8mtWigToZiAuStR4ZRDvp8sj",
+        "chain": "solana",
+        "discovery_time": "2026-11-11 20:54:46.287287",
+        "discovery_is_not_launch_time": true,
+        "token_age": {
+          "hours": 312.13615747666665,
+          "source": "pair_created_at",
+          "not_discovery_time": true
+        },
+        "narratives_present": false,
+        "security_present": false,
+        "liquidity_usd": null,
+        "volume": null,
+        "research_label": "STALE_DATA",
+        "label_reasons": [
+          "snapshot_older_than_24h_ingest"
+        ],
+        "missing": [
+          "liquidity_usd",
+          "narrative",
+          "security"
+        ],
+        "priority": 195,
+        "high_opportunity_used": false
+      },
+      {
+        "mint": "TLKQyGNS7QCE18sMi1PFKUE3m6m9vZzL21xRG5tsoLc",
+        "pool": "6QeivnSckumfvp9BEeTyZXeKsatqZYczcC4Ye9CofGH1",
+        "chain": "solana",
+        "discovery_time": "2026-11-14 20:23:40.431420",
+        "discovery_is_not_launch_time": true,
+        "token_age": {
+          "hours": 311.69615747666666,
+          "source": "pair_created_at",
+          "not_discovery_time": true
+        },
+        "narratives_present": false,
+        "security_present": false,
+        "liquidity_usd": null,
+        "volume": null,
+        "research_label": "STALE_DATA",
+        "label_reasons": [
+          "snapshot_older_than_24h_ingest"
+        ],
+        "missing": [
+          "liquidity_usd",
+          "narrative",
+          "security"
+        ],
+        "priority": 195,
+        "high_opportunity_used": false
+      },
+      {
+        "mint": "69PtxdxaN7DdAttdAqkXJt2goCwMnzWLdyG4FLeGpump",
+        "pool": "Df82ygaa6Tn4vNJ3sX49d9PrTXZgXzQoiozE6rnR64mT",
+        "chain": "solana",
+        "discovery_time": "2026-11-17 11:31:55.141804",
+        "discovery_is_not_launch_time": true,
+        "token_age": {
+          "hours": 317.65254636555557,
+          "source": "pair_created_at",
+          "not_discovery_time": true
+        },
+        "narratives_present": false,
+        "security_present": false,
+        "liquidity_usd": null,
+        "volume": null,
+        "research_label": "STALE_DATA",
+        "label_reasons": [
+          "snapshot_older_than_24h_ingest"
+        ],
+        "missing": [
+          "liquidity_usd",
+          "narrative",
+          "security"
+        ],
+        "priority": 195,
+        "high_opportunity_used": false
+      },
+      {
+        "mint": "GxbBqYCNqZgbvz8kkUi7bDg75jmjYNdiZSMhSbvftfhm",
+        "pool": "5vacAcDsWvZaoRVpNE5yL6mEeiivSymQCnCWnfeiB1kM",
+        "chain": "solana",
+        "discovery_time": "2026-11-14 20:23:40.431420",
+        "discovery_is_not_launch_time": true,
+        "token_age": {
+          "hours": 311.8408796988889,
+          "source": "pair_created_at",
+          "not_discovery_time": true
+        },
+        "narratives_present": false,
+        "security_present": false,
+        "liquidity_usd": null,
+        "volume": null,
+        "research_label": "STALE_DATA",
+        "label_reasons": [
+          "snapshot_older_than_24h_ingest"
+        ],
+        "missing": [
+          "liquidity_usd",
+          "narrative",
+          "security"
+        ],
+        "priority": 195,
+        "high_opportunity_used": false
+      }
+    ],
+    "selected_count": 10,
+    "requested_limit": 10,
+    "identity_skipped": 0,
+    "duplicate_mints_suppressed": 0,
+    "eligible_unique_mints": 400,
+    "not_exclusively_historical_winners": true,
+    "missing_features_policy": "UNKNOWN"
+  },
+  "request_manifest": {
+    "requests": [
+      {
+        "method": "GET",
+        "url": "https://api.dexscreener.com/tokens/v1/solana/3MTRCXmasCTTp1qrvFVE1apSfKYqnGJQ3biw7wRLfdZM,Egixshu1ZCTsZdGfpCpAVKrWxJydAh98pGfa6vVSpump,3Uw2Qj29qDr5YmCS8pdaBmYaLPc69y9XQD7LxEVEpump,GfwZz1cZX147poWLotst44Sj7VUGenX8M5hspbWpumps,ArskTMBHEadnbemcATw4zjipyXYkLksCtju3i41qpump,GgWGT8DsacNd8uBANGB8nmHn5JpcHWBXwB8rBCXipump,EtLCSRptSEr9kj8251rKyFPAQ7ryNkzqf41gWEAmpump,TLKQyGNS7QCE18sMi1PFKUE3m6m9vZzL21xRG5tsoLc,69PtxdxaN7DdAttdAqkXJt2goCwMnzWLdyG4FLeGpump,GxbBqYCNqZgbvz8kkUi7bDg75jmjYNdiZSMhSbvftfhm",
+        "path": "/tokens/v1/solana/3MTRCXmasCTTp1qrvFVE1apSfKYqnGJQ3biw7wRLfdZM,Egixshu1ZCTsZdGfpCpAVKrWxJydAh98pGfa6vVSpump,3Uw2Qj29qDr5YmCS8pdaBmYaLPc69y9XQD7LxEVEpump,GfwZz1cZX147poWLotst44Sj7VUGenX8M5hspbWpumps,ArskTMBHEadnbemcATw4zjipyXYkLksCtju3i41qpump,GgWGT8DsacNd8uBANGB8nmHn5JpcHWBXwB8rBCXipump,EtLCSRptSEr9kj8251rKyFPAQ7ryNkzqf41gWEAmpump,TLKQyGNS7QCE18sMi1PFKUE3m6m9vZzL21xRG5tsoLc,69PtxdxaN7DdAttdAqkXJt2goCwMnzWLdyG4FLeGpump,GxbBqYCNqZgbvz8kkUi7bDg75jmjYNdiZSMhSbvftfhm",
+        "provider": "dexscreener",
+        "token_mints": [
+          "3MTRCXmasCTTp1qrvFVE1apSfKYqnGJQ3biw7wRLfdZM",
+          "Egixshu1ZCTsZdGfpCpAVKrWxJydAh98pGfa6vVSpump",
+          "3Uw2Qj29qDr5YmCS8pdaBmYaLPc69y9XQD7LxEVEpump",
+          "GfwZz1cZX147poWLotst44Sj7VUGenX8M5hspbWpumps",
+          "ArskTMBHEadnbemcATw4zjipyXYkLksCtju3i41qpump",
+          "GgWGT8DsacNd8uBANGB8nmHn5JpcHWBXwB8rBCXipump",
+          "EtLCSRptSEr9kj8251rKyFPAQ7ryNkzqf41gWEAmpump",
+          "TLKQyGNS7QCE18sMi1PFKUE3m6m9vZzL21xRG5tsoLc",
+          "69PtxdxaN7DdAttdAqkXJt2goCwMnzWLdyG4FLeGpump",
+          "GxbBqYCNqZgbvz8kkUi7bDg75jmjYNdiZSMhSbvftfhm"
+        ],
+        "pool_addresses": [
+          "EpptGwt8HMRPdmHAMyvqsn9KmakdWiBnASzTFJ8SGrM3",
+          "6bDRk5H9crEaSbMA6pibYvr5L3vzmQowLFRbrJAspb3E",
+          "GFxQW2tbLfgwL5CV5eqzpXr3DBgu6VYkyJq8oADstk4v",
+          "61eghuKHDFfKVCEPGyWUUGrKmkNuJmrV7gW1MK8W54Hh",
+          "FXnmwqC7yneBGWM1LxtYYiZ87sWAdN3tygGXY3nKtvzs",
+          "Gkhu1yqDtk6868iqP8AhA6AobTBeGW6NWwUbYDsioCu5",
+          "HpjFUdGhRbkgoce3Htch8mtWigToZiAuStR4ZRDvp8sj",
+          "6QeivnSckumfvp9BEeTyZXeKsatqZYczcC4Ye9CofGH1",
+          "Df82ygaa6Tn4vNJ3sX49d9PrTXZgXzQoiozE6rnR64mT",
+          "5vacAcDsWvZaoRVpNE5yL6mEeiivSymQCnCWnfeiB1kM"
+        ],
+        "purpose": "batched_token_market_information_for_prospective_monitoring",
+        "expected_fields": [
+          "chainId",
+          "pairAddress",
+          "baseToken",
+          "priceUsd",
+          "liquidity.usd",
+          "volume",
+          "marketCap"
+        ],
+        "known_limitations": [
+          "INGEST_CLOCK_ONLY at best; Stage 10/34 GATO token-pairs lacked provider observation timestamps",
+          "Response may include extra pairs; lock exact tracked pool",
+          "Not timestamped trade history",
+          "Provider pricing UNKNOWN",
+          "Local client batch size is not a published SLA"
+        ]
+      }
+    ],
+    "maximum_request_count": 1,
+    "proposed_cap": 10,
+    "follow_redirects": false,
+    "retries": 0,
+    "fallback_provider": false,
+    "solana_rpc": false,
+    "scheduler": false,
+    "stage34_leftover_not_used": true,
+    "endpoint_comparison": {
+      "timestamped_trade_history": "GET /networks/solana/pools/{pool}/trades \u2014 not in this pilot; would be 1 GET per pool",
+      "individual_pool": "GET /networks/solana/pools/{pool} \u2014 Stage 40 already used for GATO; not repeated",
+      "newly_discovered": "GET /token-profiles/latest/v1 \u2014 not in this 10-token identity-locked pilot",
+      "batched_tokens": "GET /tokens/v1/solana/{mints} \u2014 selected because one request can cover the pilot"
+    },
+    "cost": "UNKNOWN",
+    "executed": true,
+    "required_authorization": "CONFIRM_STAGE41_TEN_TOKEN_RESEARCH_PILOT",
+    "spec_phrase_is_not_authorization": true
+  },
+  "maximum_request_budget": 1,
+  "opportunity_hunter": [
+    {
+      "token_identity": {
+        "mint": "3MTRCXmasCTTp1qrvFVE1apSfKYqnGJQ3biw7wRLfdZM",
+        "pool": "EpptGwt8HMRPdmHAMyvqsn9KmakdWiBnASzTFJ8SGrM3",
+        "chain": "solana",
+        "kind": "observed"
+      },
+      "market_activity": {
+        "volume": "UNKNOWN",
+        "kind": "missing"
+      },
+      "narrative_intelligence": {
+        "present": true,
+        "kind": "observed"
+      },
+      "security_intelligence": {
+        "present": false,
+        "kind": "missing"
+      },
+      "token_age": {
+        "hours": 316.2206019211111,
+        "source": "pair_created_at",
+        "not_discovery_time": true
+      },
+      "liquidity_evidence": {
+        "value": "UNKNOWN",
+        "kind": "missing"
+      },
+      "data_freshness": "UNKNOWN",
+      "evidence_completeness": {
+        "missing": [
+          "liquidity_usd",
+          "security"
+        ]
+      },
+      "research_classification": "STALE_DATA",
+      "high_opportunity_fabricated": false,
+      "scoring_thresholds_modified": false,
+      "not_a_trading_signal": true
+    },
+    {
+      "token_identity": {
+        "mint": "Egixshu1ZCTsZdGfpCpAVKrWxJydAh98pGfa6vVSpump",
+        "pool": "6bDRk5H9crEaSbMA6pibYvr5L3vzmQowLFRbrJAspb3E",
+        "chain": "solana",
+        "kind": "observed"
+      },
+      "market_activity": {
+        "volume": "UNKNOWN",
+        "kind": "missing"
+      },
+      "narrative_intelligence": {
+        "present": false,
+        "kind": "missing"
+      },
+      "security_intelligence": {
+        "present": false,
+        "kind": "missing"
+      },
+      "token_age": {
+        "hours": 311.7267130322222,
+        "source": "pair_created_at",
+        "not_discovery_time": true
+      },
+      "liquidity_evidence": {
+        "value": "UNKNOWN",
+        "kind": "missing"
+      },
+      "data_freshness": "UNKNOWN",
+      "evidence_completeness": {
+        "missing": [
+          "liquidity_usd",
+          "narrative",
+          "security"
+        ]
+      },
+      "research_classification": "STALE_DATA",
+      "high_opportunity_fabricated": false,
+      "scoring_thresholds_modified": false,
+      "not_a_trading_signal": true
+    },
+    {
+      "token_identity": {
+        "mint": "3Uw2Qj29qDr5YmCS8pdaBmYaLPc69y9XQD7LxEVEpump",
+        "pool": "GFxQW2tbLfgwL5CV5eqzpXr3DBgu6VYkyJq8oADstk4v",
+        "chain": "solana",
+        "kind": "observed"
+      },
+      "market_activity": {
+        "volume": "UNKNOWN",
+        "kind": "missing"
+      },
+      "narrative_intelligence": {
+        "present": false,
+        "kind": "missing"
+      },
+      "security_intelligence": {
+        "present": false,
+        "kind": "missing"
+      },
+      "token_age": {
+        "hours": 311.22949081,
+        "source": "pair_created_at",
+        "not_discovery_time": true
+      },
+      "liquidity_evidence": {
+        "value": "UNKNOWN",
+        "kind": "missing"
+      },
+      "data_freshness": "UNKNOWN",
+      "evidence_completeness": {
+        "missing": [
+          "liquidity_usd",
+          "narrative",
+          "security"
+        ]
+      },
+      "research_classification": "STALE_DATA",
+      "high_opportunity_fabricated": false,
+      "scoring_thresholds_modified": false,
+      "not_a_trading_signal": true
+    },
+    {
+      "token_identity": {
+        "mint": "GfwZz1cZX147poWLotst44Sj7VUGenX8M5hspbWpumps",
+        "pool": "61eghuKHDFfKVCEPGyWUUGrKmkNuJmrV7gW1MK8W54Hh",
+        "chain": "solana",
+        "kind": "observed"
+      },
+      "market_activity": {
+        "volume": "UNKNOWN",
+        "kind": "missing"
+      },
+      "narrative_intelligence": {
+        "present": false,
+        "kind": "missing"
+      },
+      "security_intelligence": {
+        "present": false,
+        "kind": "missing"
+      },
+      "token_age": {
+        "hours": 311.3556019211111,
+        "source": "pair_created_at",
+        "not_discovery_time": true
+      },
+      "liquidity_evidence": {
+        "value": "UNKNOWN",
+        "kind": "missing"
+      },
+      "data_freshness": "UNKNOWN",
+      "evidence_completeness": {
+        "missing": [
+          "liquidity_usd",
+          "narrative",
+          "security"
+        ]
+      },
+      "research_classification": "STALE_DATA",
+      "high_opportunity_fabricated": false,
+      "scoring_thresholds_modified": false,
+      "not_a_trading_signal": true
+    },
+    {
+      "token_identity": {
+        "mint": "ArskTMBHEadnbemcATw4zjipyXYkLksCtju3i41qpump",
+        "pool": "FXnmwqC7yneBGWM1LxtYYiZ87sWAdN3tygGXY3nKtvzs",
+        "chain": "solana",
+        "kind": "observed"
+      },
+      "market_activity": {
+        "volume": "UNKNOWN",
+        "kind": "missing"
+      },
+      "narrative_intelligence": {
+        "present": false,
+        "kind": "missing"
+      },
+      "security_intelligence": {
+        "present": false,
+        "kind": "missing"
+      },
+      "token_age": {
+        "hours": 311.65449080999997,
+        "source": "pair_created_at",
+        "not_discovery_time": true
+      },
+      "liquidity_evidence": {
+        "value": "UNKNOWN",
+        "kind": "missing"
+      },
+      "data_freshness": "UNKNOWN",
+      "evidence_completeness": {
+        "missing": [
+          "liquidity_usd",
+          "narrative",
+          "security"
+        ]
+      },
+      "research_classification": "STALE_DATA",
+      "high_opportunity_fabricated": false,
+      "scoring_thresholds_modified": false,
+      "not_a_trading_signal": true
+    },
+    {
+      "token_identity": {
+        "mint": "GgWGT8DsacNd8uBANGB8nmHn5JpcHWBXwB8rBCXipump",
+        "pool": "Gkhu1yqDtk6868iqP8AhA6AobTBeGW6NWwUbYDsioCu5",
+        "chain": "solana",
+        "kind": "observed"
+      },
+      "market_activity": {
+        "volume": "UNKNOWN",
+        "kind": "missing"
+      },
+      "narrative_intelligence": {
+        "present": false,
+        "kind": "missing"
+      },
+      "security_intelligence": {
+        "present": false,
+        "kind": "missing"
+      },
+      "token_age": {
+        "hours": 321.8428241433333,
+        "source": "pair_created_at",
+        "not_discovery_time": true
+      },
+      "liquidity_evidence": {
+        "value": "UNKNOWN",
+        "kind": "missing"
+      },
+      "data_freshness": "UNKNOWN",
+      "evidence_completeness": {
+        "missing": [
+          "liquidity_usd",
+          "narrative",
+          "security"
+        ]
+      },
+      "research_classification": "STALE_DATA",
+      "high_opportunity_fabricated": false,
+      "scoring_thresholds_modified": false,
+      "not_a_trading_signal": true
+    },
+    {
+      "token_identity": {
+        "mint": "EtLCSRptSEr9kj8251rKyFPAQ7ryNkzqf41gWEAmpump",
+        "pool": "HpjFUdGhRbkgoce3Htch8mtWigToZiAuStR4ZRDvp8sj",
+        "chain": "solana",
+        "kind": "observed"
+      },
+      "market_activity": {
+        "volume": "UNKNOWN",
+        "kind": "missing"
+      },
+      "narrative_intelligence": {
+        "present": false,
+        "kind": "missing"
+      },
+      "security_intelligence": {
+        "present": false,
+        "kind": "missing"
+      },
+      "token_age": {
+        "hours": 312.13615747666665,
+        "source": "pair_created_at",
+        "not_discovery_time": true
+      },
+      "liquidity_evidence": {
+        "value": "UNKNOWN",
+        "kind": "missing"
+      },
+      "data_freshness": "UNKNOWN",
+      "evidence_completeness": {
+        "missing": [
+          "liquidity_usd",
+          "narrative",
+          "security"
+        ]
+      },
+      "research_classification": "STALE_DATA",
+      "high_opportunity_fabricated": false,
+      "scoring_thresholds_modified": false,
+      "not_a_trading_signal": true
+    },
+    {
+      "token_identity": {
+        "mint": "TLKQyGNS7QCE18sMi1PFKUE3m6m9vZzL21xRG5tsoLc",
+        "pool": "6QeivnSckumfvp9BEeTyZXeKsatqZYczcC4Ye9CofGH1",
+        "chain": "solana",
+        "kind": "observed"
+      },
+      "market_activity": {
+        "volume": "UNKNOWN",
+        "kind": "missing"
+      },
+      "narrative_intelligence": {
+        "present": false,
+        "kind": "missing"
+      },
+      "security_intelligence": {
+        "present": false,
+        "kind": "missing"
+      },
+      "token_age": {
+        "hours": 311.69615747666666,
+        "source": "pair_created_at",
+        "not_discovery_time": true
+      },
+      "liquidity_evidence": {
+        "value": "UNKNOWN",
+        "kind": "missing"
+      },
+      "data_freshness": "UNKNOWN",
+      "evidence_completeness": {
+        "missing": [
+          "liquidity_usd",
+          "narrative",
+          "security"
+        ]
+      },
+      "research_classification": "STALE_DATA",
+      "high_opportunity_fabricated": false,
+      "scoring_thresholds_modified": false,
+      "not_a_trading_signal": true
+    },
+    {
+      "token_identity": {
+        "mint": "69PtxdxaN7DdAttdAqkXJt2goCwMnzWLdyG4FLeGpump",
+        "pool": "Df82ygaa6Tn4vNJ3sX49d9PrTXZgXzQoiozE6rnR64mT",
+        "chain": "solana",
+        "kind": "observed"
+      },
+      "market_activity": {
+        "volume": "UNKNOWN",
+        "kind": "missing"
+      },
+      "narrative_intelligence": {
+        "present": false,
+        "kind": "missing"
+      },
+      "security_intelligence": {
+        "present": false,
+        "kind": "missing"
+      },
+      "token_age": {
+        "hours": 317.65254636555557,
+        "source": "pair_created_at",
+        "not_discovery_time": true
+      },
+      "liquidity_evidence": {
+        "value": "UNKNOWN",
+        "kind": "missing"
+      },
+      "data_freshness": "UNKNOWN",
+      "evidence_completeness": {
+        "missing": [
+          "liquidity_usd",
+          "narrative",
+          "security"
+        ]
+      },
+      "research_classification": "STALE_DATA",
+      "high_opportunity_fabricated": false,
+      "scoring_thresholds_modified": false,
+      "not_a_trading_signal": true
+    },
+    {
+      "token_identity": {
+        "mint": "GxbBqYCNqZgbvz8kkUi7bDg75jmjYNdiZSMhSbvftfhm",
+        "pool": "5vacAcDsWvZaoRVpNE5yL6mEeiivSymQCnCWnfeiB1kM",
+        "chain": "solana",
+        "kind": "observed"
+      },
+      "market_activity": {
+        "volume": "UNKNOWN",
+        "kind": "missing"
+      },
+      "narrative_intelligence": {
+        "present": false,
+        "kind": "missing"
+      },
+      "security_intelligence": {
+        "present": false,
+        "kind": "missing"
+      },
+      "token_age": {
+        "hours": 311.8408796988889,
+        "source": "pair_created_at",
+        "not_discovery_time": true
+      },
+      "liquidity_evidence": {
+        "value": "UNKNOWN",
+        "kind": "missing"
+      },
+      "data_freshness": "UNKNOWN",
+      "evidence_completeness": {
+        "missing": [
+          "liquidity_usd",
+          "narrative",
+          "security"
+        ]
+      },
+      "research_classification": "STALE_DATA",
+      "high_opportunity_fabricated": false,
+      "scoring_thresholds_modified": false,
+      "not_a_trading_signal": true
+    }
+  ],
+  "forward_observation": {
+    "horizons": [
+      "15m",
+      "1h",
+      "6h",
+      "24h"
+    ],
+    "records": 10,
+    "append_only": true,
+    "returns_calculated": false,
+    "automatic_future_collection": false
+  },
+  "research_coverage": {
+    "tokens_selected": 10,
+    "tokens_observed": 4,
+    "request_budget_usage": "1/1",
+    "provider_timestamp_coverage": 0,
+    "liquidity_availability": "0/10 known",
+    "research_candidates": 0,
+    "missing_evidence": true,
+    "wired_to_production_api": false,
+    "proposed_endpoint": {
+      "method": "GET",
+      "path": "/api/v1/research/coverage",
+      "query": {
+        "stage": 41,
+        "source": "isolated"
+      },
+      "implemented": false,
+      "exposed": false,
+      "requires_approval": true,
+      "read_only": true,
+      "note": "Would read data/stage41_offline only. Not mixed into production Data Coverage."
+    },
+    "mock_displayed_as_live": false
+  },
+  "trading_authorized": false,
+  "executable_quote": false,
+  "scheduler_started": false,
+  "live_solana_rpc": false,
+  "isolated_database": "C:\\Users\\user\\Desktop\\curs\\memeHUNTERaI\\meme-hunter-ai\\data\\stage41_offline\\stage41.db",
+  "ledger_path": "C:\\Users\\user\\Desktop\\curs\\memeHUNTERaI\\meme-hunter-ai\\data\\stage41_offline\\request_ledger.json",
+  "catalog_before": {
+    "database_url_scheme": "sqlite",
+    "resolved_path": "C:\\Users\\user\\Desktop\\curs\\memeHUNTERaI\\meme-hunter-ai\\meme_hunter.db",
+    "filename": "meme_hunter.db",
+    "exists": true,
+    "size_bytes": 76046336,
+    "mtime_epoch": 1795207868.5419674,
+    "protected_catalog": true,
+    "ephemeral_test_database": false,
+    "note": "Relative sqlite URLs resolve against the process working directory."
+  },
+  "already_executed": false,
+  "scope_note": "Manifest matches frozen preflight scope.",
+  "dispatch": {
+    "http_status": 200,
+    "ok": true,
+    "error": null,
+    "stopped_reason": null
+  },
+  "observations": [
+    {
+      "token_mint": "3MTRCXmasCTTp1qrvFVE1apSfKYqnGJQ3biw7wRLfdZM",
+      "pool_address": "EpptGwt8HMRPdmHAMyvqsn9KmakdWiBnASzTFJ8SGrM3",
+      "identity_ok": false,
+      "price_usd": null,
+      "liquidity_usd": null,
+      "market_cap_usd": null,
+      "volume_usd": null,
+      "provider_observation_time": null,
+      "retrieved_at": "2026-11-24 19:41:17.433697+00:00",
+      "ingested_at": "2026-11-24 19:41:17.446663+00:00",
+      "source_provenance": "MISSING",
+      "research_mode": "PROSPECTIVE_MARKET_MONITORING",
+      "missing_reasons": [
+        "token_absent_from_batch"
+      ],
+      "evidence_kind": "GENUINE_PROVIDER",
+      "executable_quote": false
+    },
+    {
+      "token_mint": "Egixshu1ZCTsZdGfpCpAVKrWxJydAh98pGfa6vVSpump",
+      "pool_address": "6bDRk5H9crEaSbMA6pibYvr5L3vzmQowLFRbrJAspb3E",
+      "identity_ok": false,
+      "price_usd": null,
+      "liquidity_usd": null,
+      "market_cap_usd": null,
+      "volume_usd": null,
+      "provider_observation_time": null,
+      "retrieved_at": "2026-11-24 19:41:17.433697+00:00",
+      "ingested_at": "2026-11-24 19:41:17.446663+00:00",
+      "source_provenance": "MISSING",
+      "research_mode": "PROSPECTIVE_MARKET_MONITORING",
+      "missing_reasons": [
+        "token_absent_from_batch"
+      ],
+      "evidence_kind": "GENUINE_PROVIDER",
+      "executable_quote": false
+    },
+    {
+      "token_mint": "3Uw2Qj29qDr5YmCS8pdaBmYaLPc69y9XQD7LxEVEpump",
+      "pool_address": "GFxQW2tbLfgwL5CV5eqzpXr3DBgu6VYkyJq8oADstk4v",
+      "identity_ok": false,
+      "price_usd": null,
+      "liquidity_usd": null,
+      "market_cap_usd": null,
+      "volume_usd": null,
+      "provider_observation_time": null,
+      "retrieved_at": "2026-11-24 19:41:17.433697+00:00",
+      "ingested_at": "2026-11-24 19:41:17.446663+00:00",
+      "source_provenance": "MISSING",
+      "research_mode": "PROSPECTIVE_MARKET_MONITORING",
+      "missing_reasons": [
+        "token_absent_from_batch"
+      ],
+      "evidence_kind": "GENUINE_PROVIDER",
+      "executable_quote": false
+    },
+    {
+      "token_mint": "GfwZz1cZX147poWLotst44Sj7VUGenX8M5hspbWpumps",
+      "pool_address": "61eghuKHDFfKVCEPGyWUUGrKmkNuJmrV7gW1MK8W54Hh",
+      "identity_ok": false,
+      "price_usd": null,
+      "liquidity_usd": null,
+      "market_cap_usd": null,
+      "volume_usd": null,
+      "provider_observation_time": null,
+      "retrieved_at": "2026-11-24 19:41:17.433697+00:00",
+      "ingested_at": "2026-11-24 19:41:17.446663+00:00",
+      "source_provenance": "MISSING",
+      "research_mode": "PROSPECTIVE_MARKET_MONITORING",
+      "missing_reasons": [
+        "token_absent_from_batch"
+      ],
+      "evidence_kind": "GENUINE_PROVIDER",
+      "executable_quote": false
+    },
+    {
+      "token_mint": "ArskTMBHEadnbemcATw4zjipyXYkLksCtju3i41qpump",
+      "pool_address": "FXnmwqC7yneBGWM1LxtYYiZ87sWAdN3tygGXY3nKtvzs",
+      "identity_ok": false,
+      "price_usd": null,
+      "liquidity_usd": null,
+      "market_cap_usd": null,
+      "volume_usd": null,
+      "provider_observation_time": null,
+      "retrieved_at": "2026-11-24 19:41:17.433697+00:00",
+      "ingested_at": "2026-11-24 19:41:17.446663+00:00",
+      "source_provenance": "MISSING",
+      "research_mode": "PROSPECTIVE_MARKET_MONITORING",
+      "missing_reasons": [
+        "token_absent_from_batch"
+      ],
+      "evidence_kind": "GENUINE_PROVIDER",
+      "executable_quote": false
+    },
+    {
+      "token_mint": "GgWGT8DsacNd8uBANGB8nmHn5JpcHWBXwB8rBCXipump",
+      "pool_address": "Gkhu1yqDtk6868iqP8AhA6AobTBeGW6NWwUbYDsioCu5",
+      "identity_ok": true,
+      "price_usd": "0.000002215",
+      "liquidity_usd": null,
+      "market_cap_usd": 2215.81,
+      "volume_usd": 1.3,
+      "provider_observation_time": null,
+      "retrieved_at": "2026-11-24 19:41:17.433697+00:00",
+      "ingested_at": "2026-11-24 19:41:17.446663+00:00",
+      "source_provenance": "INGEST_CLOCK_ONLY",
+      "research_mode": "PROSPECTIVE_MARKET_MONITORING",
+      "missing_reasons": [
+        "missing_liquidity",
+        "missing_provider_timestamp"
+      ],
+      "evidence_kind": "GENUINE_PROVIDER",
+      "executable_quote": false
+    },
+    {
+      "token_mint": "EtLCSRptSEr9kj8251rKyFPAQ7ryNkzqf41gWEAmpump",
+      "pool_address": "HpjFUdGhRbkgoce3Htch8mtWigToZiAuStR4ZRDvp8sj",
+      "identity_ok": false,
+      "price_usd": null,
+      "liquidity_usd": null,
+      "market_cap_usd": null,
+      "volume_usd": null,
+      "provider_observation_time": null,
+      "retrieved_at": "2026-11-24 19:41:17.433697+00:00",
+      "ingested_at": "2026-11-24 19:41:17.446663+00:00",
+      "source_provenance": "MISSING",
+      "research_mode": "PROSPECTIVE_MARKET_MONITORING",
+      "missing_reasons": [
+        "token_absent_from_batch"
+      ],
+      "evidence_kind": "GENUINE_PROVIDER",
+      "executable_quote": false
+    },
+    {
+      "token_mint": "TLKQyGNS7QCE18sMi1PFKUE3m6m9vZzL21xRG5tsoLc",
+      "pool_address": "6QeivnSckumfvp9BEeTyZXeKsatqZYczcC4Ye9CofGH1",
+      "identity_ok": true,
+      "price_usd": "0.000002003",
+      "liquidity_usd": null,
+      "market_cap_usd": 2003.26,
+      "volume_usd": 2.41,
+      "provider_observation_time": null,
+      "retrieved_at": "2026-11-24 19:41:17.433697+00:00",
+      "ingested_at": "2026-11-24 19:41:17.446663+00:00",
+      "source_provenance": "INGEST_CLOCK_ONLY",
+      "research_mode": "PROSPECTIVE_MARKET_MONITORING",
+      "missing_reasons": [
+        "missing_liquidity",
+        "missing_provider_timestamp"
+      ],
+      "evidence_kind": "GENUINE_PROVIDER",
+      "executable_quote": false
+    },
+    {
+      "token_mint": "69PtxdxaN7DdAttdAqkXJt2goCwMnzWLdyG4FLeGpump",
+      "pool_address": "Df82ygaa6Tn4vNJ3sX49d9PrTXZgXzQoiozE6rnR64mT",
+      "identity_ok": true,
+      "price_usd": "0.000006344",
+      "liquidity_usd": null,
+      "market_cap_usd": 6344.56,
+      "volume_usd": 869.62,
+      "provider_observation_time": null,
+      "retrieved_at": "2026-11-24 19:41:17.433697+00:00",
+      "ingested_at": "2026-11-24 19:41:17.446663+00:00",
+      "source_provenance": "INGEST_CLOCK_ONLY",
+      "research_mode": "PROSPECTIVE_MARKET_MONITORING",
+      "missing_reasons": [
+        "missing_liquidity",
+        "missing_provider_timestamp"
+      ],
+      "evidence_kind": "GENUINE_PROVIDER",
+      "executable_quote": false
+    },
+    {
+      "token_mint": "GxbBqYCNqZgbvz8kkUi7bDg75jmjYNdiZSMhSbvftfhm",
+      "pool_address": "5vacAcDsWvZaoRVpNE5yL6mEeiivSymQCnCWnfeiB1kM",
+      "identity_ok": true,
+      "price_usd": "0.000002228",
+      "liquidity_usd": null,
+      "market_cap_usd": 2228.19,
+      "volume_usd": 1.46,
+      "provider_observation_time": null,
+      "retrieved_at": "2026-11-24 19:41:17.433697+00:00",
+      "ingested_at": "2026-11-24 19:41:17.446663+00:00",
+      "source_provenance": "INGEST_CLOCK_ONLY",
+      "research_mode": "PROSPECTIVE_MARKET_MONITORING",
+      "missing_reasons": [
+        "missing_liquidity",
+        "missing_provider_timestamp"
+      ],
+      "evidence_kind": "GENUINE_PROVIDER",
+      "executable_quote": false
+    }
+  ],
+  "accepted": true,
+  "payload_omitted": true,
+  "stopped_reason": null,
+  "catalog_after": {
+    "database_url_scheme": "sqlite",
+    "resolved_path": "C:\\Users\\user\\Desktop\\curs\\memeHUNTERaI\\meme-hunter-ai\\meme_hunter.db",
+    "filename": "meme_hunter.db",
+    "exists": true,
+    "size_bytes": 76046336,
+    "mtime_epoch": 1795207868.5419674,
+    "protected_catalog": true,
+    "ephemeral_test_database": false,
+    "note": "Relative sqlite URLs resolve against the process working directory."
+  },
+  "catalog_unchanged": true,
+  "evaluated_at": "2026-11-24T19:41:17.514326+00:00",
+  "stage34_ledger_after": {
+    "present": true,
+    "attempt_count": 1,
+    "max_attempts": 2,
+    "remaining": 1,
+    "remaining_unspent": true,
+    "path": "C:\\Users\\user\\Desktop\\curs\\memeHUNTERaI\\meme-hunter-ai\\data\\stage34_offline\\request_ledger.json"
+  },
+  "tests": {
+    "targeted_stage41": "11 passed",
+    "full_backend_pre_dispatch": "916 passed, 2 warnings"
+  }
+}

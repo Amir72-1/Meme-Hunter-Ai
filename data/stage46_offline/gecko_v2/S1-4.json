@@ -1,0 +1,51 @@
+{
+  "jsonrpc": "2.0",
+  "result": {
+    "context": {
+      "apiVersion": "4.4.0",
+      "slot": 474236509
+    },
+    "value": {
+      "data": {
+        "parsed": {
+          "info": {
+            "decimals": 6,
+            "extensions": [
+              {
+                "extension": "metadataPointer",
+                "state": {
+                  "authority": null,
+                  "metadataAddress": "6J7hqPjECtVeXkWTB3GzCNwMxtZu3nCYw2HUpf7spump"
+                }
+              },
+              {
+                "extension": "tokenMetadata",
+                "state": {
+                  "additionalMetadata": [],
+                  "mint": "6J7hqPjECtVeXkWTB3GzCNwMxtZu3nCYw2HUpf7spump",
+                  "name": "NEURAL NETWORK",
+                  "symbol": "NN",
+                  "updateAuthority": null,
+                  "uri": "https://ipfs.io/ipfs/QmVJwuhZYoEcSDRCLuix84Vy5zhJfQQuv34SqSwYLTDiju"
+                }
+              }
+            ],
+            "freezeAuthority": null,
+            "isInitialized": true,
+            "mintAuthority": null,
+            "supply": "2000000000000000"
+          },
+          "type": "mint"
+        },
+        "program": "spl-token-2022",
+        "space": 401
+      },
+      "executable": false,
+      "lamports": 2687320,
+      "owner": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+      "rentEpoch": 18446744073709551615,
+      "space": 401
+    }
+  },
+  "id": "S1-4"
+}

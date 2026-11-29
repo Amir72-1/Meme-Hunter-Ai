@@ -170,6 +170,82 @@ class TokenListResponse(BaseModel):
     offset: int
 
 
+class TokenIntelligenceOut(BaseModel):
+    token_address: str
+    name: str | None
+    symbol: str | None
+    tracked_pool: str | None
+    dex_name: str | None
+    last_discovered_at: datetime | None
+    latest_snapshot_at: datetime | None
+    price_usd: float | None
+    liquidity_usd: float | None
+    market_cap: float | None
+    snapshot_freshness: str
+    snapshot_age_seconds: float | None
+    security_status: str | None
+    security_score: float | None
+    security_band: str | None
+    security_confidence: float | None
+    security_completeness: float | None
+    security_scanned_at: datetime | None
+    security_stale: bool
+    security_unknown_categories: list[str] = Field(default_factory=list)
+    opportunity_status: str | None
+    opportunity_score: float | None
+    opportunity_classification: str | None
+    opportunity_confidence: float | None
+    opportunity_completeness: float | None
+    opportunity_assessed_at: datetime | None
+    opportunity_stale: bool
+    opportunity_stale_reason: str | None = None
+    identity_configured: bool
+    identity_status: str
+    identity_matches_tracked_pool: bool | None = None
+    identity_live_guarantee: bool = False
+    missing: list[str] = Field(default_factory=list)
+    note: str = (
+        "Stored records only. Stale opportunity scores are not current signals. "
+        "Historical identity VERIFIED is not a live guarantee. Missing values stay UNKNOWN."
+    )
+
+
+class TokenIntelligenceListResponse(BaseModel):
+    items: list[TokenIntelligenceOut]
+    total: int
+    limit: int
+    offset: int
+    sort: str
+    order: str
+    note: str = (
+        "GET /api/v1/tokens/intelligence is read-only. No HTTP, RPC, scans, or writes."
+    )
+
+
+class TokenResearchResponse(BaseModel):
+    summary: TokenIntelligenceOut
+    snapshots: list[MarketSnapshotOut]
+    snapshot_limit: int
+    snapshot_truncated: bool
+    snapshot_count: int
+    security: dict
+    opportunity: dict
+    identity: dict
+    evidence: dict
+    quote: dict | None = None
+    paper_orders: list[dict] = Field(default_factory=list)
+    warnings: list[str] = Field(default_factory=list)
+    missing: list[str] = Field(default_factory=list)
+    executable: bool = False
+    wrote_database: bool = False
+    external_request: bool = False
+    scan: bool = False
+    note: str = (
+        "GET /api/v1/tokens/{mint}/research is stored data only. "
+        "executable is always false. No HTTP, RPC, scans, or writes."
+    )
+
+
 class TokenDetailResponse(TokenSummaryOut):
     id: int
     created_at: datetime
@@ -303,6 +379,8 @@ class IntelligenceStatusResponse(BaseModel):
 class SecurityScanRequest(BaseModel):
     limit: int = Field(default=25, ge=1, le=100)
     force: bool = False
+    controlled: bool = False
+    max_rpc_attempts: int | None = Field(default=None, ge=1, le=10_000)
 
 
 class SecurityScanResponse(BaseModel):
@@ -315,6 +393,16 @@ class SecurityScanResponse(BaseModel):
     errors: list[dict]
     started_at: datetime | None = None
     finished_at: datetime | None = None
+    controlled: bool = False
+    max_rpc_attempts: int | None = None
+    rpc_attempts: int = 0
+    rpc_successes: int = 0
+    rpc_http_429: int = 0
+    rpc_retries: int = 0
+    stop_reason: str | None = None
+    stop_token: str | None = None
+    tokens_skipped_after_stop: int = 0
+    methods: dict[str, dict[str, int]] = Field(default_factory=dict)
     safety_note: str = (
         "Paper trading only. A low score is not a safety certification. "
         "UNKNOWN measurements are not treated as safe."
@@ -501,6 +589,10 @@ class OpportunityFreshnessOut(BaseModel):
     is_stale: bool
     stale_reason: str | None = None
     source: str
+    security_is_stale: bool = False
+    security_stale_reason: str | None = None
+    stored_status: str | None = None
+    stored_ranking_label: str | None = None
 
 
 class TokenOpportunityOut(BaseModel):
@@ -523,10 +615,10 @@ class OpportunityListResponse(BaseModel):
     limit: int
     offset: int
     note: str = (
-        "Sorted by current opportunity_score descending. Stale persisted assessments are "
-        "recomputed from stored snapshots so scores and snapshot counts refer to the same set. "
-        "INSUFFICIENT_DATA is not a buy signal. HIGH_OPPORTUNITY requires SCORED status plus "
-        "configured score and confidence floors."
+        "Sorted by stored opportunity_score descending. GET never evaluates or persists "
+        "assessments. Missing stored rows are UNSCORED. Stale stored rows are labeled stale "
+        "and are not rewritten. INSUFFICIENT_DATA is not a buy signal. HIGH_OPPORTUNITY "
+        "requires SCORED status plus configured score and confidence floors."
     )
 
 
@@ -801,6 +893,20 @@ class CollectionContinuityOut(BaseModel):
     expected_interval_minutes: float
     successful_scans_per_utc_day: list[dict]
     snapshots_per_utc_day: list[dict]
+    note: str
+
+
+class CatalogCoverageResponse(BaseModel):
+    tokens_total: int
+    security: dict
+    opportunity: dict
+    market: dict
+    historical_evidence: dict | None = None
+    signal_readiness: dict | None = None
+    executable: bool = False
+    wrote_database: bool = False
+    external_request: bool = False
+    scan: bool = False
     note: str
 
 
@@ -1267,6 +1373,8 @@ class PaperOrderOut(BaseModel):
     slippage_usd: str | None = None
     reject_reason: str | None = None
     assumptions: dict | None = None
+    fee_bps: str | None = None
+    slippage_bps: str | None = None
     created_at: datetime | None = None
     filled_at: datetime | None = None
     note: str = "Simulated paper order. Not a blockchain transaction."
@@ -1284,6 +1392,9 @@ class PaperPositionOut(BaseModel):
     unrealized_pnl_usd: str | None = None
     valuation_status: str
     updated_at: datetime | None = None
+    entry_pair_address: str | None = None
+    tracked_pair_address: str | None = None
+    entry_pair_warning: str | None = None
 
 
 class PaperTradeOut(BaseModel):
@@ -1375,7 +1486,7 @@ class PaperLimitsOut(BaseModel):
 
 
 class PaperPortfolioResponse(BaseModel):
-    id: int
+    id: int | None = None
     name: str
     mode: str
     currency: str
@@ -1391,6 +1502,8 @@ class PaperPortfolioResponse(BaseModel):
     valuation_status: str
     unknown_positions: list[str] = Field(default_factory=list)
     positions: list[PaperPositionOut] = Field(default_factory=list)
+    initialized: bool = True
+    book_status: str = "READY"
     note: str
 
 
@@ -1439,6 +1552,8 @@ class PaperStatusResponse(BaseModel):
     cash_available_usd: str
     equity_usd: str | None = None
     valuation_status: str
+    initialized: bool = True
+    book_status: str = "READY"
     limits: PaperLimitsOut
     note: str
 
@@ -1530,4 +1645,119 @@ class PaperAutoExitStatusOut(BaseModel):
     wallet_connected: bool = False
     dexscreener_refresh: bool = False
     last_cycle: dict | None = None
+    note: str
+
+
+class CombinedEvidenceRecordOut(BaseModel):
+    id: int
+    token_id: int | None = None
+    mint_address: str
+    pool_address: str
+    evidence_source: str
+    stored_status: str
+    reject_reason: str | None = None
+    currently_fresh: bool = False
+    executable: bool = False
+    price_source: str
+    price_usd: str | None = None
+    price_observed_at: str | None = None
+    price_freshness_basis: str | None = None
+    price_age_seconds: float | None = None
+    price_current_status: str
+    tx_signature: str | None = None
+    trade_block_number: int | None = None
+    reserve_source: str
+    reserve_snapshot_slot: int | None = None
+    reserve_block_time: int | None = None
+    reserve_observed_at: str | None = None
+    liquidity_freshness_basis: str | None = None
+    reserve_age_seconds: float | None = None
+    reserve_current_status: str
+    base_mint: str | None = None
+    quote_mint: str | None = None
+    base_amount_raw: str | None = None
+    quote_amount_raw: str | None = None
+    base_ui_amount: str | None = None
+    quote_ui_amount: str | None = None
+    base_decimals: int | None = None
+    quote_decimals: int | None = None
+    liquidity_usd: str | None = None
+    ingested_at: str | None = None
+    ingestion_age_seconds: float | None = None
+    previous_evidence_id: int | None = None
+    missing_for_fill_model: list = Field(default_factory=list)
+    notes: str | None = None
+    details: dict = Field(default_factory=dict)
+
+
+class CombinedEvidenceInspectResponse(BaseModel):
+    mint_address: str
+    latest: CombinedEvidenceRecordOut | None = None
+    history: list[CombinedEvidenceRecordOut] = Field(default_factory=list)
+    count: int = 0
+    executable: bool = False
+    quote_loader_source: bool = False
+    external_request: bool = False
+    wrote_database: bool = False
+    max_quote_age_seconds: float
+    note: str
+
+
+class PairIdentityRecordOut(BaseModel):
+    id: int
+    token_id: int | None = None
+    mint_address: str
+    pool_address: str
+    tracked_pool_address: str | None = None
+    matches_tracked_pool: bool
+    superseded: bool
+    identity_gate_accepts: bool
+    live_guarantee: bool = False
+    chain: str | None = None
+    program_id: str | None = None
+    pool_discriminator: str | None = None
+    expected_base_mint: str | None = None
+    verified_base_mint: str | None = None
+    expected_quote_mint: str | None = None
+    verified_quote_mint: str | None = None
+    base_vault: str | None = None
+    quote_vault: str | None = None
+    base_vault_token_program: str | None = None
+    quote_vault_token_program: str | None = None
+    base_vault_owner: str | None = None
+    quote_vault_owner: str | None = None
+    base_vault_mint: str | None = None
+    quote_vault_mint: str | None = None
+    base_decimals: int | None = None
+    quote_decimals: int | None = None
+    context_slot: int | None = None
+    block_time: int | None = None
+    slot_observed_at: str | None = None
+    verified_at: str | None = None
+    ingested_at: str | None = None
+    stored_status: str
+    reject_reason: str | None = None
+    evidence_source: str | None = None
+    slot_time_basis: str | None = None
+    identity_freshness_policy: str | None = None
+    previous_evidence_id: int | None = None
+    executable: bool = False
+    notes: str | None = None
+
+
+class PairIdentityInspectResponse(BaseModel):
+    mint_address: str
+    configured: bool
+    status: str
+    tracked_pool_address: str | None = None
+    latest: PairIdentityRecordOut | None = None
+    history: list[PairIdentityRecordOut] = Field(default_factory=list)
+    count: int = 0
+    identity_gate_accepts: bool = False
+    identity_gate_reason: str | None = None
+    executable: bool = False
+    quote_loader_source: bool = False
+    external_request: bool = False
+    wrote_database: bool = False
+    live_guarantee: bool = False
     note: str

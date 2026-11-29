@@ -1,0 +1,715 @@
+{
+  "stage": 20,
+  "offline_only": true,
+  "live_rpc": false,
+  "live_http": false,
+  "production_writes": false,
+  "buy_sell": false,
+  "scheduler": false,
+  "fastapi_lifespan_started": false,
+  "executable_quote": false,
+  "paper_fee_bps_unchanged": 30.0,
+  "paper_slippage_bps_unchanged": 50.0,
+  "paper_max_quote_age_seconds_unchanged": 60.0,
+  "inventory": {
+    "root": "C:\\Users\\user\\Desktop\\curs\\memeHUNTERaI\\meme-hunter-ai",
+    "patterns": [
+      "*.idl.json",
+      "*idl.json",
+      "*pumpswap*.json",
+      "*pump-swap*.json",
+      "*pumpswap*.rs",
+      "*pump-swap*.rs",
+      "*GlobalConfig*"
+    ],
+    "official_idl_files": [],
+    "candidate_hits": [
+      {
+        "path": "vendor\\pump-fun-pump-swap-sdk\\package.json",
+        "suffix": ".json",
+        "bytes": 2539
+      },
+      {
+        "path": "vendor\\pump-fun-pump-swap-sdk\\PROVENANCE.json",
+        "suffix": ".json",
+        "bytes": 3867
+      }
+    ],
+    "rust_source_files": [],
+    "official_program_source_present": false,
+    "official_idl_copied_into_repo": false,
+    "official_idl_present": true,
+    "official_idl_pin": {
+      "path": "idl/pump_amm.json",
+      "url": "https://raw.githubusercontent.com/pump-fun/pump-public-docs/bc35796152027d2744ca02066d305438e34b67e7/idl/pump_amm.json",
+      "sha256": "b7d8c57a4d9c4dd0109a9ab893052352333252d4eedced10ac091d4d66cab89b",
+      "bytes": 191835,
+      "program_id": "pAMMBay6oceH9fJKBRHGP5D4bD4sWpmSwMn52FMfXEA",
+      "idl_metadata_name": "pump_amm",
+      "idl_metadata_version": "0.1.0"
+    },
+    "license": "UNDECLARED",
+    "copied_upstream_source": false,
+    "pinned_commit": "bc35796152027d2744ca02066d305438e34b67e7",
+    "published_revisions_present": true,
+    "official_swap_instruction_idl_present": true,
+    "official_test_vectors_present": false,
+    "third_party_reverse_engineering_accepted": false,
+    "fabricated_idl": false,
+    "live_rpc": false,
+    "live_http": false,
+    "provenance_path": "C:\\Users\\user\\Desktop\\curs\\memeHUNTERaI\\meme-hunter-ai\\vendor\\pump-fun-pump-public-docs\\PROVENANCE.json"
+  },
+  "stage18_evidence": {
+    "slot": 472553429,
+    "expected_slot": 472553429,
+    "consumed_two_attempts": true,
+    "global_config_data_len": 949,
+    "lp_fee_basis_points": 20,
+    "protocol_fee_basis_points": 5,
+    "coin_creator_fee_basis_points": 5
+  },
+  "stage18_ledger_sha256_before": "baceede5275a99385863585b56987a5ee3f292734156e344e362355f2a395f13",
+  "stage18_report_sha256_before": "21373e68df87b9491ab818c94a1195994d8bde911d9aef9d2e3dd72591c1601b",
+  "stage18_ledger_sha256_after": "baceede5275a99385863585b56987a5ee3f292734156e344e362355f2a395f13",
+  "stage18_report_sha256_after": "21373e68df87b9491ab818c94a1195994d8bde911d9aef9d2e3dd72591c1601b",
+  "stage18_unchanged": true,
+  "global_config_layout": {
+    "program_id": "pAMMBay6oceH9fJKBRHGP5D4bD4sWpmSwMn52FMfXEA",
+    "address": "ADyA8hdefvWN2dbGGWFotbzWxrAvLW83WG6QCVXvJKqw",
+    "stage18_slot": 472553429,
+    "live_size_bytes": 949,
+    "official_layout_bytes": 949,
+    "candidate_prefix_bytes": 321,
+    "decoded": {
+      "status": "INSPECTED",
+      "reject_reason": null,
+      "expected_bytes": 949,
+      "data_len": 949,
+      "extra_bytes": 0,
+      "unknown_trailing_bytes": 0,
+      "executable_quote": false,
+      "lp_fee_basis_points": 20,
+      "protocol_fee_basis_points": 5,
+      "coin_creator_fee_basis_points": 5,
+      "buyback_basis_points": 5000,
+      "mayhem_mode_enabled": true,
+      "boost_enabled": true,
+      "is_cashback_enabled": true
+    },
+    "tail_bytes": 0,
+    "tail_status": "DOCUMENTED",
+    "discriminator_hex_local": "95089ccaa0fcb0d9",
+    "pool_discriminator_hex_local": "f19a6d0411b16dbc",
+    "live_discriminator_ok": true,
+    "missing_authoritative_docs": false,
+    "gap": null,
+    "rules": {
+      "account_discriminator": {
+        "status": "VERIFIED",
+        "source": "https://raw.githubusercontent.com/pump-fun/pump-public-docs/bc35796152027d2744ca02066d305438e34b67e7/idl/pump_amm.json",
+        "version": "bc35796152027d2744ca02066d305438e34b67e7",
+        "provenance": "IDL account discriminator [149,8,156,202,160,252,176,217] matches sha256(b'account:GlobalConfig')[:8] and Stage 18.",
+        "notes": "Official pump_amm.json + live prefix.",
+        "executable_quote": false
+      },
+      "account_size": {
+        "status": "VERIFIED",
+        "source": "https://raw.githubusercontent.com/pump-fun/pump-public-docs/bc35796152027d2744ca02066d305438e34b67e7/idl/pump_amm.json",
+        "version": "bc35796152027d2744ca02066d305438e34b67e7",
+        "provenance": "Official sequential layout is 949 bytes; Stage 18 account is 949.",
+        "notes": "Live size matches the current IDL type, including boost and creator-fee-config fields.",
+        "executable_quote": false
+      },
+      "field_offsets_and_types": {
+        "status": "VERIFIED",
+        "source": "https://raw.githubusercontent.com/pump-fun/pump-public-docs/bc35796152027d2744ca02066d305438e34b67e7/idl/pump_amm.json",
+        "version": "bc35796152027d2744ca02066d305438e34b67e7",
+        "provenance": "Field order taken from idl/pump_amm.json type globalConfig. IDL file not copied (license UNDECLARED).",
+        "notes": "Decode of Stage 18 bytes against that order.",
+        "executable_quote": false
+      },
+      "fee_parameters": {
+        "status": "VERIFIED",
+        "source": "https://raw.githubusercontent.com/pump-fun/pump-public-docs/bc35796152027d2744ca02066d305438e34b67e7/idl/pump_amm.json",
+        "version": "bc35796152027d2744ca02066d305438e34b67e7",
+        "provenance": "lp/protocol/creator u64 fields at official offsets; slot-bound admin-updatable values.",
+        "notes": "Not immortal constants.",
+        "executable_quote": false
+      },
+      "fee_recipients": {
+        "status": "VERIFIED",
+        "source": "https://raw.githubusercontent.com/pump-fun/pump-public-docs/bc35796152027d2744ca02066d305438e34b67e7/idl/pump_amm.json",
+        "version": "bc35796152027d2744ca02066d305438e34b67e7",
+        "provenance": "protocol_fee_recipients pubkey[8] in official type; Stage 18 decode populated eight keys.",
+        "notes": "README also lists an example set; rotation docs exist separately.",
+        "executable_quote": false
+      },
+      "dynamic_fee_configuration": {
+        "status": "DOCUMENTED_BUT_NOT_LIVE_VERIFIED",
+        "source": "https://raw.githubusercontent.com/pump-fun/pump-public-docs/bc35796152027d2744ca02066d305438e34b67e7/idl/pump_amm.json",
+        "version": "bc35796152027d2744ca02066d305438e34b67e7",
+        "provenance": "FEE_PROGRAM_README.md documents market-cap tiers for canonical pools when FeeConfig is present.",
+        "notes": "Not confirmed that GATO used FeeConfig at slot 472553429.",
+        "executable_quote": false
+      },
+      "additional_swap_fields": {
+        "status": "VERIFIED",
+        "source": "https://raw.githubusercontent.com/pump-fun/pump-public-docs/bc35796152027d2744ca02066d305438e34b67e7/idl/pump_amm.json",
+        "version": "bc35796152027d2744ca02066d305438e34b67e7",
+        "provenance": "Post-321-byte fields are named in the official type, not guessed from unexplained bytes.",
+        "notes": "buyback, mayhem, cashback, boost, creator-fee-config.",
+        "executable_quote": false
+      },
+      "deployed_program_compatibility": {
+        "status": "VERIFIED",
+        "source": "https://raw.githubusercontent.com/pump-fun/pump-public-docs/bc35796152027d2744ca02066d305438e34b67e7/idl/pump_amm.json",
+        "version": "bc35796152027d2744ca02066d305438e34b67e7",
+        "provenance": "Program ID, discriminator, and 949-byte size match the pinned IDL type.",
+        "notes": "Swap integer math is a separate rule.",
+        "executable_quote": false
+      },
+      "tail_unused_assumption": {
+        "status": "UNSUPPORTED",
+        "source": "https://raw.githubusercontent.com/pump-fun/pump-public-docs/bc35796152027d2744ca02066d305438e34b67e7/idl/pump_amm.json",
+        "version": "bc35796152027d2744ca02066d305438e34b67e7",
+        "provenance": "Official type occupies the full 949 bytes. Claiming unused tail is false.",
+        "notes": "Those bytes are documented fields, not padding.",
+        "executable_quote": false
+      }
+    },
+    "rewrote_stage18": false
+  },
+  "fee_application": {
+    "authoritative_source": "pump-fun/pump-public-docs PUMP_SWAP_README.md / PUMP_SWAP_CREATOR_FEE_README.md / FEE_PROGRAM_README.md",
+    "gap": null,
+    "rules": {
+      "lp_fees": {
+        "status": "DOCUMENTED_BUT_NOT_LIVE_VERIFIED",
+        "source": "pump-fun/pump-public-docs PUMP_SWAP_README.md / PUMP_SWAP_CREATOR_FEE_README.md / FEE_PROGRAM_README.md",
+        "version": null,
+        "provenance": "README: lp_fee_basis_points charged on buy and sell.",
+        "notes": "Calculation/rounding still UNVERIFIED.",
+        "executable_quote": false
+      },
+      "protocol_fees": {
+        "status": "DOCUMENTED_BUT_NOT_LIVE_VERIFIED",
+        "source": "pump-fun/pump-public-docs PUMP_SWAP_README.md / PUMP_SWAP_CREATOR_FEE_README.md / FEE_PROGRAM_README.md",
+        "version": null,
+        "provenance": "README: protocol_fee_basis_points charged on buy and sell.",
+        "notes": "v2 may keep protocol fee in the vault pending sweep.",
+        "executable_quote": false
+      },
+      "creator_fees": {
+        "status": "DOCUMENTED_BUT_NOT_LIVE_VERIFIED",
+        "source": "pump-fun/pump-public-docs PUMP_SWAP_README.md / PUMP_SWAP_CREATOR_FEE_README.md / FEE_PROGRAM_README.md",
+        "version": null,
+        "provenance": "Creator-fee readme: extra bps besides LP and protocol.",
+        "notes": "Eligibility depends on pool.coin_creator / canonical pool.",
+        "executable_quote": false
+      },
+      "buy_side_fees": {
+        "status": "DOCUMENTED_BUT_NOT_LIVE_VERIFIED",
+        "source": "pump-fun/pump-public-docs PUMP_SWAP_README.md / PUMP_SWAP_CREATOR_FEE_README.md / FEE_PROGRAM_README.md",
+        "version": null,
+        "provenance": "README: fees on buy and sell, not deposit/withdraw.",
+        "notes": "buy is exact-base-out; MHA helper is quote-in.",
+        "executable_quote": false
+      },
+      "sell_side_fees": {
+        "status": "DOCUMENTED_BUT_NOT_LIVE_VERIFIED",
+        "source": "pump-fun/pump-public-docs PUMP_SWAP_README.md / PUMP_SWAP_CREATOR_FEE_README.md / FEE_PROGRAM_README.md",
+        "version": null,
+        "provenance": "README: fees on sell.",
+        "notes": "sell is exact-base-in / minQuoteOut.",
+        "executable_quote": false
+      },
+      "fee_rounding": {
+        "status": "UNVERIFIED",
+        "source": "pump-fun/pump-public-docs PUMP_SWAP_README.md / PUMP_SWAP_CREATOR_FEE_README.md / FEE_PROGRAM_README.md",
+        "version": null,
+        "provenance": "No official integer ceil/floor helper in the pinned markdown/IDL types.",
+        "notes": "MHA ceil is not labeled official.",
+        "executable_quote": false
+      },
+      "fee_ordering": {
+        "status": "UNVERIFIED",
+        "source": "pump-fun/pump-public-docs PUMP_SWAP_README.md / PUMP_SWAP_CREATOR_FEE_README.md / FEE_PROGRAM_README.md",
+        "version": null,
+        "provenance": "Independent vs combined vs sequential ceils are not specified in the pinned docs.",
+        "notes": "UNKNOWN",
+        "executable_quote": false
+      },
+      "creator_fee_eligibility": {
+        "status": "DOCUMENTED_BUT_NOT_LIVE_VERIFIED",
+        "source": "pump-fun/pump-public-docs PUMP_SWAP_README.md / PUMP_SWAP_CREATOR_FEE_README.md / FEE_PROGRAM_README.md",
+        "version": null,
+        "provenance": "coin_creator default pubkey on pre-fee pools; canonical migrate pools accrue creator fees.",
+        "notes": "GATO canonical-pool check not completed from program PDA in this classifier.",
+        "executable_quote": false
+      },
+      "fee_recipient_accounting": {
+        "status": "DOCUMENTED_BUT_NOT_LIVE_VERIFIED",
+        "source": "pump-fun/pump-public-docs PUMP_SWAP_README.md / PUMP_SWAP_CREATOR_FEE_README.md / FEE_PROGRAM_README.md",
+        "version": null,
+        "provenance": "README: one of eight protocol recipients per swap; v2 keeps some fees for later sweep.",
+        "notes": "Not instruction-traced on GATO.",
+        "executable_quote": false
+      },
+      "lp_fee_retention_in_reserves": {
+        "status": "UNVERIFIED",
+        "source": "pump-fun/pump-public-docs PUMP_SWAP_README.md / PUMP_SWAP_CREATOR_FEE_README.md / FEE_PROGRAM_README.md",
+        "version": null,
+        "provenance": "V2 docs say protocol and creator fees can remain in the quote vault; LP retention is not spelled out as a formula.",
+        "notes": "MHA buy-vs-sell LP vault split stays UNVERIFIED.",
+        "executable_quote": false
+      },
+      "independent_fee_ceilings": {
+        "status": "UNVERIFIED",
+        "source": "pump-fun/pump-public-docs PUMP_SWAP_README.md / PUMP_SWAP_CREATOR_FEE_README.md / FEE_PROGRAM_README.md",
+        "version": null,
+        "provenance": "MHA convention only.",
+        "notes": "Not labeled official.",
+        "executable_quote": false
+      },
+      "combined_fee_ceiling": {
+        "status": "UNVERIFIED",
+        "source": "pump-fun/pump-public-docs PUMP_SWAP_README.md / PUMP_SWAP_CREATOR_FEE_README.md / FEE_PROGRAM_README.md",
+        "version": null,
+        "provenance": "Not specified in pinned docs.",
+        "notes": "Not selected as verified.",
+        "executable_quote": false
+      },
+      "sequential_fee_deductions": {
+        "status": "UNVERIFIED",
+        "source": "pump-fun/pump-public-docs PUMP_SWAP_README.md / PUMP_SWAP_CREATOR_FEE_README.md / FEE_PROGRAM_README.md",
+        "version": null,
+        "provenance": "Not specified in pinned docs.",
+        "notes": "Not selected as verified.",
+        "executable_quote": false
+      }
+    }
+  },
+  "swap_math": {
+    "gap": null,
+    "local_replica_is_not_onchain_proof": true,
+    "rules": {
+      "constant_product": {
+        "status": "DOCUMENTED_BUT_NOT_LIVE_VERIFIED",
+        "source": "pump-fun/pump-public-docs PUMP_SWAP_README.md",
+        "version": null,
+        "provenance": "README: PumpSwap is a constant-product AMM. No integer x*y=k vector is published in the pin.",
+        "notes": "MHA floor division is not official.",
+        "executable_quote": false
+      },
+      "integer_arithmetic": {
+        "status": "UNVERIFIED",
+        "source": "pump-fun/pump-public-docs PUMP_SWAP_README.md",
+        "version": null,
+        "provenance": "Pinned docs do not give ceil/floor swap helpers.",
+        "notes": "MHA replica is not on-chain proof.",
+        "executable_quote": false
+      },
+      "reserve_updates": {
+        "status": "DOCUMENTED_BUT_NOT_LIVE_VERIFIED",
+        "source": "pump-fun/pump-public-docs PUMP_SWAP_README.md",
+        "version": null,
+        "provenance": "effective_quote_reserves = vault + virtual_quote_reserves (signed). V2 keeps some fees in-vault.",
+        "notes": "Stage 18 GATO pool is 301 bytes; current Pool IDL type is longer; trailing pool bytes remain partially unknown.",
+        "executable_quote": false
+      },
+      "token_decimals": {
+        "status": "UNVERIFIED",
+        "source": "pump-fun/pump-public-docs PUMP_SWAP_README.md",
+        "version": null,
+        "provenance": "Not specified in pinned markdown.",
+        "notes": "MHA ROUND_DOWN to atoms.",
+        "executable_quote": false
+      },
+      "rounding_direction": {
+        "status": "UNVERIFIED",
+        "source": "pump-fun/pump-public-docs PUMP_SWAP_README.md",
+        "version": null,
+        "provenance": "Not specified.",
+        "notes": "UNKNOWN",
+        "executable_quote": false
+      },
+      "minimum_output_rules": {
+        "status": "DOCUMENTED_BUT_NOT_LIVE_VERIFIED",
+        "source": "pump-fun/pump-public-docs PUMP_SWAP_README.md",
+        "version": null,
+        "provenance": "buy(baseOut, maxQuoteIn); sell(baseIn, minQuoteOut).",
+        "notes": "MHA simulates quote-in, which maps to a different instruction helper.",
+        "executable_quote": false
+      },
+      "buy_sell_asymmetry": {
+        "status": "DOCUMENTED_BUT_NOT_LIVE_VERIFIED",
+        "source": "pump-fun/pump-public-docs PUMP_SWAP_README.md",
+        "version": null,
+        "provenance": "Documented instruction shapes differ: exact base out vs exact base in.",
+        "notes": "MHA buy path is not those instructions.",
+        "executable_quote": false
+      },
+      "token_2022_transfer_fees": {
+        "status": "UNVERIFIED",
+        "source": "pump-fun/pump-public-docs PUMP_SWAP_README.md",
+        "version": null,
+        "provenance": "Not specified in pinned PumpSwap docs.",
+        "notes": "UNKNOWN",
+        "executable_quote": false
+      },
+      "unsupported_pool_versions": {
+        "status": "UNVERIFIED",
+        "source": "pump-fun/pump-public-docs PUMP_SWAP_README.md",
+        "version": null,
+        "provenance": "README: shorter pools omit appended fields (read as 0/false). MHA discriminator reject is local policy.",
+        "notes": "Not an official version table.",
+        "executable_quote": false
+      }
+    }
+  },
+  "authoritative_test_vectors": [],
+  "mha_generated_fixtures": [
+    {
+      "id": "tiny_one_lamport",
+      "kind": "mha_generated",
+      "quote_in_raw": 1,
+      "expect": "INSUFFICIENT_LIQUIDITY"
+    },
+    {
+      "id": "ordinary_0_01_wsol",
+      "kind": "mha_generated",
+      "quote_in_ui": "0.01",
+      "expect": "MHA_ESTIMATED"
+    },
+    {
+      "id": "large_exceeds_vault",
+      "kind": "mha_generated",
+      "quote_in_ui": "2",
+      "expect": "INSUFFICIENT_LIQUIDITY"
+    },
+    {
+      "id": "high_price_impact",
+      "kind": "mha_generated",
+      "thin_pool": true,
+      "expect": "HIGH_PRICE_IMPACT"
+    },
+    {
+      "id": "rounding_one_lamport_ceils",
+      "kind": "mha_generated",
+      "amount": 1,
+      "expect": "independent_ceils_total_3"
+    },
+    {
+      "id": "creator_fee_missing",
+      "kind": "mha_generated",
+      "creator_bps": null,
+      "expect": "MISSING_FEE_DATA"
+    },
+    {
+      "id": "creator_fee_zero_explicit",
+      "kind": "mha_generated",
+      "creator_bps": 0,
+      "expect": "MHA_ESTIMATED"
+    },
+    {
+      "id": "buy_and_sell_round_trip",
+      "kind": "mha_generated",
+      "expect": "MHA_ESTIMATED"
+    },
+    {
+      "id": "insufficient_liquidity",
+      "kind": "mha_generated",
+      "quote_in_raw": 1000000000000000000,
+      "expect": "INSUFFICIENT_LIQUIDITY"
+    },
+    {
+      "id": "unsupported_lp_bps",
+      "kind": "mha_generated",
+      "lp_bps": 25,
+      "expect": "UNSUPPORTED_POOL_MECHANICS"
+    }
+  ],
+  "compatibility": {
+    "counts": {
+      "VERIFIED": 7,
+      "DOCUMENTED_BUT_NOT_LIVE_VERIFIED": 12,
+      "UNVERIFIED": 11,
+      "UNSUPPORTED": 1
+    },
+    "any_verified_program_rule": true,
+    "allows_executable_quote": false,
+    "executable_quote": false,
+    "reason": "Official IDL pin documents GlobalConfig layout. Unverified fee rounding and swap integer math still block executable quotes.",
+    "rules": {
+      "global_config.account_discriminator": {
+        "status": "VERIFIED",
+        "source": "https://raw.githubusercontent.com/pump-fun/pump-public-docs/bc35796152027d2744ca02066d305438e34b67e7/idl/pump_amm.json",
+        "version": "bc35796152027d2744ca02066d305438e34b67e7",
+        "provenance": "IDL account discriminator [149,8,156,202,160,252,176,217] matches sha256(b'account:GlobalConfig')[:8] and Stage 18.",
+        "notes": "Official pump_amm.json + live prefix.",
+        "executable_quote": false
+      },
+      "global_config.account_size": {
+        "status": "VERIFIED",
+        "source": "https://raw.githubusercontent.com/pump-fun/pump-public-docs/bc35796152027d2744ca02066d305438e34b67e7/idl/pump_amm.json",
+        "version": "bc35796152027d2744ca02066d305438e34b67e7",
+        "provenance": "Official sequential layout is 949 bytes; Stage 18 account is 949.",
+        "notes": "Live size matches the current IDL type, including boost and creator-fee-config fields.",
+        "executable_quote": false
+      },
+      "global_config.field_offsets_and_types": {
+        "status": "VERIFIED",
+        "source": "https://raw.githubusercontent.com/pump-fun/pump-public-docs/bc35796152027d2744ca02066d305438e34b67e7/idl/pump_amm.json",
+        "version": "bc35796152027d2744ca02066d305438e34b67e7",
+        "provenance": "Field order taken from idl/pump_amm.json type globalConfig. IDL file not copied (license UNDECLARED).",
+        "notes": "Decode of Stage 18 bytes against that order.",
+        "executable_quote": false
+      },
+      "global_config.fee_parameters": {
+        "status": "VERIFIED",
+        "source": "https://raw.githubusercontent.com/pump-fun/pump-public-docs/bc35796152027d2744ca02066d305438e34b67e7/idl/pump_amm.json",
+        "version": "bc35796152027d2744ca02066d305438e34b67e7",
+        "provenance": "lp/protocol/creator u64 fields at official offsets; slot-bound admin-updatable values.",
+        "notes": "Not immortal constants.",
+        "executable_quote": false
+      },
+      "global_config.fee_recipients": {
+        "status": "VERIFIED",
+        "source": "https://raw.githubusercontent.com/pump-fun/pump-public-docs/bc35796152027d2744ca02066d305438e34b67e7/idl/pump_amm.json",
+        "version": "bc35796152027d2744ca02066d305438e34b67e7",
+        "provenance": "protocol_fee_recipients pubkey[8] in official type; Stage 18 decode populated eight keys.",
+        "notes": "README also lists an example set; rotation docs exist separately.",
+        "executable_quote": false
+      },
+      "global_config.dynamic_fee_configuration": {
+        "status": "DOCUMENTED_BUT_NOT_LIVE_VERIFIED",
+        "source": "https://raw.githubusercontent.com/pump-fun/pump-public-docs/bc35796152027d2744ca02066d305438e34b67e7/idl/pump_amm.json",
+        "version": "bc35796152027d2744ca02066d305438e34b67e7",
+        "provenance": "FEE_PROGRAM_README.md documents market-cap tiers for canonical pools when FeeConfig is present.",
+        "notes": "Not confirmed that GATO used FeeConfig at slot 472553429.",
+        "executable_quote": false
+      },
+      "global_config.additional_swap_fields": {
+        "status": "VERIFIED",
+        "source": "https://raw.githubusercontent.com/pump-fun/pump-public-docs/bc35796152027d2744ca02066d305438e34b67e7/idl/pump_amm.json",
+        "version": "bc35796152027d2744ca02066d305438e34b67e7",
+        "provenance": "Post-321-byte fields are named in the official type, not guessed from unexplained bytes.",
+        "notes": "buyback, mayhem, cashback, boost, creator-fee-config.",
+        "executable_quote": false
+      },
+      "global_config.deployed_program_compatibility": {
+        "status": "VERIFIED",
+        "source": "https://raw.githubusercontent.com/pump-fun/pump-public-docs/bc35796152027d2744ca02066d305438e34b67e7/idl/pump_amm.json",
+        "version": "bc35796152027d2744ca02066d305438e34b67e7",
+        "provenance": "Program ID, discriminator, and 949-byte size match the pinned IDL type.",
+        "notes": "Swap integer math is a separate rule.",
+        "executable_quote": false
+      },
+      "global_config.tail_unused_assumption": {
+        "status": "UNSUPPORTED",
+        "source": "https://raw.githubusercontent.com/pump-fun/pump-public-docs/bc35796152027d2744ca02066d305438e34b67e7/idl/pump_amm.json",
+        "version": "bc35796152027d2744ca02066d305438e34b67e7",
+        "provenance": "Official type occupies the full 949 bytes. Claiming unused tail is false.",
+        "notes": "Those bytes are documented fields, not padding.",
+        "executable_quote": false
+      },
+      "fees.lp_fees": {
+        "status": "DOCUMENTED_BUT_NOT_LIVE_VERIFIED",
+        "source": "pump-fun/pump-public-docs PUMP_SWAP_README.md / PUMP_SWAP_CREATOR_FEE_README.md / FEE_PROGRAM_README.md",
+        "version": null,
+        "provenance": "README: lp_fee_basis_points charged on buy and sell.",
+        "notes": "Calculation/rounding still UNVERIFIED.",
+        "executable_quote": false
+      },
+      "fees.protocol_fees": {
+        "status": "DOCUMENTED_BUT_NOT_LIVE_VERIFIED",
+        "source": "pump-fun/pump-public-docs PUMP_SWAP_README.md / PUMP_SWAP_CREATOR_FEE_README.md / FEE_PROGRAM_README.md",
+        "version": null,
+        "provenance": "README: protocol_fee_basis_points charged on buy and sell.",
+        "notes": "v2 may keep protocol fee in the vault pending sweep.",
+        "executable_quote": false
+      },
+      "fees.creator_fees": {
+        "status": "DOCUMENTED_BUT_NOT_LIVE_VERIFIED",
+        "source": "pump-fun/pump-public-docs PUMP_SWAP_README.md / PUMP_SWAP_CREATOR_FEE_README.md / FEE_PROGRAM_README.md",
+        "version": null,
+        "provenance": "Creator-fee readme: extra bps besides LP and protocol.",
+        "notes": "Eligibility depends on pool.coin_creator / canonical pool.",
+        "executable_quote": false
+      },
+      "fees.buy_side_fees": {
+        "status": "DOCUMENTED_BUT_NOT_LIVE_VERIFIED",
+        "source": "pump-fun/pump-public-docs PUMP_SWAP_README.md / PUMP_SWAP_CREATOR_FEE_README.md / FEE_PROGRAM_README.md",
+        "version": null,
+        "provenance": "README: fees on buy and sell, not deposit/withdraw.",
+        "notes": "buy is exact-base-out; MHA helper is quote-in.",
+        "executable_quote": false
+      },
+      "fees.sell_side_fees": {
+        "status": "DOCUMENTED_BUT_NOT_LIVE_VERIFIED",
+        "source": "pump-fun/pump-public-docs PUMP_SWAP_README.md / PUMP_SWAP_CREATOR_FEE_README.md / FEE_PROGRAM_README.md",
+        "version": null,
+        "provenance": "README: fees on sell.",
+        "notes": "sell is exact-base-in / minQuoteOut.",
+        "executable_quote": false
+      },
+      "fees.fee_rounding": {
+        "status": "UNVERIFIED",
+        "source": "pump-fun/pump-public-docs PUMP_SWAP_README.md / PUMP_SWAP_CREATOR_FEE_README.md / FEE_PROGRAM_README.md",
+        "version": null,
+        "provenance": "No official integer ceil/floor helper in the pinned markdown/IDL types.",
+        "notes": "MHA ceil is not labeled official.",
+        "executable_quote": false
+      },
+      "fees.fee_ordering": {
+        "status": "UNVERIFIED",
+        "source": "pump-fun/pump-public-docs PUMP_SWAP_README.md / PUMP_SWAP_CREATOR_FEE_README.md / FEE_PROGRAM_README.md",
+        "version": null,
+        "provenance": "Independent vs combined vs sequential ceils are not specified in the pinned docs.",
+        "notes": "UNKNOWN",
+        "executable_quote": false
+      },
+      "fees.creator_fee_eligibility": {
+        "status": "DOCUMENTED_BUT_NOT_LIVE_VERIFIED",
+        "source": "pump-fun/pump-public-docs PUMP_SWAP_README.md / PUMP_SWAP_CREATOR_FEE_README.md / FEE_PROGRAM_README.md",
+        "version": null,
+        "provenance": "coin_creator default pubkey on pre-fee pools; canonical migrate pools accrue creator fees.",
+        "notes": "GATO canonical-pool check not completed from program PDA in this classifier.",
+        "executable_quote": false
+      },
+      "fees.fee_recipient_accounting": {
+        "status": "DOCUMENTED_BUT_NOT_LIVE_VERIFIED",
+        "source": "pump-fun/pump-public-docs PUMP_SWAP_README.md / PUMP_SWAP_CREATOR_FEE_README.md / FEE_PROGRAM_README.md",
+        "version": null,
+        "provenance": "README: one of eight protocol recipients per swap; v2 keeps some fees for later sweep.",
+        "notes": "Not instruction-traced on GATO.",
+        "executable_quote": false
+      },
+      "fees.lp_fee_retention_in_reserves": {
+        "status": "UNVERIFIED",
+        "source": "pump-fun/pump-public-docs PUMP_SWAP_README.md / PUMP_SWAP_CREATOR_FEE_README.md / FEE_PROGRAM_README.md",
+        "version": null,
+        "provenance": "V2 docs say protocol and creator fees can remain in the quote vault; LP retention is not spelled out as a formula.",
+        "notes": "MHA buy-vs-sell LP vault split stays UNVERIFIED.",
+        "executable_quote": false
+      },
+      "fees.independent_fee_ceilings": {
+        "status": "UNVERIFIED",
+        "source": "pump-fun/pump-public-docs PUMP_SWAP_README.md / PUMP_SWAP_CREATOR_FEE_README.md / FEE_PROGRAM_README.md",
+        "version": null,
+        "provenance": "MHA convention only.",
+        "notes": "Not labeled official.",
+        "executable_quote": false
+      },
+      "fees.combined_fee_ceiling": {
+        "status": "UNVERIFIED",
+        "source": "pump-fun/pump-public-docs PUMP_SWAP_README.md / PUMP_SWAP_CREATOR_FEE_README.md / FEE_PROGRAM_README.md",
+        "version": null,
+        "provenance": "Not specified in pinned docs.",
+        "notes": "Not selected as verified.",
+        "executable_quote": false
+      },
+      "fees.sequential_fee_deductions": {
+        "status": "UNVERIFIED",
+        "source": "pump-fun/pump-public-docs PUMP_SWAP_README.md / PUMP_SWAP_CREATOR_FEE_README.md / FEE_PROGRAM_README.md",
+        "version": null,
+        "provenance": "Not specified in pinned docs.",
+        "notes": "Not selected as verified.",
+        "executable_quote": false
+      },
+      "swap.constant_product": {
+        "status": "DOCUMENTED_BUT_NOT_LIVE_VERIFIED",
+        "source": "pump-fun/pump-public-docs PUMP_SWAP_README.md",
+        "version": null,
+        "provenance": "README: PumpSwap is a constant-product AMM. No integer x*y=k vector is published in the pin.",
+        "notes": "MHA floor division is not official.",
+        "executable_quote": false
+      },
+      "swap.integer_arithmetic": {
+        "status": "UNVERIFIED",
+        "source": "pump-fun/pump-public-docs PUMP_SWAP_README.md",
+        "version": null,
+        "provenance": "Pinned docs do not give ceil/floor swap helpers.",
+        "notes": "MHA replica is not on-chain proof.",
+        "executable_quote": false
+      },
+      "swap.reserve_updates": {
+        "status": "DOCUMENTED_BUT_NOT_LIVE_VERIFIED",
+        "source": "pump-fun/pump-public-docs PUMP_SWAP_README.md",
+        "version": null,
+        "provenance": "effective_quote_reserves = vault + virtual_quote_reserves (signed). V2 keeps some fees in-vault.",
+        "notes": "Stage 18 GATO pool is 301 bytes; current Pool IDL type is longer; trailing pool bytes remain partially unknown.",
+        "executable_quote": false
+      },
+      "swap.token_decimals": {
+        "status": "UNVERIFIED",
+        "source": "pump-fun/pump-public-docs PUMP_SWAP_README.md",
+        "version": null,
+        "provenance": "Not specified in pinned markdown.",
+        "notes": "MHA ROUND_DOWN to atoms.",
+        "executable_quote": false
+      },
+      "swap.rounding_direction": {
+        "status": "UNVERIFIED",
+        "source": "pump-fun/pump-public-docs PUMP_SWAP_README.md",
+        "version": null,
+        "provenance": "Not specified.",
+        "notes": "UNKNOWN",
+        "executable_quote": false
+      },
+      "swap.minimum_output_rules": {
+        "status": "DOCUMENTED_BUT_NOT_LIVE_VERIFIED",
+        "source": "pump-fun/pump-public-docs PUMP_SWAP_README.md",
+        "version": null,
+        "provenance": "buy(baseOut, maxQuoteIn); sell(baseIn, minQuoteOut).",
+        "notes": "MHA simulates quote-in, which maps to a different instruction helper.",
+        "executable_quote": false
+      },
+      "swap.buy_sell_asymmetry": {
+        "status": "DOCUMENTED_BUT_NOT_LIVE_VERIFIED",
+        "source": "pump-fun/pump-public-docs PUMP_SWAP_README.md",
+        "version": null,
+        "provenance": "Documented instruction shapes differ: exact base out vs exact base in.",
+        "notes": "MHA buy path is not those instructions.",
+        "executable_quote": false
+      },
+      "swap.token_2022_transfer_fees": {
+        "status": "UNVERIFIED",
+        "source": "pump-fun/pump-public-docs PUMP_SWAP_README.md",
+        "version": null,
+        "provenance": "Not specified in pinned PumpSwap docs.",
+        "notes": "UNKNOWN",
+        "executable_quote": false
+      },
+      "swap.unsupported_pool_versions": {
+        "status": "UNVERIFIED",
+        "source": "pump-fun/pump-public-docs PUMP_SWAP_README.md",
+        "version": null,
+        "provenance": "README: shorter pools omit appended fields (read as 0/false). MHA discriminator reject is local policy.",
+        "notes": "Not an official version table.",
+        "executable_quote": false
+      }
+    }
+  },
+  "gato_readonly": {
+    "token_lookup_column": "token_address",
+    "gato_found": true,
+    "gato_quantity": "4.911132323928662266",
+    "paper_orders": 1,
+    "paper_market_quotes": 3,
+    "production_writes": false
+  },
+  "catalog_fingerprint": {
+    "database_url_scheme": "sqlite",
+    "resolved_path": "C:\\Users\\user\\Desktop\\curs\\memeHUNTERaI\\meme-hunter-ai\\meme_hunter.db",
+    "filename": "meme_hunter.db",
+    "exists": true,
+    "size_bytes": 76046336,
+    "mtime_epoch": 1795207868.5419674,
+    "protected_catalog": true,
+    "ephemeral_test_database": false,
+    "note": "Relative sqlite URLs resolve against the process working directory."
+  },
+  "stopped_without_guessing_tail_offsets": true
+}

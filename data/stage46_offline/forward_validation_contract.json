@@ -1,0 +1,12 @@
+{
+  "horizons": [
+    "5m",
+    "15m",
+    "1h",
+    "6h",
+    "24h",
+    "7d"
+  ],
+  "returns_invented": false,
+  "lookahead_rejected": true
+}

@@ -1,0 +1,51 @@
+{
+  "jsonrpc": "2.0",
+  "result": {
+    "context": {
+      "apiVersion": "4.4.0",
+      "slot": 474236485
+    },
+    "value": {
+      "data": {
+        "parsed": {
+          "info": {
+            "decimals": 6,
+            "extensions": [
+              {
+                "extension": "metadataPointer",
+                "state": {
+                  "authority": null,
+                  "metadataAddress": "Hzi8intQP9nN6a39oFxNgoxK73gD4B4JiETSTrVpump"
+                }
+              },
+              {
+                "extension": "tokenMetadata",
+                "state": {
+                  "additionalMetadata": [],
+                  "mint": "Hzi8intQP9nN6a39oFxNgoxK73gD4B4JiETSTrVpump",
+                  "name": "beer",
+                  "symbol": "beer",
+                  "updateAuthority": null,
+                  "uri": "https://ipfs.io/ipfs/QmQQmdLCsBwV1CEYyJsp37M1efjsnuRSskqsvn6GKRcatG"
+                }
+              }
+            ],
+            "freezeAuthority": null,
+            "isInitialized": true,
+            "mintAuthority": null,
+            "supply": "2000000000000000"
+          },
+          "type": "mint"
+        },
+        "program": "spl-token-2022",
+        "space": 393
+      },
+      "executable": false,
+      "lamports": 2646680,
+      "owner": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+      "rentEpoch": 18446744073709551615,
+      "space": 393
+    }
+  },
+  "id": "S1-1"
+}

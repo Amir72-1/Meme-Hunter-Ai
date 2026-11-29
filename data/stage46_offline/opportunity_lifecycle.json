@@ -1,0 +1,53 @@
+{
+  "states": [
+    "NEWLY_DISCOVERED",
+    "VALIDATING_IDENTITY",
+    "GATHERING_EVIDENCE",
+    "EARLY_ACTIVITY",
+    "ACCELERATING",
+    "QUALIFIED_FOR_RESEARCH",
+    "ALREADY_EXTENDED",
+    "SECURITY_BLOCKED",
+    "INSUFFICIENT_DATA",
+    "EXPIRED"
+  ],
+  "sample_mock": {
+    "candidate_id": "NONE",
+    "status": "VALIDATING_IDENTITY",
+    "evidence_kind": "MOCK",
+    "history": [
+      {
+        "from": "NEWLY_DISCOVERED",
+        "to": "VALIDATING_IDENTITY",
+        "reason": "identity is not yet verified",
+        "at": "2026-11-26T00:00:00+00:00"
+      }
+    ],
+    "profitable_assumed": false
+  },
+  "early_is_not_profitable": true,
+  "momentum": {
+    "token_age": "requires_at_least_two_time_aligned_observations_or_UNKNOWN",
+    "pool_age": "requires_at_least_two_time_aligned_observations_or_UNKNOWN",
+    "volume_acceleration": "requires_at_least_two_time_aligned_observations_or_UNKNOWN",
+    "unique_participants": "requires_at_least_two_time_aligned_observations_or_UNKNOWN",
+    "buy_sell_activity": "requires_at_least_two_time_aligned_observations_or_UNKNOWN",
+    "liquidity_growth": "requires_at_least_two_time_aligned_observations_or_UNKNOWN",
+    "market_cap": "requires_at_least_two_time_aligned_observations_or_UNKNOWN",
+    "price_acceleration": "requires_at_least_two_time_aligned_observations_or_UNKNOWN",
+    "holder_concentration": "requires_at_least_two_time_aligned_observations_or_UNKNOWN",
+    "developer_activity": "requires_at_least_two_time_aligned_observations_or_UNKNOWN",
+    "smart_trader_participation": "requires_at_least_two_time_aligned_observations_or_UNKNOWN",
+    "narrative_relevance": "requires_at_least_two_time_aligned_observations_or_UNKNOWN"
+  },
+  "assessment": {
+    "potential_upside": "UNKNOWN",
+    "downside_risk": "critical_security",
+    "evidence_confidence": "UNKNOWN",
+    "research_readiness": "SECURITY_BLOCKED",
+    "narrative_can_override_security": false,
+    "trader_activity_can_override_security": false,
+    "score_is_not_probability": true,
+    "production_thresholds_changed": false
+  }
+}

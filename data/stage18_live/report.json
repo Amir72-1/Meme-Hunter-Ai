@@ -1,0 +1,292 @@
+{
+  "stage": 18,
+  "approval_phrase": "CONFIRM_STAGE18_LIVE_PUMPSWAP_FEE_VERIFICATION",
+  "catalog_before": {
+    "database_url_scheme": "sqlite",
+    "resolved_path": "C:\\Users\\user\\Desktop\\curs\\memeHUNTERaI\\meme-hunter-ai\\meme_hunter.db",
+    "filename": "meme_hunter.db",
+    "exists": true,
+    "size_bytes": 76046336,
+    "mtime_epoch": 1795207868.5419674,
+    "protected_catalog": true,
+    "ephemeral_test_database": false,
+    "note": "Relative sqlite URLs resolve against the process working directory."
+  },
+  "ledger_path": "C:\\Users\\user\\Desktop\\curs\\memeHUNTERaI\\meme-hunter-ai\\data\\stage18_live\\rpc_ledger.json",
+  "fastapi_lifespan_started": false,
+  "market_http": false,
+  "snapshot": {
+    "preflight": {
+      "ok": true,
+      "failures": [],
+      "quote_age_seconds": 60.0,
+      "paper_fee_bps": 30.0,
+      "paper_slippage_bps": 50.0,
+      "scheduler_started_this_process": false,
+      "fastapi_lifespan_started": false,
+      "wallet_operations": false,
+      "live_solana_rpc": false,
+      "production_writes": false,
+      "env_modified": false,
+      "security_scan": false,
+      "note": "Stage 14 uses MockTransport only. SolanaRpcClient retries are not used."
+    },
+    "http_attempts": 2,
+    "max_rpc_attempts": 2,
+    "retries": 0,
+    "rpc_methods": [
+      "getMultipleAccounts",
+      "getBlockTime"
+    ],
+    "addresses": [
+      "5E3dXLXGwmTDCokA51WYYaKttjFZBwqCoyUHBUi5gt2m",
+      "GH91CTk66aLp2eqcjMUFBmYCQzBonGSpFFoqbt7ZJVbv",
+      "3pcj98B9o7gWRKQs1bwnMYr2Cc3mnRhC4mFpEJMKweud",
+      "HsprHxBRgiVaQdRf3TnKNuZZtaX9JUSPgMFdAkk6pump",
+      "So11111111111111111111111111111111111111112",
+      "ADyA8hdefvWN2dbGGWFotbzWxrAvLW83WG6QCVXvJKqw"
+    ],
+    "expected_global_config_pda": "ADyA8hdefvWN2dbGGWFotbzWxrAvLW83WG6QCVXvJKqw",
+    "live_solana_rpc": true,
+    "production_writes": false,
+    "buy_sell": false,
+    "paper_quote_created": false,
+    "executable_quote": false,
+    "scheduler": false,
+    "security_scan": false,
+    "provider_request_issued": true,
+    "recovered_from_ledger": false,
+    "rpc_host": "api.mainnet-beta.solana.com",
+    "rpc_url": "https://api.mainnet-beta.solana.com",
+    "snapshot_slot": 472553429,
+    "context_slot": 472553429,
+    "accounts_share_one_http_envelope": true,
+    "block_time": 1795353210,
+    "retrieved_at": "2026-11-22T13:13:29.885706+00:00",
+    "slot_observed_at": "2026-11-22T13:13:30+00:00",
+    "observation_age_seconds": 0.772328,
+    "freshness_basis": "PROVIDER_TIMESTAMP",
+    "freshness_reject": null,
+    "freshness_class": "FRESH",
+    "global_config": {
+      "address": "ADyA8hdefvWN2dbGGWFotbzWxrAvLW83WG6QCVXvJKqw",
+      "owner": "pAMMBay6oceH9fJKBRHGP5D4bD4sWpmSwMn52FMfXEA",
+      "data_len": 949,
+      "space": 949,
+      "discriminator_hex": "95089ccaa0fcb0d9",
+      "discriminator_ok": true,
+      "min_bytes": 321,
+      "status": "INSPECTED",
+      "reject_reason": null,
+      "lp_fee_basis_points": 20,
+      "protocol_fee_basis_points": 5,
+      "coin_creator_fee_basis_points": 5,
+      "disable_flags": 0,
+      "protocol_fee_recipients": [
+        "62qc2CNXwrYqQScmEdiZFFAnJR262PxWEuNQtxfafNgV",
+        "7VtfL8fvgNfhz17qKRMjzQEXgbdpnHHHQRh54R9jP2RJ",
+        "7hTckgnGnLQR6sdH7YkqFTAA7VwTfYFaZ6EhEsU3saCX",
+        "9rPYyANsfQZw3DnDmKE3YCQF5E8oD89UXoHn9JFEhJUz",
+        "AVmoTthdrX6tKt4nDjco2D775W2YK3sDhxPcMmzUAmTY",
+        "FWsW1xNtWscwNmKv6wVsU1iTzRN6wmmk3MjxRP5tT7hz",
+        "G5UZAVbAf46s7cKWoyKu8kYTip9DGTpbLZ2qa9Aq69dP",
+        "JCRGumoE9Qi5BBgULTgdgTLjSgkCMSbF62ZZfGs84JeU"
+      ],
+      "extra_undocumented_bytes": 628,
+      "raw_base64": "lQicyqD8sNnTu4yrNBzgUoRX8sOBfTJ4RBlj3NVf7Vi6JMmZ3awCqhQAAAAAAAAABQAAAAAAAAAASsL40N1cvJfjKJwZfLUGKlTz2Va5zm5RFfllZ6pcs+ZgjMwd/OlhtDt3nBkVBabi079F1aTbRhitdsgtYXVFNWODcwAOoiyyZNNK/2SgS176v7t03c0EiZexmBVH19EQg4R0KS5nWpS0NuywqZiJQjKKg93GIzgClhJnxc1hF8uNGBoMhJ+pN6bzSt7TCB75VwCqywybs9kJpLkUdSek69eqj7Bg2CkbTE1HXa/3Yslr3A2s6zbAEurRLtOpSEFh4ATIfOuY+lzkf4A4Bv0seUXSlSSVmuwA3tl4FPOPeEb/g4OBi6j6KMPNO21ek/n6uPCXm8NyFazFskaHe6jDyQUAAAAAAAAAByFdmUB5NpThFgZs5Fm4GP35u6DHtBt4P6OhIMpBlTKii1/SarR5pqnMbL9rCyPrYYhaNx4BIKypE77vPROKeOiTFB+xjp8VdNgQ4XjhnjBgTjF1qi5KMt/IYAcn0QcJATWEU2JWCU+RKBkSfvpORGtDM3IXk9E4dvmq2/PcfQtfbnUBgiD5QmdwAyN7TWtFN1m0pcaQtZw12bsYegkMvSozmHqeuxNnmatZklsT5dyLMIHfAF20J8FHj6Rv+MNHoHTpVD8+N6LQRiJ63ctOnHdMRCWMQ+3ySqiq4fACFGZb2kw4zW23Q49ZtAi7nsO0yp6K0fHyRlPEmbV5bCDb+bMt3Z7qPzmzchFccYR8GEXPpTbGhQdOAw5E0CHePvnjXEy3gPCO4v7oS+xEald4Jdpo1Dn6il2jsMXP9Q9j9FRrAUOeZRDAPWX62THonQS+C7cNUZcfUcQV+zRMB9tBnyEiAiNVFqkXE0xnWIxJOCCuFV7pZmVXesG3GNpH3c8qBQ7mp+IgaLuIZAqlf5CTCMYf73EaAWP1p1XAcLyGDR9jZyB87NpbzGyx6vDxbWhARWaxjVbSSBrLMXAyZW6QVRx4RJZB+ElY3HOnaoXYdW9VwCzayom6GTJ5DDaKsVfpLXPFS5a1yTGUHkbqS+Lg4xEndE/Gt0z7RV7+r4vVcXks7UT8H3j5SjPQkJxea1+wIVcK2Nutjej9s9IO0c2Z645Oh3AVfuvrZ4plXbmbN/axMmx2V9uQz7ioer74x7byyGmIEwAAAAAAAPSEYofB0vyr1vGBX2l/VABW/RZVaGEbANPK6XSCwSxlAQEsAQAAAAAAAA==",
+      "layout_status": "DOCUMENTATION_CANDIDATE"
+    },
+    "fee_slot_match": null,
+    "identity_status": "VERIFIED",
+    "identity_reject": null,
+    "reserve_status": "VERIFIED",
+    "reserve_reject": null,
+    "observation": {
+      "token_mint": "HsprHxBRgiVaQdRf3TnKNuZZtaX9JUSPgMFdAkk6pump",
+      "tracked_pool": "5E3dXLXGwmTDCokA51WYYaKttjFZBwqCoyUHBUi5gt2m",
+      "pool_program_id": "pAMMBay6oceH9fJKBRHGP5D4bD4sWpmSwMn52FMfXEA",
+      "base_vault": "GH91CTk66aLp2eqcjMUFBmYCQzBonGSpFFoqbt7ZJVbv",
+      "quote_vault": "3pcj98B9o7gWRKQs1bwnMYr2Cc3mnRhC4mFpEJMKweud",
+      "base_reserve_raw": "35532863314517",
+      "quote_reserve_raw": "1165915463155",
+      "base_ui_amount": "35532863.314517",
+      "quote_ui_amount": "1165.915463155",
+      "base_decimals": 6,
+      "quote_decimals": 9,
+      "observation_slot": 472553429,
+      "slot_block_time": 1795353210,
+      "slot_observed_at": "2026-11-22T13:13:30+00:00",
+      "retrieved_at": "2026-11-22T13:13:29.885706+00:00",
+      "identity_certificate_ref": "stage18_six_account_snapshot",
+      "identity_certificate_slot": 472553429,
+      "identity_status": "VERIFIED",
+      "reserve_status": "VERIFIED",
+      "verification_status": "VERIFIED",
+      "reject_reasons": [],
+      "identity_evidence": {
+        "status": "VERIFIED",
+        "pool_address": "5E3dXLXGwmTDCokA51WYYaKttjFZBwqCoyUHBUi5gt2m",
+        "program_id": "pAMMBay6oceH9fJKBRHGP5D4bD4sWpmSwMn52FMfXEA",
+        "verified_base_mint": "HsprHxBRgiVaQdRf3TnKNuZZtaX9JUSPgMFdAkk6pump",
+        "verified_quote_mint": "So11111111111111111111111111111111111111112",
+        "base_vault": "GH91CTk66aLp2eqcjMUFBmYCQzBonGSpFFoqbt7ZJVbv",
+        "quote_vault": "3pcj98B9o7gWRKQs1bwnMYr2Cc3mnRhC4mFpEJMKweud",
+        "context_slot": 472553429,
+        "block_time": 1795353210,
+        "slot_observed_at": "2026-11-22T13:13:30+00:00",
+        "historical_only": true
+      },
+      "reserve_evidence": {
+        "status": "VERIFIED",
+        "pool_address": "5E3dXLXGwmTDCokA51WYYaKttjFZBwqCoyUHBUi5gt2m",
+        "context_slot": 472553429,
+        "block_time": 1795353210,
+        "observed_at": "2026-11-22T13:13:30+00:00",
+        "freshness_basis": "PROVIDER_TIMESTAMP",
+        "retrieved_at": "2026-11-22T13:13:29.885706+00:00",
+        "liquidity_usd": null,
+        "liquidity_usd_is_not_zero_when_missing": true
+      },
+      "price_evidence": {
+        "present": false,
+        "note": "This model does not invent USD price. Price stays a separate evidence class."
+      },
+      "execution_assumptions": {
+        "historical_identity_is_not_execution_guarantee": true,
+        "retrieval_time_is_not_observation_time": true,
+        "get_block_time_is_not_last_account_write": true,
+        "paper_max_quote_age_seconds": 60.0,
+        "would_connect_to_orders": false,
+        "executable_quote": false,
+        "identity_matches_observation_slot": true
+      },
+      "identity_matches_observation_slot": true,
+      "identity_is_current_execution_guarantee": false,
+      "freshness_basis": "PROVIDER_TIMESTAMP",
+      "executable_quote": false,
+      "details": {
+        "allow_cross_slot": false,
+        "identity_freshness_policy": "NO_MARKET_QUOTE_TTL"
+      }
+    },
+    "verification_status": "VERIFIED",
+    "swap_model_supports_fees": true,
+    "on_chain_fees": {
+      "lp_bps": 20,
+      "protocol_bps": 5,
+      "creator_bps": 5
+    },
+    "wsol_simulations": [
+      {
+        "quote_in_wsol": "0.01",
+        "status": "ESTIMATED",
+        "reject_reason": null,
+        "buy_base_ui": "303.846744",
+        "sell_quote_ui": "0.009940089",
+        "price_impact": {
+          "buy": "0.00001710251374816039951177736487",
+          "sell": "0.00001708511825135538489543107362",
+          "reported_separately_from_fees": true
+        },
+        "pool_trading_fees": {
+          "lp_fee_bps": 20,
+          "protocol_fee_bps": 5,
+          "creator_fee_bps": 5,
+          "virtual_quote_reserves": "NOT_USED_PUMPSWAP_AMM"
+        },
+        "network_fee": "UNKNOWN",
+        "priority_fee": "UNKNOWN",
+        "executable_quote": false
+      },
+      {
+        "quote_in_wsol": "0.05",
+        "status": "ESTIMATED",
+        "reject_reason": null,
+        "buy_base_ui": "1519.181759",
+        "sell_quote_ui": "0.049700449",
+        "price_impact": {
+          "buy": "0.00008551403126411153320317021294",
+          "sell": "0.00008542121349089476459002526733",
+          "reported_separately_from_fees": true
+        },
+        "pool_trading_fees": {
+          "lp_fee_bps": 20,
+          "protocol_fee_bps": 5,
+          "creator_fee_bps": 5,
+          "virtual_quote_reserves": "NOT_USED_PUMPSWAP_AMM"
+        },
+        "network_fee": "UNKNOWN",
+        "priority_fee": "UNKNOWN",
+        "executable_quote": false
+      },
+      {
+        "quote_in_wsol": "0.10",
+        "status": "ESTIMATED",
+        "reject_reason": null,
+        "buy_base_ui": "3038.233621",
+        "sell_quote_ui": "0.099400899",
+        "price_impact": {
+          "buy": "0.0001710317187099391874173632196",
+          "sell": "0.0001708314758449194129625147563",
+          "reported_separately_from_fees": true
+        },
+        "pool_trading_fees": {
+          "lp_fee_bps": 20,
+          "protocol_fee_bps": 5,
+          "creator_fee_bps": 5,
+          "virtual_quote_reserves": "NOT_USED_PUMPSWAP_AMM"
+        },
+        "network_fee": "UNKNOWN",
+        "priority_fee": "UNKNOWN",
+        "executable_quote": false
+      },
+      {
+        "quote_in_wsol": "0.25",
+        "status": "ESTIMATED",
+        "reject_reason": null,
+        "buy_base_ui": "7594.60999",
+        "sell_quote_ui": "0.248502249",
+        "price_impact": {
+          "buy": "0.0004276067180932284377920230307",
+          "sell": "0.0004269965696177591410374513705",
+          "reported_separately_from_fees": true
+        },
+        "pool_trading_fees": {
+          "lp_fee_bps": 20,
+          "protocol_fee_bps": 5,
+          "creator_fee_bps": 5,
+          "virtual_quote_reserves": "NOT_USED_PUMPSWAP_AMM"
+        },
+        "network_fee": "UNKNOWN",
+        "priority_fee": "UNKNOWN",
+        "executable_quote": false
+      }
+    ],
+    "paper_fee_bps_unchanged": 30.0,
+    "paper_slippage_bps_unchanged": 50.0
+  },
+  "aborted": null,
+  "gato_readonly": {
+    "token_lookup_column": "token_address",
+    "gato_found": true,
+    "gato_quantity": "4.911132323928662266",
+    "paper_orders": 1,
+    "paper_market_quotes": 3,
+    "production_writes": false
+  },
+  "catalog_after": {
+    "database_url_scheme": "sqlite",
+    "resolved_path": "C:\\Users\\user\\Desktop\\curs\\memeHUNTERaI\\meme-hunter-ai\\meme_hunter.db",
+    "filename": "meme_hunter.db",
+    "exists": true,
+    "size_bytes": 76046336,
+    "mtime_epoch": 1795207868.5419674,
+    "protected_catalog": true,
+    "ephemeral_test_database": false,
+    "note": "Relative sqlite URLs resolve against the process working directory."
+  },
+  "catalog_unchanged": true,
+  "executable_quote": false,
+  "buy_sell": false,
+  "production_writes": false
+}

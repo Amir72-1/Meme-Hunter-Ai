@@ -103,6 +103,23 @@ class DexScreenerClient:
         path = f"/token-pairs/v1/{SOLANA_CHAIN_ID}/{token_address}"
         return await self._get_list(path, limiter=self._pair_limiter)
 
+    async def get_pairs_by_address(
+        self,
+        pair_address: str,
+        *,
+        chain_id: str = SOLANA_CHAIN_ID,
+    ) -> list[dict[str, Any]]:
+        """Exactly one Solana pair. Not wired to paper execution or schedulers."""
+
+        chain = (chain_id or "").strip().lower()
+        if chain != SOLANA_CHAIN_ID:
+            raise DexScreenerError("pair-by-address requests are limited to Solana")
+        address = (pair_address or "").strip()
+        if not address or "," in address:
+            raise DexScreenerError("pair-by-address requires exactly one pair address")
+        path = f"/pairs/v1/{SOLANA_CHAIN_ID}/{address}"
+        return await self._get_list(path, limiter=self._pair_limiter)
+
     async def get_tokens(self, token_addresses: list[str]) -> list[dict[str, Any]]:
         if not token_addresses:
             return []

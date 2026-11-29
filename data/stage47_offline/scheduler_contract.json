@@ -1,0 +1,31 @@
+{
+  "enabled_on_startup": false,
+  "jobs": [
+    {
+      "id": "discover-new-pools",
+      "provider": "gecko",
+      "interval_seconds": 900,
+      "next_due": "2026-11-26T00:15:00+00:00",
+      "execute": false
+    },
+    {
+      "id": "monitor-offset-300",
+      "provider": "gecko",
+      "offset_seconds": 300,
+      "execute": false
+    },
+    {
+      "id": "monitor-offset-900",
+      "provider": "gecko",
+      "offset_seconds": 900,
+      "execute": false
+    },
+    {
+      "id": "monitor-offset-3600",
+      "provider": "gecko",
+      "offset_seconds": 3600,
+      "execute": false
+    }
+  ],
+  "graceful_shutdown": "stop leaves STOPPED and does not dispatch"
+}

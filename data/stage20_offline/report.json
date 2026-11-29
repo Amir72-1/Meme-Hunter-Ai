@@ -1,0 +1,674 @@
+{
+  "stage": 20,
+  "offline_only": true,
+  "live_rpc": false,
+  "live_http": false,
+  "production_writes": false,
+  "buy_sell": false,
+  "scheduler": false,
+  "fastapi_lifespan_started": false,
+  "executable_quote": false,
+  "paper_fee_bps_unchanged": 30.0,
+  "paper_slippage_bps_unchanged": 50.0,
+  "paper_max_quote_age_seconds_unchanged": 60.0,
+  "inventory": {
+    "root": "C:\\Users\\user\\Desktop\\curs\\memeHUNTERaI\\meme-hunter-ai",
+    "patterns": [
+      "*.idl.json",
+      "*idl.json",
+      "*pumpswap*.json",
+      "*pump-swap*.json",
+      "*pumpswap*.rs",
+      "*pump-swap*.rs",
+      "*GlobalConfig*"
+    ],
+    "official_idl_files": [],
+    "candidate_hits": [],
+    "rust_source_files": [],
+    "official_program_source_present": false,
+    "official_idl_present": false,
+    "published_revisions_present": false,
+    "official_swap_instruction_idl_present": false,
+    "official_test_vectors_present": false,
+    "third_party_reverse_engineering_accepted": false,
+    "fabricated_idl": false,
+    "live_rpc": false,
+    "live_http": false
+  },
+  "stage18_evidence": {
+    "slot": 472553429,
+    "expected_slot": 472553429,
+    "consumed_two_attempts": true,
+    "global_config_data_len": 949,
+    "lp_fee_basis_points": 20,
+    "protocol_fee_basis_points": 5,
+    "coin_creator_fee_basis_points": 5
+  },
+  "stage18_ledger_sha256_before": "baceede5275a99385863585b56987a5ee3f292734156e344e362355f2a395f13",
+  "stage18_report_sha256_before": "21373e68df87b9491ab818c94a1195994d8bde911d9aef9d2e3dd72591c1601b",
+  "stage18_ledger_sha256_after": "baceede5275a99385863585b56987a5ee3f292734156e344e362355f2a395f13",
+  "stage18_report_sha256_after": "21373e68df87b9491ab818c94a1195994d8bde911d9aef9d2e3dd72591c1601b",
+  "stage18_unchanged": true,
+  "global_config_layout": {
+    "program_id": "pAMMBay6oceH9fJKBRHGP5D4bD4sWpmSwMn52FMfXEA",
+    "address": "ADyA8hdefvWN2dbGGWFotbzWxrAvLW83WG6QCVXvJKqw",
+    "stage18_slot": 472553429,
+    "live_size_bytes": 949,
+    "candidate_prefix_bytes": 321,
+    "tail_bytes": 628,
+    "tail_status": "UNKNOWN",
+    "discriminator_hex_local": "95089ccaa0fcb0d9",
+    "pool_discriminator_hex_local": "f19a6d0411b16dbc",
+    "live_discriminator_ok": true,
+    "missing_authoritative_docs": true,
+    "gap": "No official PumpSwap IDL or program source is in this repository. Stage 18 live bytes are not a substitute for documented field revisions. The 628-byte tail is not decoded.",
+    "rules": {
+      "account_discriminator": {
+        "status": "UNVERIFIED",
+        "source": null,
+        "version": null,
+        "provenance": "MHA hashes sha256(b'account:GlobalConfig')[:8] locally; Stage 18 live prefix matched that hash. No official IDL confirms the account type.",
+        "notes": "Empirical live match is not program-source verification.",
+        "executable_quote": false
+      },
+      "account_size": {
+        "status": "UNVERIFIED",
+        "source": null,
+        "version": null,
+        "provenance": "Stage 18 measured 949 bytes. No documented revision in-repo lists that size.",
+        "notes": "321-byte MHA candidate is smaller than the live account.",
+        "executable_quote": false
+      },
+      "field_offsets_and_types": {
+        "status": "UNVERIFIED",
+        "source": null,
+        "version": null,
+        "provenance": "Offsets in pumpswap_fee_config.py are an MHA candidate, not an in-repo IDL.",
+        "notes": "Do not treat Stage 18 20/5/5 decode as official layout proof.",
+        "executable_quote": false
+      },
+      "fee_parameters": {
+        "status": "UNVERIFIED",
+        "source": null,
+        "version": null,
+        "provenance": "Stage 18 candidate decode: lp=20 protocol=5 creator=5.",
+        "notes": "Values remain slot-bound observations, not verified program constants.",
+        "executable_quote": false
+      },
+      "fee_recipients": {
+        "status": "UNVERIFIED",
+        "source": null,
+        "version": null,
+        "provenance": "Eight pubkeys decoded from the 321-byte candidate prefix.",
+        "notes": "Recipient list is not confirmed by an official IDL.",
+        "executable_quote": false
+      },
+      "dynamic_fee_configuration": {
+        "status": "UNVERIFIED",
+        "source": null,
+        "version": null,
+        "provenance": "No in-repo documentation of fee tiers or dynamic schedules.",
+        "notes": "UNKNOWN",
+        "executable_quote": false
+      },
+      "additional_swap_fields": {
+        "status": "UNVERIFIED",
+        "source": null,
+        "version": null,
+        "provenance": "628-byte tail preserved as UNKNOWN. Offsets not inferred.",
+        "notes": "Guessing tail fields is UNSUPPORTED.",
+        "executable_quote": false
+      },
+      "deployed_program_compatibility": {
+        "status": "UNVERIFIED",
+        "source": null,
+        "version": null,
+        "provenance": "Cannot map 949-byte account onto a documented revision.",
+        "notes": "Fail closed: not executable.",
+        "executable_quote": false
+      },
+      "tail_unused_assumption": {
+        "status": "UNSUPPORTED",
+        "source": null,
+        "version": null,
+        "provenance": "Stage 20 refuses the claim that trailing bytes are unused.",
+        "notes": "613 of 628 tail bytes are nonzero in Stage 18.",
+        "executable_quote": false
+      }
+    },
+    "rewrote_stage18": false
+  },
+  "fee_application": {
+    "authoritative_source": null,
+    "gap": "No official swap instruction or fee helper is in this repository.",
+    "rules": {
+      "lp_fees": {
+        "status": "UNVERIFIED",
+        "source": null,
+        "version": null,
+        "provenance": "No official swap instruction or fee helper is in this repository.",
+        "notes": "MHA uses 20 bps independently ceiled on gross.",
+        "executable_quote": false
+      },
+      "protocol_fees": {
+        "status": "UNVERIFIED",
+        "source": null,
+        "version": null,
+        "provenance": "No official swap instruction or fee helper is in this repository.",
+        "notes": "MHA uses 5 bps independently ceiled on gross.",
+        "executable_quote": false
+      },
+      "creator_fees": {
+        "status": "UNVERIFIED",
+        "source": null,
+        "version": null,
+        "provenance": "No official swap instruction or fee helper is in this repository.",
+        "notes": "MHA applies creator bps whenever supplied; on-chain eligibility UNKNOWN.",
+        "executable_quote": false
+      },
+      "buy_side_fees": {
+        "status": "UNVERIFIED",
+        "source": null,
+        "version": null,
+        "provenance": "No official swap instruction or fee helper is in this repository.",
+        "notes": "MHA subtracts all three ceils from quote-in before constant-product.",
+        "executable_quote": false
+      },
+      "sell_side_fees": {
+        "status": "UNVERIFIED",
+        "source": null,
+        "version": null,
+        "provenance": "No official swap instruction or fee helper is in this repository.",
+        "notes": "MHA ceils on gross quote-out; LP remains in the vault in MHA.",
+        "executable_quote": false
+      },
+      "fee_rounding": {
+        "status": "UNVERIFIED",
+        "source": null,
+        "version": null,
+        "provenance": "No official swap instruction or fee helper is in this repository.",
+        "notes": "MHA uses ceil(amount * bps / 10000).",
+        "executable_quote": false
+      },
+      "fee_ordering": {
+        "status": "UNVERIFIED",
+        "source": null,
+        "version": null,
+        "provenance": "No official swap instruction or fee helper is in this repository.",
+        "notes": "Independent ceils vs combined vs sequential are unproven on-chain.",
+        "executable_quote": false
+      },
+      "creator_fee_eligibility": {
+        "status": "UNVERIFIED",
+        "source": null,
+        "version": null,
+        "provenance": "No official swap instruction or fee helper is in this repository.",
+        "notes": "Pool.coin_creator observed but not program-verified as the switch.",
+        "executable_quote": false
+      },
+      "fee_recipient_accounting": {
+        "status": "UNVERIFIED",
+        "source": null,
+        "version": null,
+        "provenance": "No official swap instruction or fee helper is in this repository.",
+        "notes": "UNKNOWN",
+        "executable_quote": false
+      },
+      "lp_fee_retention_in_reserves": {
+        "status": "UNVERIFIED",
+        "source": null,
+        "version": null,
+        "provenance": "No official swap instruction or fee helper is in this repository.",
+        "notes": "MHA buy excludes LP from vault; MHA sell keeps LP. Program rule UNKNOWN.",
+        "executable_quote": false
+      },
+      "independent_fee_ceilings": {
+        "status": "UNVERIFIED",
+        "source": null,
+        "version": null,
+        "provenance": "MHA convention only.",
+        "notes": "Not labeled official.",
+        "executable_quote": false
+      },
+      "combined_fee_ceiling": {
+        "status": "UNVERIFIED",
+        "source": null,
+        "version": null,
+        "provenance": "No official swap instruction or fee helper is in this repository.",
+        "notes": "Compared in Stage 19; not selected as verified.",
+        "executable_quote": false
+      },
+      "sequential_fee_deductions": {
+        "status": "UNVERIFIED",
+        "source": null,
+        "version": null,
+        "provenance": "No official swap instruction or fee helper is in this repository.",
+        "notes": "Compared in Stage 19; not selected as verified.",
+        "executable_quote": false
+      }
+    }
+  },
+  "swap_math": {
+    "gap": "No official PumpSwap swap vectors or instruction math in this repository.",
+    "local_replica_is_not_onchain_proof": true,
+    "rules": {
+      "constant_product": {
+        "status": "UNVERIFIED",
+        "source": null,
+        "version": null,
+        "provenance": "No official PumpSwap swap vectors or instruction math in this repository.",
+        "notes": "MHA uses x*y=k with integer floor division.",
+        "executable_quote": false
+      },
+      "integer_arithmetic": {
+        "status": "UNVERIFIED",
+        "source": null,
+        "version": null,
+        "provenance": "No official PumpSwap swap vectors or instruction math in this repository.",
+        "notes": "MHA floor for AMM, ceil for fees.",
+        "executable_quote": false
+      },
+      "reserve_updates": {
+        "status": "UNVERIFIED",
+        "source": null,
+        "version": null,
+        "provenance": "No official PumpSwap swap vectors or instruction math in this repository.",
+        "notes": "Sell-on-post-buy is MHA; not program-verified.",
+        "executable_quote": false
+      },
+      "token_decimals": {
+        "status": "UNVERIFIED",
+        "source": null,
+        "version": null,
+        "provenance": "No official PumpSwap swap vectors or instruction math in this repository.",
+        "notes": "UI uses ROUND_DOWN to atoms.",
+        "executable_quote": false
+      },
+      "rounding_direction": {
+        "status": "UNVERIFIED",
+        "source": null,
+        "version": null,
+        "provenance": "No official PumpSwap swap vectors or instruction math in this repository.",
+        "notes": "UNKNOWN",
+        "executable_quote": false
+      },
+      "minimum_output_rules": {
+        "status": "UNVERIFIED",
+        "source": null,
+        "version": null,
+        "provenance": "No official PumpSwap swap vectors or instruction math in this repository.",
+        "notes": "UNKNOWN",
+        "executable_quote": false
+      },
+      "buy_sell_asymmetry": {
+        "status": "UNVERIFIED",
+        "source": null,
+        "version": null,
+        "provenance": "No official PumpSwap swap vectors or instruction math in this repository.",
+        "notes": "MHA buy/sell fee vault handling differs.",
+        "executable_quote": false
+      },
+      "token_2022_transfer_fees": {
+        "status": "UNVERIFIED",
+        "source": null,
+        "version": null,
+        "provenance": "No official PumpSwap swap vectors or instruction math in this repository.",
+        "notes": "UNKNOWN",
+        "executable_quote": false
+      },
+      "unsupported_pool_versions": {
+        "status": "UNVERIFIED",
+        "source": null,
+        "version": null,
+        "provenance": "MHA rejects unknown Pool discriminators locally.",
+        "notes": "Rejection policy is MHA, not an official version table.",
+        "executable_quote": false
+      }
+    }
+  },
+  "authoritative_test_vectors": [],
+  "mha_generated_fixtures": [
+    {
+      "id": "tiny_one_lamport",
+      "kind": "mha_generated",
+      "quote_in_raw": 1,
+      "expect": "INSUFFICIENT_LIQUIDITY"
+    },
+    {
+      "id": "ordinary_0_01_wsol",
+      "kind": "mha_generated",
+      "quote_in_ui": "0.01",
+      "expect": "MHA_ESTIMATED"
+    },
+    {
+      "id": "large_exceeds_vault",
+      "kind": "mha_generated",
+      "quote_in_ui": "2",
+      "expect": "INSUFFICIENT_LIQUIDITY"
+    },
+    {
+      "id": "high_price_impact",
+      "kind": "mha_generated",
+      "thin_pool": true,
+      "expect": "HIGH_PRICE_IMPACT"
+    },
+    {
+      "id": "rounding_one_lamport_ceils",
+      "kind": "mha_generated",
+      "amount": 1,
+      "expect": "independent_ceils_total_3"
+    },
+    {
+      "id": "creator_fee_missing",
+      "kind": "mha_generated",
+      "creator_bps": null,
+      "expect": "MISSING_FEE_DATA"
+    },
+    {
+      "id": "creator_fee_zero_explicit",
+      "kind": "mha_generated",
+      "creator_bps": 0,
+      "expect": "MHA_ESTIMATED"
+    },
+    {
+      "id": "buy_and_sell_round_trip",
+      "kind": "mha_generated",
+      "expect": "MHA_ESTIMATED"
+    },
+    {
+      "id": "insufficient_liquidity",
+      "kind": "mha_generated",
+      "quote_in_raw": 1000000000000000000,
+      "expect": "INSUFFICIENT_LIQUIDITY"
+    },
+    {
+      "id": "unsupported_lp_bps",
+      "kind": "mha_generated",
+      "lp_bps": 25,
+      "expect": "UNSUPPORTED_POOL_MECHANICS"
+    }
+  ],
+  "compatibility": {
+    "counts": {
+      "VERIFIED": 0,
+      "DOCUMENTED_BUT_NOT_LIVE_VERIFIED": 0,
+      "UNVERIFIED": 30,
+      "UNSUPPORTED": 1
+    },
+    "any_verified_program_rule": false,
+    "allows_executable_quote": false,
+    "executable_quote": false,
+    "reason": "Zero official IDL/source/test-vector hits in-repo. Unverified fee and layout rules cannot become executable quote eligibility.",
+    "rules": {
+      "global_config.account_discriminator": {
+        "status": "UNVERIFIED",
+        "source": null,
+        "version": null,
+        "provenance": "MHA hashes sha256(b'account:GlobalConfig')[:8] locally; Stage 18 live prefix matched that hash. No official IDL confirms the account type.",
+        "notes": "Empirical live match is not program-source verification.",
+        "executable_quote": false
+      },
+      "global_config.account_size": {
+        "status": "UNVERIFIED",
+        "source": null,
+        "version": null,
+        "provenance": "Stage 18 measured 949 bytes. No documented revision in-repo lists that size.",
+        "notes": "321-byte MHA candidate is smaller than the live account.",
+        "executable_quote": false
+      },
+      "global_config.field_offsets_and_types": {
+        "status": "UNVERIFIED",
+        "source": null,
+        "version": null,
+        "provenance": "Offsets in pumpswap_fee_config.py are an MHA candidate, not an in-repo IDL.",
+        "notes": "Do not treat Stage 18 20/5/5 decode as official layout proof.",
+        "executable_quote": false
+      },
+      "global_config.fee_parameters": {
+        "status": "UNVERIFIED",
+        "source": null,
+        "version": null,
+        "provenance": "Stage 18 candidate decode: lp=20 protocol=5 creator=5.",
+        "notes": "Values remain slot-bound observations, not verified program constants.",
+        "executable_quote": false
+      },
+      "global_config.fee_recipients": {
+        "status": "UNVERIFIED",
+        "source": null,
+        "version": null,
+        "provenance": "Eight pubkeys decoded from the 321-byte candidate prefix.",
+        "notes": "Recipient list is not confirmed by an official IDL.",
+        "executable_quote": false
+      },
+      "global_config.dynamic_fee_configuration": {
+        "status": "UNVERIFIED",
+        "source": null,
+        "version": null,
+        "provenance": "No in-repo documentation of fee tiers or dynamic schedules.",
+        "notes": "UNKNOWN",
+        "executable_quote": false
+      },
+      "global_config.additional_swap_fields": {
+        "status": "UNVERIFIED",
+        "source": null,
+        "version": null,
+        "provenance": "628-byte tail preserved as UNKNOWN. Offsets not inferred.",
+        "notes": "Guessing tail fields is UNSUPPORTED.",
+        "executable_quote": false
+      },
+      "global_config.deployed_program_compatibility": {
+        "status": "UNVERIFIED",
+        "source": null,
+        "version": null,
+        "provenance": "Cannot map 949-byte account onto a documented revision.",
+        "notes": "Fail closed: not executable.",
+        "executable_quote": false
+      },
+      "global_config.tail_unused_assumption": {
+        "status": "UNSUPPORTED",
+        "source": null,
+        "version": null,
+        "provenance": "Stage 20 refuses the claim that trailing bytes are unused.",
+        "notes": "613 of 628 tail bytes are nonzero in Stage 18.",
+        "executable_quote": false
+      },
+      "fees.lp_fees": {
+        "status": "UNVERIFIED",
+        "source": null,
+        "version": null,
+        "provenance": "No official swap instruction or fee helper is in this repository.",
+        "notes": "MHA uses 20 bps independently ceiled on gross.",
+        "executable_quote": false
+      },
+      "fees.protocol_fees": {
+        "status": "UNVERIFIED",
+        "source": null,
+        "version": null,
+        "provenance": "No official swap instruction or fee helper is in this repository.",
+        "notes": "MHA uses 5 bps independently ceiled on gross.",
+        "executable_quote": false
+      },
+      "fees.creator_fees": {
+        "status": "UNVERIFIED",
+        "source": null,
+        "version": null,
+        "provenance": "No official swap instruction or fee helper is in this repository.",
+        "notes": "MHA applies creator bps whenever supplied; on-chain eligibility UNKNOWN.",
+        "executable_quote": false
+      },
+      "fees.buy_side_fees": {
+        "status": "UNVERIFIED",
+        "source": null,
+        "version": null,
+        "provenance": "No official swap instruction or fee helper is in this repository.",
+        "notes": "MHA subtracts all three ceils from quote-in before constant-product.",
+        "executable_quote": false
+      },
+      "fees.sell_side_fees": {
+        "status": "UNVERIFIED",
+        "source": null,
+        "version": null,
+        "provenance": "No official swap instruction or fee helper is in this repository.",
+        "notes": "MHA ceils on gross quote-out; LP remains in the vault in MHA.",
+        "executable_quote": false
+      },
+      "fees.fee_rounding": {
+        "status": "UNVERIFIED",
+        "source": null,
+        "version": null,
+        "provenance": "No official swap instruction or fee helper is in this repository.",
+        "notes": "MHA uses ceil(amount * bps / 10000).",
+        "executable_quote": false
+      },
+      "fees.fee_ordering": {
+        "status": "UNVERIFIED",
+        "source": null,
+        "version": null,
+        "provenance": "No official swap instruction or fee helper is in this repository.",
+        "notes": "Independent ceils vs combined vs sequential are unproven on-chain.",
+        "executable_quote": false
+      },
+      "fees.creator_fee_eligibility": {
+        "status": "UNVERIFIED",
+        "source": null,
+        "version": null,
+        "provenance": "No official swap instruction or fee helper is in this repository.",
+        "notes": "Pool.coin_creator observed but not program-verified as the switch.",
+        "executable_quote": false
+      },
+      "fees.fee_recipient_accounting": {
+        "status": "UNVERIFIED",
+        "source": null,
+        "version": null,
+        "provenance": "No official swap instruction or fee helper is in this repository.",
+        "notes": "UNKNOWN",
+        "executable_quote": false
+      },
+      "fees.lp_fee_retention_in_reserves": {
+        "status": "UNVERIFIED",
+        "source": null,
+        "version": null,
+        "provenance": "No official swap instruction or fee helper is in this repository.",
+        "notes": "MHA buy excludes LP from vault; MHA sell keeps LP. Program rule UNKNOWN.",
+        "executable_quote": false
+      },
+      "fees.independent_fee_ceilings": {
+        "status": "UNVERIFIED",
+        "source": null,
+        "version": null,
+        "provenance": "MHA convention only.",
+        "notes": "Not labeled official.",
+        "executable_quote": false
+      },
+      "fees.combined_fee_ceiling": {
+        "status": "UNVERIFIED",
+        "source": null,
+        "version": null,
+        "provenance": "No official swap instruction or fee helper is in this repository.",
+        "notes": "Compared in Stage 19; not selected as verified.",
+        "executable_quote": false
+      },
+      "fees.sequential_fee_deductions": {
+        "status": "UNVERIFIED",
+        "source": null,
+        "version": null,
+        "provenance": "No official swap instruction or fee helper is in this repository.",
+        "notes": "Compared in Stage 19; not selected as verified.",
+        "executable_quote": false
+      },
+      "swap.constant_product": {
+        "status": "UNVERIFIED",
+        "source": null,
+        "version": null,
+        "provenance": "No official PumpSwap swap vectors or instruction math in this repository.",
+        "notes": "MHA uses x*y=k with integer floor division.",
+        "executable_quote": false
+      },
+      "swap.integer_arithmetic": {
+        "status": "UNVERIFIED",
+        "source": null,
+        "version": null,
+        "provenance": "No official PumpSwap swap vectors or instruction math in this repository.",
+        "notes": "MHA floor for AMM, ceil for fees.",
+        "executable_quote": false
+      },
+      "swap.reserve_updates": {
+        "status": "UNVERIFIED",
+        "source": null,
+        "version": null,
+        "provenance": "No official PumpSwap swap vectors or instruction math in this repository.",
+        "notes": "Sell-on-post-buy is MHA; not program-verified.",
+        "executable_quote": false
+      },
+      "swap.token_decimals": {
+        "status": "UNVERIFIED",
+        "source": null,
+        "version": null,
+        "provenance": "No official PumpSwap swap vectors or instruction math in this repository.",
+        "notes": "UI uses ROUND_DOWN to atoms.",
+        "executable_quote": false
+      },
+      "swap.rounding_direction": {
+        "status": "UNVERIFIED",
+        "source": null,
+        "version": null,
+        "provenance": "No official PumpSwap swap vectors or instruction math in this repository.",
+        "notes": "UNKNOWN",
+        "executable_quote": false
+      },
+      "swap.minimum_output_rules": {
+        "status": "UNVERIFIED",
+        "source": null,
+        "version": null,
+        "provenance": "No official PumpSwap swap vectors or instruction math in this repository.",
+        "notes": "UNKNOWN",
+        "executable_quote": false
+      },
+      "swap.buy_sell_asymmetry": {
+        "status": "UNVERIFIED",
+        "source": null,
+        "version": null,
+        "provenance": "No official PumpSwap swap vectors or instruction math in this repository.",
+        "notes": "MHA buy/sell fee vault handling differs.",
+        "executable_quote": false
+      },
+      "swap.token_2022_transfer_fees": {
+        "status": "UNVERIFIED",
+        "source": null,
+        "version": null,
+        "provenance": "No official PumpSwap swap vectors or instruction math in this repository.",
+        "notes": "UNKNOWN",
+        "executable_quote": false
+      },
+      "swap.unsupported_pool_versions": {
+        "status": "UNVERIFIED",
+        "source": null,
+        "version": null,
+        "provenance": "MHA rejects unknown Pool discriminators locally.",
+        "notes": "Rejection policy is MHA, not an official version table.",
+        "executable_quote": false
+      }
+    }
+  },
+  "gato_readonly": {
+    "token_lookup_column": "token_address",
+    "gato_found": true,
+    "gato_quantity": "4.911132323928662266",
+    "paper_orders": 1,
+    "paper_market_quotes": 3,
+    "production_writes": false
+  },
+  "catalog_fingerprint": {
+    "database_url_scheme": "sqlite",
+    "resolved_path": "C:\\Users\\user\\Desktop\\curs\\memeHUNTERaI\\meme-hunter-ai\\meme_hunter.db",
+    "filename": "meme_hunter.db",
+    "exists": true,
+    "size_bytes": 76046336,
+    "mtime_epoch": 1795207868.5419674,
+    "protected_catalog": true,
+    "ephemeral_test_database": false,
+    "note": "Relative sqlite URLs resolve against the process working directory."
+  },
+  "stopped_without_guessing_tail_offsets": true,
+  "research_stopped": "NO_AUTHORITATIVE_LOCAL_SOURCE"
+}

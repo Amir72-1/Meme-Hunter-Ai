@@ -1,0 +1,6 @@
+{
+  "restart": "reload stage47.db and skip RESERVED or RECORDED dedupe keys",
+  "interrupted_reservation": "FAIL_CLOSED",
+  "automatic_retry_of_same_id": false,
+  "temporary_429": "open a method circuit; a later new id may be reserved after cooldown and consumes a new attempt"
+}

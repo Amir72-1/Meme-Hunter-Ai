@@ -11,6 +11,7 @@ import logging
 import os
 from pathlib import Path
 
+from sqlalchemy import inspect
 from sqlalchemy.engine import Engine, make_url
 from sqlalchemy.engine.url import URL
 
@@ -30,8 +31,10 @@ PROTECTED_DELETE_TABLES = (
     "point_in_time_runs",
     "point_in_time_candidates",
     "point_in_time_outcomes",
+    "paper_combined_evidence",
+    "paper_pair_identity_evidence",
 )
-APPEND_ONLY_UPDATE_TABLES = ("market_snapshots",)
+APPEND_ONLY_UPDATE_TABLES = ("market_snapshots", "paper_combined_evidence", "paper_pair_identity_evidence")
 
 
 class DestructiveOperationBlocked(RuntimeError):
@@ -69,6 +72,22 @@ def is_protected_catalog(database_url: str, *, cwd: Path | None = None) -> bool:
     if path is None:
         return False
     return path.name.lower() == PRODUCTION_SQLITE_NAME
+
+
+def project_live_catalog_path() -> Path:
+    """Application-root meme_hunter.db. Isolated tmp copies are not this path."""
+
+    return Path(__file__).resolve().parents[1] / PRODUCTION_SQLITE_NAME
+
+
+def is_live_production_catalog(database_url: str, *, cwd: Path | None = None) -> bool:
+    path = sqlite_file_from_url(database_url, cwd=cwd)
+    if path is None:
+        return False
+    try:
+        return path.resolve() == project_live_catalog_path().resolve()
+    except OSError:
+        return False
 
 
 def database_identity(database_url: str, *, cwd: Path | None = None) -> dict[str, object]:
@@ -147,11 +166,37 @@ def append_only_triggers_sql() -> list[str]:
 def install_append_only_guards(engine: Engine, database_url: str) -> bool:
     if not is_protected_catalog(database_url):
         return False
-    statements = append_only_triggers_sql()
+    existing = set(inspect(engine).get_table_names())
+    skipped = sorted(
+        {
+            table
+            for table in (*PROTECTED_DELETE_TABLES, *APPEND_ONLY_UPDATE_TABLES)
+            if table not in existing
+        }
+    )
     with engine.begin() as connection:
-        for sql in statements:
-            connection.exec_driver_sql(sql)
-    logger.info("Installed append-only guards on protected catalog")
+        for table in PROTECTED_DELETE_TABLES:
+            if table not in existing:
+                continue
+            name = _trigger_name("delete", table)
+            connection.exec_driver_sql(
+                f"CREATE TRIGGER IF NOT EXISTS {name} BEFORE DELETE ON {table} "
+                "BEGIN SELECT RAISE(ABORT, "
+                f"'DESTRUCTIVE_OP_BLOCKED: {table} rows are preserved'); END;"
+            )
+        for table in APPEND_ONLY_UPDATE_TABLES:
+            if table not in existing:
+                continue
+            name = _trigger_name("update", table)
+            connection.exec_driver_sql(
+                f"CREATE TRIGGER IF NOT EXISTS {name} BEFORE UPDATE ON {table} "
+                "BEGIN SELECT RAISE(ABORT, "
+                f"'DESTRUCTIVE_OP_BLOCKED: {table} is append-only'); END;"
+            )
+    logger.info(
+        "Installed append-only guards on protected catalog skipped_missing_tables=%s",
+        skipped,
+    )
     return True
 
 

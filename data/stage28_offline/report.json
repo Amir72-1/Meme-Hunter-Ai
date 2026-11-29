@@ -1,0 +1,2040 @@
+{
+  "stage": 28,
+  "mode": "PAPER_ONLY",
+  "safety_preflight": {
+    "ok": true,
+    "failures": [],
+    "quote_age_seconds": 60.0,
+    "paper_fee_bps": 30.0,
+    "paper_slippage_bps": 50.0,
+    "scheduler_started_this_process": false,
+    "fastapi_lifespan_started": false,
+    "wallet_operations": false,
+    "live_solana_rpc": false,
+    "production_writes": false,
+    "env_modified": false,
+    "security_scan": false,
+    "note": "Stage 14 uses MockTransport only. SolanaRpcClient retries are not used."
+  },
+  "sdk": {
+    "package": "@pump-fun/pump-swap-sdk",
+    "version": "2.1.0",
+    "provenance": {
+      "ok": true,
+      "path": "C:\\Users\\user\\Desktop\\curs\\memeHUNTERaI\\meme-hunter-ai\\vendor\\pump-fun-pump-swap-sdk\\PROVENANCE.json",
+      "package": "@pump-fun/pump-swap-sdk",
+      "publisher": "Pump Fun",
+      "pinned_version": "2.1.0",
+      "license": "MIT",
+      "dist_integrity": "sha512-O0ulb5In/pMzxpcWIkzU17N27HQNZhGGof4fhgXZUkRj/vDbrZsDrViNoouhR52bvtfRf61e/bSvEg/h+35ueA==",
+      "dist_shasum": "e24bd9444314f28d3a39f68a360bed566c60dc61",
+      "tarball_sha256": "1ef56832347f06653acf154d8e2072f1bfc9343f0e6c203cf4517bb1948e8865",
+      "gitHead": "0bc59090bbd0b8d6c27b8df72d52e30bfc069c3b",
+      "github_public_clone": false,
+      "npm_install_run": false,
+      "install_scripts_executed": false,
+      "copied_upstream_source": true,
+      "idl_copied": false,
+      "mismatches": [],
+      "tarball_ok": true,
+      "executable_quote": false,
+      "on_chain_proof": false
+    },
+    "bundled_idl_member": "package/src/idl/pump_amm.json",
+    "bundled_idl_sha256": "b7d8c57a4d9c4dd0109a9ab893052352333252d4eedced10ac091d4d66cab89b",
+    "bundled_idl_bytes": 191835,
+    "bundled_idl_address": "pAMMBay6oceH9fJKBRHGP5D4bD4sWpmSwMn52FMfXEA",
+    "full_idl_written_to_repo": false
+  },
+  "official_public_docs": {
+    "provenance_ok": true,
+    "pinned_commit": "bc35796152027d2744ca02066d305438e34b67e7",
+    "license": "UNDECLARED",
+    "copied_upstream_source": false,
+    "amm_sha256": "b7d8c57a4d9c4dd0109a9ab893052352333252d4eedced10ac091d4d66cab89b",
+    "note": "pump_amm.json from pump-public-docs is hashed but not vendored (license UNDECLARED). Instruction matrices use the MIT SDK tarball IDL."
+  },
+  "buy": {
+    "v1_buy": {
+      "ok": true,
+      "name": "buy",
+      "discriminator": [
+        102,
+        6,
+        61,
+        18,
+        1,
+        218,
+        235,
+        234
+      ],
+      "args": [
+        {
+          "name": "base_amount_out",
+          "type": "u64"
+        },
+        {
+          "name": "max_quote_amount_in",
+          "type": "u64"
+        },
+        {
+          "name": "track_volume",
+          "type": {
+            "defined": {
+              "name": "OptionBool"
+            }
+          }
+        }
+      ],
+      "accounts": [
+        {
+          "name": "pool",
+          "signer": false,
+          "writable": true,
+          "optional": false,
+          "pda": false,
+          "required": true,
+          "source": "idl",
+          "status": "verified_from_pinned_source"
+        },
+        {
+          "name": "user",
+          "signer": true,
+          "writable": true,
+          "optional": false,
+          "pda": false,
+          "required": true,
+          "source": "idl",
+          "status": "verified_from_pinned_source"
+        },
+        {
+          "name": "global_config",
+          "signer": false,
+          "writable": false,
+          "optional": false,
+          "pda": false,
+          "required": true,
+          "source": "idl",
+          "status": "verified_from_pinned_source"
+        },
+        {
+          "name": "base_mint",
+          "signer": false,
+          "writable": false,
+          "optional": false,
+          "pda": false,
+          "required": true,
+          "source": "idl",
+          "status": "verified_from_pinned_source"
+        },
+        {
+          "name": "quote_mint",
+          "signer": false,
+          "writable": false,
+          "optional": false,
+          "pda": false,
+          "required": true,
+          "source": "idl",
+          "status": "verified_from_pinned_source"
+        },
+        {
+          "name": "user_base_token_account",
+          "signer": false,
+          "writable": true,
+          "optional": false,
+          "pda": false,
+          "required": true,
+          "source": "idl",
+          "status": "verified_from_pinned_source"
+        },
+        {
+          "name": "user_quote_token_account",
+          "signer": false,
+          "writable": true,
+          "optional": false,
+          "pda": false,
+          "required": true,
+          "source": "idl",
+          "status": "verified_from_pinned_source"
+        },
+        {
+          "name": "pool_base_token_account",
+          "signer": false,
+          "writable": true,
+          "optional": false,
+          "pda": false,
+          "required": true,
+          "source": "idl",
+          "status": "verified_from_pinned_source"
+        },
+        {
+          "name": "pool_quote_token_account",
+          "signer": false,
+          "writable": true,
+          "optional": false,
+          "pda": false,
+          "required": true,
+          "source": "idl",
+          "status": "verified_from_pinned_source"
+        },
+        {
+          "name": "protocol_fee_recipient",
+          "signer": false,
+          "writable": false,
+          "optional": false,
+          "pda": false,
+          "required": true,
+          "source": "idl",
+          "status": "verified_from_pinned_source"
+        },
+        {
+          "name": "protocol_fee_recipient_token_account",
+          "signer": false,
+          "writable": true,
+          "optional": false,
+          "pda": true,
+          "required": true,
+          "source": "idl",
+          "status": "verified_from_pinned_source"
+        },
+        {
+          "name": "base_token_program",
+          "signer": false,
+          "writable": false,
+          "optional": false,
+          "pda": false,
+          "required": true,
+          "source": "idl",
+          "status": "verified_from_pinned_source"
+        },
+        {
+          "name": "quote_token_program",
+          "signer": false,
+          "writable": false,
+          "optional": false,
+          "pda": false,
+          "required": true,
+          "source": "idl",
+          "status": "verified_from_pinned_source"
+        },
+        {
+          "name": "system_program",
+          "signer": false,
+          "writable": false,
+          "optional": false,
+          "pda": false,
+          "required": true,
+          "source": "idl",
+          "status": "verified_from_pinned_source"
+        },
+        {
+          "name": "associated_token_program",
+          "signer": false,
+          "writable": false,
+          "optional": false,
+          "pda": false,
+          "required": true,
+          "source": "idl",
+          "status": "verified_from_pinned_source"
+        },
+        {
+          "name": "event_authority",
+          "signer": false,
+          "writable": false,
+          "optional": false,
+          "pda": true,
+          "required": true,
+          "source": "idl",
+          "status": "verified_from_pinned_source"
+        },
+        {
+          "name": "program",
+          "signer": false,
+          "writable": false,
+          "optional": false,
+          "pda": false,
+          "required": true,
+          "source": "idl",
+          "status": "verified_from_pinned_source"
+        },
+        {
+          "name": "coin_creator_vault_ata",
+          "signer": false,
+          "writable": true,
+          "optional": false,
+          "pda": true,
+          "required": true,
+          "source": "idl",
+          "status": "verified_from_pinned_source"
+        },
+        {
+          "name": "coin_creator_vault_authority",
+          "signer": false,
+          "writable": false,
+          "optional": false,
+          "pda": true,
+          "required": true,
+          "source": "idl",
+          "status": "verified_from_pinned_source"
+        },
+        {
+          "name": "global_volume_accumulator",
+          "signer": false,
+          "writable": false,
+          "optional": false,
+          "pda": true,
+          "required": true,
+          "source": "idl",
+          "status": "verified_from_pinned_source"
+        },
+        {
+          "name": "user_volume_accumulator",
+          "signer": false,
+          "writable": true,
+          "optional": false,
+          "pda": true,
+          "required": true,
+          "source": "idl",
+          "status": "verified_from_pinned_source"
+        },
+        {
+          "name": "fee_config",
+          "signer": false,
+          "writable": false,
+          "optional": false,
+          "pda": true,
+          "required": true,
+          "source": "idl",
+          "status": "verified_from_pinned_source"
+        },
+        {
+          "name": "fee_program",
+          "signer": false,
+          "writable": false,
+          "optional": false,
+          "pda": false,
+          "required": true,
+          "source": "idl",
+          "status": "verified_from_pinned_source"
+        }
+      ],
+      "account_count": 23,
+      "signers": [
+        "user"
+      ],
+      "writable": [
+        "pool",
+        "user",
+        "user_base_token_account",
+        "user_quote_token_account",
+        "pool_base_token_account",
+        "pool_quote_token_account",
+        "protocol_fee_recipient_token_account",
+        "coin_creator_vault_ata",
+        "user_volume_accumulator"
+      ],
+      "required": [
+        "pool",
+        "user",
+        "global_config",
+        "base_mint",
+        "quote_mint",
+        "user_base_token_account",
+        "user_quote_token_account",
+        "pool_base_token_account",
+        "pool_quote_token_account",
+        "protocol_fee_recipient",
+        "protocol_fee_recipient_token_account",
+        "base_token_program",
+        "quote_token_program",
+        "system_program",
+        "associated_token_program",
+        "event_authority",
+        "program",
+        "coin_creator_vault_ata",
+        "coin_creator_vault_authority",
+        "global_volume_accumulator",
+        "user_volume_accumulator",
+        "fee_config",
+        "fee_program"
+      ],
+      "optional_idl": [],
+      "constructed": false,
+      "signed": false,
+      "submitted": false
+    },
+    "v1_buy_exact_quote_in": {
+      "ok": true,
+      "name": "buy_exact_quote_in",
+      "discriminator": [
+        198,
+        46,
+        21,
+        82,
+        180,
+        217,
+        232,
+        112
+      ],
+      "args": [
+        {
+          "name": "spendable_quote_in",
+          "type": "u64"
+        },
+        {
+          "name": "min_base_amount_out",
+          "type": "u64"
+        },
+        {
+          "name": "track_volume",
+          "type": {
+            "defined": {
+              "name": "OptionBool"
+            }
+          }
+        }
+      ],
+      "accounts": [
+        {
+          "name": "pool",
+          "signer": false,
+          "writable": true,
+          "optional": false,
+          "pda": false,
+          "required": true,
+          "source": "idl",
+          "status": "verified_from_pinned_source"
+        },
+        {
+          "name": "user",
+          "signer": true,
+          "writable": true,
+          "optional": false,
+          "pda": false,
+          "required": true,
+          "source": "idl",
+          "status": "verified_from_pinned_source"
+        },
+        {
+          "name": "global_config",
+          "signer": false,
+          "writable": false,
+          "optional": false,
+          "pda": false,
+          "required": true,
+          "source": "idl",
+          "status": "verified_from_pinned_source"
+        },
+        {
+          "name": "base_mint",
+          "signer": false,
+          "writable": false,
+          "optional": false,
+          "pda": false,
+          "required": true,
+          "source": "idl",
+          "status": "verified_from_pinned_source"
+        },
+        {
+          "name": "quote_mint",
+          "signer": false,
+          "writable": false,
+          "optional": false,
+          "pda": false,
+          "required": true,
+          "source": "idl",
+          "status": "verified_from_pinned_source"
+        },
+        {
+          "name": "user_base_token_account",
+          "signer": false,
+          "writable": true,
+          "optional": false,
+          "pda": false,
+          "required": true,
+          "source": "idl",
+          "status": "verified_from_pinned_source"
+        },
+        {
+          "name": "user_quote_token_account",
+          "signer": false,
+          "writable": true,
+          "optional": false,
+          "pda": false,
+          "required": true,
+          "source": "idl",
+          "status": "verified_from_pinned_source"
+        },
+        {
+          "name": "pool_base_token_account",
+          "signer": false,
+          "writable": true,
+          "optional": false,
+          "pda": false,
+          "required": true,
+          "source": "idl",
+          "status": "verified_from_pinned_source"
+        },
+        {
+          "name": "pool_quote_token_account",
+          "signer": false,
+          "writable": true,
+          "optional": false,
+          "pda": false,
+          "required": true,
+          "source": "idl",
+          "status": "verified_from_pinned_source"
+        },
+        {
+          "name": "protocol_fee_recipient",
+          "signer": false,
+          "writable": false,
+          "optional": false,
+          "pda": false,
+          "required": true,
+          "source": "idl",
+          "status": "verified_from_pinned_source"
+        },
+        {
+          "name": "protocol_fee_recipient_token_account",
+          "signer": false,
+          "writable": true,
+          "optional": false,
+          "pda": true,
+          "required": true,
+          "source": "idl",
+          "status": "verified_from_pinned_source"
+        },
+        {
+          "name": "base_token_program",
+          "signer": false,
+          "writable": false,
+          "optional": false,
+          "pda": false,
+          "required": true,
+          "source": "idl",
+          "status": "verified_from_pinned_source"
+        },
+        {
+          "name": "quote_token_program",
+          "signer": false,
+          "writable": false,
+          "optional": false,
+          "pda": false,
+          "required": true,
+          "source": "idl",
+          "status": "verified_from_pinned_source"
+        },
+        {
+          "name": "system_program",
+          "signer": false,
+          "writable": false,
+          "optional": false,
+          "pda": false,
+          "required": true,
+          "source": "idl",
+          "status": "verified_from_pinned_source"
+        },
+        {
+          "name": "associated_token_program",
+          "signer": false,
+          "writable": false,
+          "optional": false,
+          "pda": false,
+          "required": true,
+          "source": "idl",
+          "status": "verified_from_pinned_source"
+        },
+        {
+          "name": "event_authority",
+          "signer": false,
+          "writable": false,
+          "optional": false,
+          "pda": true,
+          "required": true,
+          "source": "idl",
+          "status": "verified_from_pinned_source"
+        },
+        {
+          "name": "program",
+          "signer": false,
+          "writable": false,
+          "optional": false,
+          "pda": false,
+          "required": true,
+          "source": "idl",
+          "status": "verified_from_pinned_source"
+        },
+        {
+          "name": "coin_creator_vault_ata",
+          "signer": false,
+          "writable": true,
+          "optional": false,
+          "pda": true,
+          "required": true,
+          "source": "idl",
+          "status": "verified_from_pinned_source"
+        },
+        {
+          "name": "coin_creator_vault_authority",
+          "signer": false,
+          "writable": false,
+          "optional": false,
+          "pda": true,
+          "required": true,
+          "source": "idl",
+          "status": "verified_from_pinned_source"
+        },
+        {
+          "name": "global_volume_accumulator",
+          "signer": false,
+          "writable": false,
+          "optional": false,
+          "pda": true,
+          "required": true,
+          "source": "idl",
+          "status": "verified_from_pinned_source"
+        },
+        {
+          "name": "user_volume_accumulator",
+          "signer": false,
+          "writable": true,
+          "optional": false,
+          "pda": true,
+          "required": true,
+          "source": "idl",
+          "status": "verified_from_pinned_source"
+        },
+        {
+          "name": "fee_config",
+          "signer": false,
+          "writable": false,
+          "optional": false,
+          "pda": true,
+          "required": true,
+          "source": "idl",
+          "status": "verified_from_pinned_source"
+        },
+        {
+          "name": "fee_program",
+          "signer": false,
+          "writable": false,
+          "optional": false,
+          "pda": false,
+          "required": true,
+          "source": "idl",
+          "status": "verified_from_pinned_source"
+        }
+      ],
+      "account_count": 23,
+      "signers": [
+        "user"
+      ],
+      "writable": [
+        "pool",
+        "user",
+        "user_base_token_account",
+        "user_quote_token_account",
+        "pool_base_token_account",
+        "pool_quote_token_account",
+        "protocol_fee_recipient_token_account",
+        "coin_creator_vault_ata",
+        "user_volume_accumulator"
+      ],
+      "required": [
+        "pool",
+        "user",
+        "global_config",
+        "base_mint",
+        "quote_mint",
+        "user_base_token_account",
+        "user_quote_token_account",
+        "pool_base_token_account",
+        "pool_quote_token_account",
+        "protocol_fee_recipient",
+        "protocol_fee_recipient_token_account",
+        "base_token_program",
+        "quote_token_program",
+        "system_program",
+        "associated_token_program",
+        "event_authority",
+        "program",
+        "coin_creator_vault_ata",
+        "coin_creator_vault_authority",
+        "global_volume_accumulator",
+        "user_volume_accumulator",
+        "fee_config",
+        "fee_program"
+      ],
+      "optional_idl": [],
+      "constructed": false,
+      "signed": false,
+      "submitted": false
+    },
+    "v2_buy": {
+      "ok": true,
+      "name": "buy_v2",
+      "discriminator": [
+        184,
+        23,
+        238,
+        97,
+        103,
+        197,
+        211,
+        61
+      ],
+      "args": [
+        {
+          "name": "base_amount_out",
+          "type": "u64"
+        },
+        {
+          "name": "max_quote_amount_in",
+          "type": "u64"
+        }
+      ],
+      "accounts": [
+        {
+          "name": "pool",
+          "signer": false,
+          "writable": true,
+          "optional": false,
+          "pda": false,
+          "required": true,
+          "source": "idl",
+          "status": "verified_from_pinned_source"
+        },
+        {
+          "name": "user",
+          "signer": true,
+          "writable": true,
+          "optional": false,
+          "pda": false,
+          "required": true,
+          "source": "idl",
+          "status": "verified_from_pinned_source"
+        },
+        {
+          "name": "global_config",
+          "signer": false,
+          "writable": false,
+          "optional": false,
+          "pda": false,
+          "required": true,
+          "source": "idl",
+          "status": "verified_from_pinned_source"
+        },
+        {
+          "name": "base_mint",
+          "signer": false,
+          "writable": false,
+          "optional": false,
+          "pda": false,
+          "required": true,
+          "source": "idl",
+          "status": "verified_from_pinned_source"
+        },
+        {
+          "name": "quote_mint",
+          "signer": false,
+          "writable": false,
+          "optional": false,
+          "pda": false,
+          "required": true,
+          "source": "idl",
+          "status": "verified_from_pinned_source"
+        },
+        {
+          "name": "user_base_token_account",
+          "signer": false,
+          "writable": true,
+          "optional": false,
+          "pda": false,
+          "required": true,
+          "source": "idl",
+          "status": "verified_from_pinned_source"
+        },
+        {
+          "name": "user_quote_token_account",
+          "signer": false,
+          "writable": true,
+          "optional": false,
+          "pda": false,
+          "required": true,
+          "source": "idl",
+          "status": "verified_from_pinned_source"
+        },
+        {
+          "name": "pool_base_token_account",
+          "signer": false,
+          "writable": true,
+          "optional": false,
+          "pda": false,
+          "required": true,
+          "source": "idl",
+          "status": "verified_from_pinned_source"
+        },
+        {
+          "name": "pool_quote_token_account",
+          "signer": false,
+          "writable": true,
+          "optional": false,
+          "pda": false,
+          "required": true,
+          "source": "idl",
+          "status": "verified_from_pinned_source"
+        },
+        {
+          "name": "base_token_program",
+          "signer": false,
+          "writable": false,
+          "optional": false,
+          "pda": false,
+          "required": true,
+          "source": "idl",
+          "status": "verified_from_pinned_source"
+        },
+        {
+          "name": "quote_token_program",
+          "signer": false,
+          "writable": false,
+          "optional": false,
+          "pda": false,
+          "required": true,
+          "source": "idl",
+          "status": "verified_from_pinned_source"
+        },
+        {
+          "name": "system_program",
+          "signer": false,
+          "writable": false,
+          "optional": false,
+          "pda": false,
+          "required": true,
+          "source": "idl",
+          "status": "verified_from_pinned_source"
+        },
+        {
+          "name": "user_volume_accumulator",
+          "signer": false,
+          "writable": true,
+          "optional": false,
+          "pda": true,
+          "required": true,
+          "source": "idl",
+          "status": "verified_from_pinned_source"
+        },
+        {
+          "name": "fee_config",
+          "signer": false,
+          "writable": false,
+          "optional": false,
+          "pda": true,
+          "required": true,
+          "source": "idl",
+          "status": "verified_from_pinned_source"
+        },
+        {
+          "name": "buyback_fee_recipient",
+          "signer": false,
+          "writable": true,
+          "optional": false,
+          "pda": false,
+          "required": true,
+          "source": "idl",
+          "status": "verified_from_pinned_source"
+        },
+        {
+          "name": "event_authority",
+          "signer": false,
+          "writable": false,
+          "optional": false,
+          "pda": true,
+          "required": true,
+          "source": "idl",
+          "status": "verified_from_pinned_source"
+        },
+        {
+          "name": "program",
+          "signer": false,
+          "writable": false,
+          "optional": false,
+          "pda": false,
+          "required": true,
+          "source": "idl",
+          "status": "verified_from_pinned_source"
+        }
+      ],
+      "account_count": 17,
+      "signers": [
+        "user"
+      ],
+      "writable": [
+        "pool",
+        "user",
+        "user_base_token_account",
+        "user_quote_token_account",
+        "pool_base_token_account",
+        "pool_quote_token_account",
+        "user_volume_accumulator",
+        "buyback_fee_recipient"
+      ],
+      "required": [
+        "pool",
+        "user",
+        "global_config",
+        "base_mint",
+        "quote_mint",
+        "user_base_token_account",
+        "user_quote_token_account",
+        "pool_base_token_account",
+        "pool_quote_token_account",
+        "base_token_program",
+        "quote_token_program",
+        "system_program",
+        "user_volume_accumulator",
+        "fee_config",
+        "buyback_fee_recipient",
+        "event_authority",
+        "program"
+      ],
+      "optional_idl": [],
+      "constructed": false,
+      "signed": false,
+      "submitted": false
+    },
+    "v2_buy_exact_quote_in": {
+      "ok": true,
+      "name": "buy_exact_quote_in_v2",
+      "discriminator": [
+        194,
+        171,
+        28,
+        70,
+        104,
+        77,
+        91,
+        47
+      ],
+      "args": [
+        {
+          "name": "spendable_quote_in",
+          "type": "u64"
+        },
+        {
+          "name": "min_base_amount_out",
+          "type": "u64"
+        }
+      ],
+      "accounts": [
+        {
+          "name": "pool",
+          "signer": false,
+          "writable": true,
+          "optional": false,
+          "pda": false,
+          "required": true,
+          "source": "idl",
+          "status": "verified_from_pinned_source"
+        },
+        {
+          "name": "user",
+          "signer": true,
+          "writable": true,
+          "optional": false,
+          "pda": false,
+          "required": true,
+          "source": "idl",
+          "status": "verified_from_pinned_source"
+        },
+        {
+          "name": "global_config",
+          "signer": false,
+          "writable": false,
+          "optional": false,
+          "pda": false,
+          "required": true,
+          "source": "idl",
+          "status": "verified_from_pinned_source"
+        },
+        {
+          "name": "base_mint",
+          "signer": false,
+          "writable": false,
+          "optional": false,
+          "pda": false,
+          "required": true,
+          "source": "idl",
+          "status": "verified_from_pinned_source"
+        },
+        {
+          "name": "quote_mint",
+          "signer": false,
+          "writable": false,
+          "optional": false,
+          "pda": false,
+          "required": true,
+          "source": "idl",
+          "status": "verified_from_pinned_source"
+        },
+        {
+          "name": "user_base_token_account",
+          "signer": false,
+          "writable": true,
+          "optional": false,
+          "pda": false,
+          "required": true,
+          "source": "idl",
+          "status": "verified_from_pinned_source"
+        },
+        {
+          "name": "user_quote_token_account",
+          "signer": false,
+          "writable": true,
+          "optional": false,
+          "pda": false,
+          "required": true,
+          "source": "idl",
+          "status": "verified_from_pinned_source"
+        },
+        {
+          "name": "pool_base_token_account",
+          "signer": false,
+          "writable": true,
+          "optional": false,
+          "pda": false,
+          "required": true,
+          "source": "idl",
+          "status": "verified_from_pinned_source"
+        },
+        {
+          "name": "pool_quote_token_account",
+          "signer": false,
+          "writable": true,
+          "optional": false,
+          "pda": false,
+          "required": true,
+          "source": "idl",
+          "status": "verified_from_pinned_source"
+        },
+        {
+          "name": "base_token_program",
+          "signer": false,
+          "writable": false,
+          "optional": false,
+          "pda": false,
+          "required": true,
+          "source": "idl",
+          "status": "verified_from_pinned_source"
+        },
+        {
+          "name": "quote_token_program",
+          "signer": false,
+          "writable": false,
+          "optional": false,
+          "pda": false,
+          "required": true,
+          "source": "idl",
+          "status": "verified_from_pinned_source"
+        },
+        {
+          "name": "system_program",
+          "signer": false,
+          "writable": false,
+          "optional": false,
+          "pda": false,
+          "required": true,
+          "source": "idl",
+          "status": "verified_from_pinned_source"
+        },
+        {
+          "name": "user_volume_accumulator",
+          "signer": false,
+          "writable": true,
+          "optional": false,
+          "pda": true,
+          "required": true,
+          "source": "idl",
+          "status": "verified_from_pinned_source"
+        },
+        {
+          "name": "fee_config",
+          "signer": false,
+          "writable": false,
+          "optional": false,
+          "pda": true,
+          "required": true,
+          "source": "idl",
+          "status": "verified_from_pinned_source"
+        },
+        {
+          "name": "buyback_fee_recipient",
+          "signer": false,
+          "writable": true,
+          "optional": false,
+          "pda": false,
+          "required": true,
+          "source": "idl",
+          "status": "verified_from_pinned_source"
+        },
+        {
+          "name": "event_authority",
+          "signer": false,
+          "writable": false,
+          "optional": false,
+          "pda": true,
+          "required": true,
+          "source": "idl",
+          "status": "verified_from_pinned_source"
+        },
+        {
+          "name": "program",
+          "signer": false,
+          "writable": false,
+          "optional": false,
+          "pda": false,
+          "required": true,
+          "source": "idl",
+          "status": "verified_from_pinned_source"
+        }
+      ],
+      "account_count": 17,
+      "signers": [
+        "user"
+      ],
+      "writable": [
+        "pool",
+        "user",
+        "user_base_token_account",
+        "user_quote_token_account",
+        "pool_base_token_account",
+        "pool_quote_token_account",
+        "user_volume_accumulator",
+        "buyback_fee_recipient"
+      ],
+      "required": [
+        "pool",
+        "user",
+        "global_config",
+        "base_mint",
+        "quote_mint",
+        "user_base_token_account",
+        "user_quote_token_account",
+        "pool_base_token_account",
+        "pool_quote_token_account",
+        "base_token_program",
+        "quote_token_program",
+        "system_program",
+        "user_volume_accumulator",
+        "fee_config",
+        "buyback_fee_recipient",
+        "event_authority",
+        "program"
+      ],
+      "optional_idl": [],
+      "constructed": false,
+      "signed": false,
+      "submitted": false
+    },
+    "sdk_remaining_accounts": [
+      {
+        "name": "cashback_user_volume_ata",
+        "condition": "pool.isCashbackCoin",
+        "signer": false,
+        "writable": true,
+        "status": "documented_but_conditional",
+        "source": "offlinePumpAmm.ts remainingAccounts"
+      },
+      {
+        "name": "user_volume_accumulator",
+        "condition": "pool.isCashbackCoin",
+        "signer": false,
+        "writable": true,
+        "status": "documented_but_conditional",
+        "source": "offlinePumpAmm.ts remainingAccounts"
+      },
+      {
+        "name": "pool_v2_pda",
+        "condition": "pool.coinCreator != default",
+        "signer": false,
+        "writable": false,
+        "status": "documented_but_conditional",
+        "source": "offlinePumpAmm.ts remainingAccounts"
+      },
+      {
+        "name": "buyback_fee_recipient_wallet",
+        "condition": "always appended by SDK v1 builder",
+        "signer": false,
+        "writable": false,
+        "status": "documented_but_conditional",
+        "source": "offlinePumpAmm.ts remainingAccounts"
+      },
+      {
+        "name": "buyback_fee_recipient_token_account",
+        "condition": "always appended by SDK v1 builder",
+        "signer": false,
+        "writable": true,
+        "status": "documented_but_conditional",
+        "source": "offlinePumpAmm.ts remainingAccounts"
+      }
+    ],
+    "slippage_args": {
+      "buy": "max_quote_amount_in is the slippage ceiling for exact-base-out.",
+      "buy_exact_quote_in": "min_base_amount_out is the slippage floor for spendable quote in.",
+      "buy_v2": "max_quote_amount_in",
+      "buy_exact_quote_in_v2": "min_base_amount_out must be nonzero per SDK."
+    }
+  },
+  "sell": {
+    "v1_sell": {
+      "ok": true,
+      "name": "sell",
+      "discriminator": [
+        51,
+        230,
+        133,
+        164,
+        1,
+        127,
+        131,
+        173
+      ],
+      "args": [
+        {
+          "name": "base_amount_in",
+          "type": "u64"
+        },
+        {
+          "name": "min_quote_amount_out",
+          "type": "u64"
+        }
+      ],
+      "accounts": [
+        {
+          "name": "pool",
+          "signer": false,
+          "writable": true,
+          "optional": false,
+          "pda": false,
+          "required": true,
+          "source": "idl",
+          "status": "verified_from_pinned_source"
+        },
+        {
+          "name": "user",
+          "signer": true,
+          "writable": true,
+          "optional": false,
+          "pda": false,
+          "required": true,
+          "source": "idl",
+          "status": "verified_from_pinned_source"
+        },
+        {
+          "name": "global_config",
+          "signer": false,
+          "writable": false,
+          "optional": false,
+          "pda": false,
+          "required": true,
+          "source": "idl",
+          "status": "verified_from_pinned_source"
+        },
+        {
+          "name": "base_mint",
+          "signer": false,
+          "writable": false,
+          "optional": false,
+          "pda": false,
+          "required": true,
+          "source": "idl",
+          "status": "verified_from_pinned_source"
+        },
+        {
+          "name": "quote_mint",
+          "signer": false,
+          "writable": false,
+          "optional": false,
+          "pda": false,
+          "required": true,
+          "source": "idl",
+          "status": "verified_from_pinned_source"
+        },
+        {
+          "name": "user_base_token_account",
+          "signer": false,
+          "writable": true,
+          "optional": false,
+          "pda": false,
+          "required": true,
+          "source": "idl",
+          "status": "verified_from_pinned_source"
+        },
+        {
+          "name": "user_quote_token_account",
+          "signer": false,
+          "writable": true,
+          "optional": false,
+          "pda": false,
+          "required": true,
+          "source": "idl",
+          "status": "verified_from_pinned_source"
+        },
+        {
+          "name": "pool_base_token_account",
+          "signer": false,
+          "writable": true,
+          "optional": false,
+          "pda": false,
+          "required": true,
+          "source": "idl",
+          "status": "verified_from_pinned_source"
+        },
+        {
+          "name": "pool_quote_token_account",
+          "signer": false,
+          "writable": true,
+          "optional": false,
+          "pda": false,
+          "required": true,
+          "source": "idl",
+          "status": "verified_from_pinned_source"
+        },
+        {
+          "name": "protocol_fee_recipient",
+          "signer": false,
+          "writable": false,
+          "optional": false,
+          "pda": false,
+          "required": true,
+          "source": "idl",
+          "status": "verified_from_pinned_source"
+        },
+        {
+          "name": "protocol_fee_recipient_token_account",
+          "signer": false,
+          "writable": true,
+          "optional": false,
+          "pda": true,
+          "required": true,
+          "source": "idl",
+          "status": "verified_from_pinned_source"
+        },
+        {
+          "name": "base_token_program",
+          "signer": false,
+          "writable": false,
+          "optional": false,
+          "pda": false,
+          "required": true,
+          "source": "idl",
+          "status": "verified_from_pinned_source"
+        },
+        {
+          "name": "quote_token_program",
+          "signer": false,
+          "writable": false,
+          "optional": false,
+          "pda": false,
+          "required": true,
+          "source": "idl",
+          "status": "verified_from_pinned_source"
+        },
+        {
+          "name": "system_program",
+          "signer": false,
+          "writable": false,
+          "optional": false,
+          "pda": false,
+          "required": true,
+          "source": "idl",
+          "status": "verified_from_pinned_source"
+        },
+        {
+          "name": "associated_token_program",
+          "signer": false,
+          "writable": false,
+          "optional": false,
+          "pda": false,
+          "required": true,
+          "source": "idl",
+          "status": "verified_from_pinned_source"
+        },
+        {
+          "name": "event_authority",
+          "signer": false,
+          "writable": false,
+          "optional": false,
+          "pda": true,
+          "required": true,
+          "source": "idl",
+          "status": "verified_from_pinned_source"
+        },
+        {
+          "name": "program",
+          "signer": false,
+          "writable": false,
+          "optional": false,
+          "pda": false,
+          "required": true,
+          "source": "idl",
+          "status": "verified_from_pinned_source"
+        },
+        {
+          "name": "coin_creator_vault_ata",
+          "signer": false,
+          "writable": true,
+          "optional": false,
+          "pda": true,
+          "required": true,
+          "source": "idl",
+          "status": "verified_from_pinned_source"
+        },
+        {
+          "name": "coin_creator_vault_authority",
+          "signer": false,
+          "writable": false,
+          "optional": false,
+          "pda": true,
+          "required": true,
+          "source": "idl",
+          "status": "verified_from_pinned_source"
+        },
+        {
+          "name": "fee_config",
+          "signer": false,
+          "writable": false,
+          "optional": false,
+          "pda": true,
+          "required": true,
+          "source": "idl",
+          "status": "verified_from_pinned_source"
+        },
+        {
+          "name": "fee_program",
+          "signer": false,
+          "writable": false,
+          "optional": false,
+          "pda": false,
+          "required": true,
+          "source": "idl",
+          "status": "verified_from_pinned_source"
+        }
+      ],
+      "account_count": 21,
+      "signers": [
+        "user"
+      ],
+      "writable": [
+        "pool",
+        "user",
+        "user_base_token_account",
+        "user_quote_token_account",
+        "pool_base_token_account",
+        "pool_quote_token_account",
+        "protocol_fee_recipient_token_account",
+        "coin_creator_vault_ata"
+      ],
+      "required": [
+        "pool",
+        "user",
+        "global_config",
+        "base_mint",
+        "quote_mint",
+        "user_base_token_account",
+        "user_quote_token_account",
+        "pool_base_token_account",
+        "pool_quote_token_account",
+        "protocol_fee_recipient",
+        "protocol_fee_recipient_token_account",
+        "base_token_program",
+        "quote_token_program",
+        "system_program",
+        "associated_token_program",
+        "event_authority",
+        "program",
+        "coin_creator_vault_ata",
+        "coin_creator_vault_authority",
+        "fee_config",
+        "fee_program"
+      ],
+      "optional_idl": [],
+      "constructed": false,
+      "signed": false,
+      "submitted": false
+    },
+    "v2_sell": {
+      "ok": true,
+      "name": "sell_v2",
+      "discriminator": [
+        93,
+        246,
+        130,
+        60,
+        231,
+        233,
+        64,
+        178
+      ],
+      "args": [
+        {
+          "name": "base_amount_in",
+          "type": "u64"
+        },
+        {
+          "name": "min_quote_amount_out",
+          "type": "u64"
+        }
+      ],
+      "accounts": [
+        {
+          "name": "pool",
+          "signer": false,
+          "writable": true,
+          "optional": false,
+          "pda": false,
+          "required": true,
+          "source": "idl",
+          "status": "verified_from_pinned_source"
+        },
+        {
+          "name": "user",
+          "signer": true,
+          "writable": true,
+          "optional": false,
+          "pda": false,
+          "required": true,
+          "source": "idl",
+          "status": "verified_from_pinned_source"
+        },
+        {
+          "name": "global_config",
+          "signer": false,
+          "writable": false,
+          "optional": false,
+          "pda": false,
+          "required": true,
+          "source": "idl",
+          "status": "verified_from_pinned_source"
+        },
+        {
+          "name": "base_mint",
+          "signer": false,
+          "writable": false,
+          "optional": false,
+          "pda": false,
+          "required": true,
+          "source": "idl",
+          "status": "verified_from_pinned_source"
+        },
+        {
+          "name": "quote_mint",
+          "signer": false,
+          "writable": false,
+          "optional": false,
+          "pda": false,
+          "required": true,
+          "source": "idl",
+          "status": "verified_from_pinned_source"
+        },
+        {
+          "name": "user_base_token_account",
+          "signer": false,
+          "writable": true,
+          "optional": false,
+          "pda": false,
+          "required": true,
+          "source": "idl",
+          "status": "verified_from_pinned_source"
+        },
+        {
+          "name": "user_quote_token_account",
+          "signer": false,
+          "writable": true,
+          "optional": false,
+          "pda": false,
+          "required": true,
+          "source": "idl",
+          "status": "verified_from_pinned_source"
+        },
+        {
+          "name": "pool_base_token_account",
+          "signer": false,
+          "writable": true,
+          "optional": false,
+          "pda": false,
+          "required": true,
+          "source": "idl",
+          "status": "verified_from_pinned_source"
+        },
+        {
+          "name": "pool_quote_token_account",
+          "signer": false,
+          "writable": true,
+          "optional": false,
+          "pda": false,
+          "required": true,
+          "source": "idl",
+          "status": "verified_from_pinned_source"
+        },
+        {
+          "name": "base_token_program",
+          "signer": false,
+          "writable": false,
+          "optional": false,
+          "pda": false,
+          "required": true,
+          "source": "idl",
+          "status": "verified_from_pinned_source"
+        },
+        {
+          "name": "quote_token_program",
+          "signer": false,
+          "writable": false,
+          "optional": false,
+          "pda": false,
+          "required": true,
+          "source": "idl",
+          "status": "verified_from_pinned_source"
+        },
+        {
+          "name": "system_program",
+          "signer": false,
+          "writable": false,
+          "optional": false,
+          "pda": false,
+          "required": true,
+          "source": "idl",
+          "status": "verified_from_pinned_source"
+        },
+        {
+          "name": "user_volume_accumulator",
+          "signer": false,
+          "writable": true,
+          "optional": false,
+          "pda": true,
+          "required": true,
+          "source": "idl",
+          "status": "verified_from_pinned_source"
+        },
+        {
+          "name": "fee_config",
+          "signer": false,
+          "writable": false,
+          "optional": false,
+          "pda": true,
+          "required": true,
+          "source": "idl",
+          "status": "verified_from_pinned_source"
+        },
+        {
+          "name": "buyback_fee_recipient",
+          "signer": false,
+          "writable": true,
+          "optional": false,
+          "pda": false,
+          "required": true,
+          "source": "idl",
+          "status": "verified_from_pinned_source"
+        },
+        {
+          "name": "event_authority",
+          "signer": false,
+          "writable": false,
+          "optional": false,
+          "pda": true,
+          "required": true,
+          "source": "idl",
+          "status": "verified_from_pinned_source"
+        },
+        {
+          "name": "program",
+          "signer": false,
+          "writable": false,
+          "optional": false,
+          "pda": false,
+          "required": true,
+          "source": "idl",
+          "status": "verified_from_pinned_source"
+        }
+      ],
+      "account_count": 17,
+      "signers": [
+        "user"
+      ],
+      "writable": [
+        "pool",
+        "user",
+        "user_base_token_account",
+        "user_quote_token_account",
+        "pool_base_token_account",
+        "pool_quote_token_account",
+        "user_volume_accumulator",
+        "buyback_fee_recipient"
+      ],
+      "required": [
+        "pool",
+        "user",
+        "global_config",
+        "base_mint",
+        "quote_mint",
+        "user_base_token_account",
+        "user_quote_token_account",
+        "pool_base_token_account",
+        "pool_quote_token_account",
+        "base_token_program",
+        "quote_token_program",
+        "system_program",
+        "user_volume_accumulator",
+        "fee_config",
+        "buyback_fee_recipient",
+        "event_authority",
+        "program"
+      ],
+      "optional_idl": [],
+      "constructed": false,
+      "signed": false,
+      "submitted": false
+    },
+    "sdk_remaining_accounts": [
+      {
+        "name": "cashback_user_volume_ata",
+        "condition": "pool.isCashbackCoin",
+        "signer": false,
+        "writable": true,
+        "status": "documented_but_conditional",
+        "source": "offlinePumpAmm.ts remainingAccounts"
+      },
+      {
+        "name": "user_volume_accumulator",
+        "condition": "pool.isCashbackCoin",
+        "signer": false,
+        "writable": true,
+        "status": "documented_but_conditional",
+        "source": "offlinePumpAmm.ts remainingAccounts"
+      },
+      {
+        "name": "pool_v2_pda",
+        "condition": "pool.coinCreator != default",
+        "signer": false,
+        "writable": false,
+        "status": "documented_but_conditional",
+        "source": "offlinePumpAmm.ts remainingAccounts"
+      },
+      {
+        "name": "buyback_fee_recipient_wallet",
+        "condition": "always appended by SDK v1 builder",
+        "signer": false,
+        "writable": false,
+        "status": "documented_but_conditional",
+        "source": "offlinePumpAmm.ts remainingAccounts"
+      },
+      {
+        "name": "buyback_fee_recipient_token_account",
+        "condition": "always appended by SDK v1 builder",
+        "signer": false,
+        "writable": true,
+        "status": "documented_but_conditional",
+        "source": "offlinePumpAmm.ts remainingAccounts"
+      }
+    ],
+    "no_sell_exact_quote_out_instruction": true,
+    "slippage_args": {
+      "sell": "min_quote_amount_out",
+      "sell_v2": "min_quote_amount_out"
+    }
+  },
+  "buy_vs_sell": {
+    "buy_only_required": [
+      "global_volume_accumulator",
+      "user_volume_accumulator"
+    ],
+    "sell_only_required": [],
+    "shared_required": [
+      "associated_token_program",
+      "base_mint",
+      "base_token_program",
+      "coin_creator_vault_ata",
+      "coin_creator_vault_authority",
+      "event_authority",
+      "fee_config",
+      "fee_program",
+      "global_config",
+      "pool",
+      "pool_base_token_account",
+      "pool_quote_token_account",
+      "program",
+      "protocol_fee_recipient",
+      "protocol_fee_recipient_token_account",
+      "quote_mint",
+      "quote_token_program",
+      "system_program",
+      "user",
+      "user_base_token_account",
+      "user_quote_token_account"
+    ],
+    "buy_args": [
+      {
+        "name": "base_amount_out",
+        "type": "u64"
+      },
+      {
+        "name": "max_quote_amount_in",
+        "type": "u64"
+      },
+      {
+        "name": "track_volume",
+        "type": {
+          "defined": {
+            "name": "OptionBool"
+          }
+        }
+      }
+    ],
+    "sell_args": [
+      {
+        "name": "base_amount_in",
+        "type": "u64"
+      },
+      {
+        "name": "min_quote_amount_out",
+        "type": "u64"
+      }
+    ],
+    "fee_handling": {
+      "v1": "Protocol fee recipient ATA and coin-creator vault ATA are writable; fee_program CPI.",
+      "v2": "Protocol and creator fees accrue in pool buckets; buyback ATA is paid in-trade and must already exist."
+    },
+    "token_transfers": {
+      "buy": "User quote (and optional WSOL wrap) in; user base ATA out.",
+      "sell": "User base in; user quote (optional WSOL unwrap) out."
+    },
+    "builder_implemented": false
+  },
+  "transaction_level": {
+    "signer_requirements": {
+      "swap_user": {
+        "status": "verified_from_pinned_source",
+        "note": "IDL marks `user` as signer and writable on buy, buy_exact_quote_in, buy_v2, buy_exact_quote_in_v2, sell, sell_v2."
+      },
+      "fee_payer": {
+        "status": "not_established",
+        "note": "Solana fee payer is typically the first signature; the SDK does not pin a distinct fee payer from `user`."
+      },
+      "additional_signers": {
+        "status": "not_established",
+        "note": "No extra signers appear on the researched swap IDL accounts."
+      }
+    },
+    "transaction_versions": {
+      "legacy": {
+        "status": "documented_but_conditional",
+        "note": "README: three multi-hop hops fit a legacy transaction. Single-pool v1/v2 shape is not stated as version-locked."
+      },
+      "v0_with_lookup_table": {
+        "status": "documented_but_conditional",
+        "note": "README: longer multi-hop routes need a v0 transaction with a lookup table. Not documented as required for a single-pool swap."
+      },
+      "universal_version": {
+        "status": "unsupported",
+        "note": "Do not assume one version for every PumpSwap path."
+      }
+    },
+    "address_lookup_tables": {
+      "status": "documented_but_conditional",
+      "required_for_single_pool_swap": "not_established",
+      "required_for_long_multi_hop": "documented_but_conditional"
+    },
+    "compute_budget": {
+      "v1_v2_builder_adds_compute_budget": false,
+      "multi_hop_suggested_limit": "about 50k CU per hop",
+      "default_200k_covers_four_hops": false,
+      "compute_unit_limit_for_single_pool": "not_established",
+      "compute_unit_price": "not_established",
+      "status": "not_established",
+      "note": "A README CU hint is not a measured PumpSwap buy/sell observation."
+    },
+    "ata_creation": {
+      "status": "documented_but_conditional",
+      "creates_user_output_ata_when_missing": true,
+      "never_creates_custom_non_ata": true,
+      "v2_never_creates_buyback_ata": true
+    },
+    "token_2022": {
+      "status": "verified_from_pinned_source",
+      "note": "base_token_program and quote_token_program are distinct IDL accounts; Token-2022 is supported when those programs match the mints."
+    },
+    "conditional_paths": [
+      "v1 vs v2 (cashback coins cannot use v2)",
+      "buy vs buy_exact_quote_in vs buy_v2 vs buy_exact_quote_in_v2",
+      "sell vs sell_v2",
+      "WSOL wrap/unwrap",
+      "missing user ATA",
+      "v1 remainingAccounts for cashback / coin creator / buyback",
+      "multi_hop_swap (out of single-pool paper scope)"
+    ],
+    "universal_transaction_shape": false,
+    "constructed": false
+  },
+  "extra_instructions": [
+    {
+      "name": "extend_account",
+      "condition": "pool account missing or shorter than POOL_ACCOUNT_NEW_SIZE (v1 path)",
+      "status": "documented_but_conditional",
+      "note": "v2 comments say the program grows a pre-upgrade pool itself; no extend prepended."
+    },
+    {
+      "name": "create_associated_token_account_idempotent",
+      "condition": "user output ATA missing and the account is the canonical ATA",
+      "status": "documented_but_conditional"
+    },
+    {
+      "name": "wsol_wrap_transfer_and_sync",
+      "condition": "input mint is legacy WSOL",
+      "status": "documented_but_conditional"
+    },
+    {
+      "name": "close_wsol_account",
+      "condition": "input or output mint is legacy WSOL",
+      "status": "documented_but_conditional"
+    },
+    {
+      "name": "init_user_volume_accumulator",
+      "condition": "SDK exposes the instruction; buy/sell builders do not auto-prepend it",
+      "status": "not_established"
+    },
+    {
+      "name": "ComputeBudgetProgram.setComputeUnitLimit",
+      "condition": "multi-hop README suggests ~50k CU per hop; not added to v1/v2 swap builders",
+      "status": "documented_but_conditional"
+    },
+    {
+      "name": "ComputeBudgetProgram.setComputeUnitPrice",
+      "condition": "not present in the pinned swap builders",
+      "status": "not_established"
+    }
+  ],
+  "fee_estimation_inputs": [
+    {
+      "id": "documented_fee_per_signature_lamports",
+      "status": "documented_but_conditional",
+      "note": "Solana 5000 lamports/signature rate; not a measured PumpSwap fee."
+    },
+    {
+      "id": "transaction_signature_count",
+      "status": "not_established",
+      "note": "IDL shows one swap signer (`user`); extra signatures for fee payer vs user, or extra ix, are not established."
+    },
+    {
+      "id": "base_network_fee",
+      "status": "not_established",
+      "note": "Requires signature count. Formula exists; observation does not."
+    },
+    {
+      "id": "compute_unit_limit",
+      "status": "not_established",
+      "note": "Multi-hop README ~50k/hop is not a single-pool buy/sell measurement."
+    },
+    {
+      "id": "compute_unit_price",
+      "status": "not_established",
+      "note": "Not in v1/v2 builders."
+    },
+    {
+      "id": "priority_fee",
+      "status": "not_established",
+      "note": "Missing CU inputs stay UNKNOWN, never zero."
+    },
+    {
+      "id": "extra_instructions",
+      "status": "documented_but_conditional",
+      "note": "ATA, WSOL wrap/unwrap, optional extend_account change CU and possibly account count."
+    },
+    {
+      "id": "buy_side_transaction_costs",
+      "status": "not_established",
+      "note": "Depends on chosen buy instruction and wrap/ATA extras."
+    },
+    {
+      "id": "sell_side_transaction_costs",
+      "status": "not_established",
+      "note": "Sell extras wrap base (token) not WSOL unless quote unwrap."
+    },
+    {
+      "id": "verified_transaction_observation",
+      "status": "unsupported",
+      "note": "Documentation is not a verified fee observation."
+    }
+  ],
+  "missing_execution_cost_inputs": [
+    "transaction_signature_count",
+    "base_network_fee",
+    "compute_unit_limit",
+    "compute_unit_price",
+    "priority_fee",
+    "buy_side_transaction_costs",
+    "sell_side_transaction_costs",
+    "verified_transaction_observation"
+  ],
+  "stage27_compatibility": {
+    "model_can_represent_documented_shapes": true,
+    "documented_instruction_names": [
+      "buy",
+      "buy_exact_quote_in",
+      "buy_v2",
+      "buy_exact_quote_in_v2",
+      "sell",
+      "sell_v2"
+    ],
+    "pumpswap_structure_token": "pumpswap_swap",
+    "documentation_is_not_verified_observation": true,
+    "network_fee_estimated": "UNKNOWN",
+    "priority_fee_estimated": "UNKNOWN",
+    "expected_cost_not_understated": "FAIL",
+    "gato_cost_status": "HISTORICAL_ONLY",
+    "executable_quote": false,
+    "trading_authorized": false,
+    "note": "Pinned documentation does not promote Stage 27 items to PASS."
+  },
+  "uncertainties": [
+    "SDK-bundled IDL hash is not compared to the uncopied public-docs IDL.",
+    "Signature count for a future paper tx is not established.",
+    "Single-pool compute-unit limit and price are not established.",
+    "Whether user volume accumulator must exist before v2 is not established from the swap builders.",
+    "GATO cashback vs v2 eligibility is pool-state dependent and not re-fetched."
+  ],
+  "private_keys_stored": false,
+  "transaction_constructed": false,
+  "transaction_signed": false,
+  "transaction_simulated": false,
+  "transaction_submitted": false,
+  "buy_sell": false,
+  "trading_authorized": false,
+  "executable_quote": false,
+  "live_solana_rpc": false,
+  "external_request": false,
+  "catalog_before": {
+    "database_url_scheme": "sqlite",
+    "resolved_path": "C:\\Users\\user\\Desktop\\curs\\memeHUNTERaI\\meme-hunter-ai\\meme_hunter.db",
+    "filename": "meme_hunter.db",
+    "exists": true,
+    "size_bytes": 76046336,
+    "mtime_epoch": 1795207868.5419674,
+    "protected_catalog": true,
+    "ephemeral_test_database": false,
+    "note": "Relative sqlite URLs resolve against the process working directory."
+  },
+  "catalog_after": {
+    "database_url_scheme": "sqlite",
+    "resolved_path": "C:\\Users\\user\\Desktop\\curs\\memeHUNTERaI\\meme-hunter-ai\\meme_hunter.db",
+    "filename": "meme_hunter.db",
+    "exists": true,
+    "size_bytes": 76046336,
+    "mtime_epoch": 1795207868.5419674,
+    "protected_catalog": true,
+    "ephemeral_test_database": false,
+    "note": "Relative sqlite URLs resolve against the process working directory."
+  },
+  "catalog_unchanged": true
+}

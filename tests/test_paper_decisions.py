@@ -29,6 +29,7 @@ from app.models import (
     PaperTrade,
     Token,
     TokenRiskAssessment,
+    PaperPairIdentityEvidence,
 )
 from app.services.paper_decision_engine import (
     BUY_CANDIDATE,
@@ -41,6 +42,7 @@ from app.services.paper_decision_engine import (
 )
 from app.services.paper_trading import ensure_default_portfolio
 from app.timeutil import utc_now
+from app.services.pumpswap_pair_identity import seed_verified_pair_identity
 
 MINT_BUY = "HsprHxBRgiVaQdRf3TnKNuZZtaX9JUSPgMFdAkk6pump"
 MINT_WAIT = "HoqJaoes6yfL8YEsHGfENwVKT7LrAPy97ZDg9hmBu4Ep"
@@ -66,6 +68,7 @@ def _wipe(session) -> None:
     session.execute(delete(TokenRiskAssessment))
     session.execute(delete(MarketSnapshot))
     session.execute(delete(IntelligenceScan))
+    session.execute(delete(PaperPairIdentityEvidence))
     session.execute(delete(Token))
     session.commit()
 
@@ -89,6 +92,8 @@ def _token(session, mint: str, symbol: str = "T") -> Token:
     )
     session.add(row)
     session.commit()
+    session.refresh(row)
+    seed_verified_pair_identity(session, row)
     session.refresh(row)
     return row
 
@@ -140,9 +145,11 @@ def _opportunity(session, token: Token, snaps: list[MarketSnapshot], **overrides
 
 
 def _security(session, token: Token, **overrides) -> TokenRiskAssessment:
+    observed = utc_now()
     payload = {
         "token_id": token.id,
-        "scanned_at": utc_now(),
+        "scanned_at": observed,
+        "observed_at": observed,
         "status": "scored",
         "observed_risk": 20.0,
         "observed_risk_band": "moderate_low",

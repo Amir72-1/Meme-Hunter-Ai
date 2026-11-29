@@ -8,12 +8,42 @@ from typing import Any
 
 KIND_RATE_LIMITED = "RATE_LIMITED"
 KIND_COOLDOWN_ACTIVE = "COOLDOWN_ACTIVE"
+KIND_BUDGET_EXHAUSTED = "BUDGET_EXHAUSTED"
 KIND_TIMEOUT = "TIMEOUT"
 KIND_RETRYABLE = "RETRYABLE"
 KIND_PROVIDER = "PROVIDER"
 KIND_CLIENT = "CLIENT"
 
+SCAN_STOP_KINDS = frozenset({KIND_RATE_LIMITED, KIND_COOLDOWN_ACTIVE, KIND_BUDGET_EXHAUSTED})
+
 METHOD_FIELDS = ("attempts", "successes", "failures", "retries", "http_429", "timeouts")
+
+
+@dataclass
+class RpcAttemptBudget:
+    """Shared HTTP-POST budget. Cache hits do not consume attempts."""
+
+    max_attempts: int
+    used: int = 0
+
+    def __post_init__(self) -> None:
+        self.max_attempts = max(0, int(self.max_attempts))
+        self.used = max(0, int(self.used))
+
+    @property
+    def remaining(self) -> int:
+        return max(0, self.max_attempts - self.used)
+
+    @property
+    def exhausted(self) -> bool:
+        return self.remaining <= 0
+
+    def consume(self) -> bool:
+        """Reserve one HTTP POST. Returns False without incrementing when exhausted."""
+        if self.exhausted:
+            return False
+        self.used += 1
+        return True
 
 
 @dataclass
@@ -185,6 +215,13 @@ def accounting_payload(summary: Any) -> dict[str, Any]:
     return payload
 
 
+_STOP_DETAILS = {
+    KIND_RATE_LIMITED: "Repeated HTTP 429 from Solana RPC. Batch stopped without further tokens.",
+    KIND_COOLDOWN_ACTIVE: "Solana RPC cooldown is active. Remaining tokens were not scanned.",
+    KIND_BUDGET_EXHAUSTED: "RPC attempt budget exhausted. Remaining tokens were not scanned.",
+}
+
+
 def mark_batch_stop(summary: Any, token_address: str, reason: str = KIND_RATE_LIMITED) -> None:
     summary.status = "partial"
     summary.stop_reason = reason
@@ -192,7 +229,10 @@ def mark_batch_stop(summary: Any, token_address: str, reason: str = KIND_RATE_LI
     summary.errors.append(
         {
             "token_address": token_address,
-            "detail": "Repeated HTTP 429 from Solana RPC. Batch stopped without further tokens.",
+            "detail": _STOP_DETAILS.get(
+                reason,
+                "Repeated HTTP 429 from Solana RPC. Batch stopped without further tokens.",
+            ),
             "stop_reason": reason,
         }
     )

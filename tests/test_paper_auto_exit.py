@@ -296,7 +296,7 @@ def test_security_overrides_stop_loss(monkeypatch) -> None:
     [
         ({"market_observed_at": None, "freshness_basis": "RETRIEVAL_UNPROVEN"}, "UNPROVEN_QUOTE_FRESHNESS"),
         ({"liquidity_usd": None}, "MISSING_LIQUIDITY"),
-        ({"pair_address": PAIR_OTHER}, "PAIR_MISMATCH"),
+        ({"pair_address": PAIR_OTHER}, "PAIR_LOCK_MISMATCH"),
         ({"status": "REJECTED", "reject_reason": "SUSPICIOUS_DISCONTINUITY", "price_usd": 50.0}, "SUSPICIOUS_DISCONTINUITY"),
         ({"status": "REJECTED", "reject_reason": "PAIR_CHANGED"}, "PAIR_CHANGED"),
     ],

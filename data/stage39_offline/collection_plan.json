@@ -1,0 +1,166 @@
+{
+  "stage": 39,
+  "mode": "PAPER_ONLY",
+  "live_collection": false,
+  "scheduler_started": false,
+  "budget_limits": {
+    "requests_per_minute": 10,
+    "requests_per_hour": 120,
+    "requests_per_day": 500,
+    "max_concurrent_requests": 1,
+    "per_provider": {
+      "geckoterminal": 200,
+      "dexscreener": 200,
+      "solana_rpc": 0
+    },
+    "activated": false,
+    "scheduler_started": false,
+    "note": "Configurable future limits. Stage 39 does not collect live."
+  },
+  "priority_order": [
+    "newly_discovered",
+    "breaking_news_narrative",
+    "unusual_volume",
+    "missing_critical_evidence",
+    "stale_high_priority",
+    "liquidity_change",
+    "watchlist",
+    "security_assessment_available",
+    "data_freshness"
+  ],
+  "simulations": {
+    "workloads": {
+      "10": {
+        "universe": 10,
+        "request_count": 9,
+        "duplicate_suppressed": 1,
+        "budget_exhausted": false,
+        "missing_critical_in_universe": 2,
+        "collection_coverage": 0.9,
+        "not_actual_provider_performance": true
+      },
+      "100": {
+        "universe": 100,
+        "request_count": 96,
+        "duplicate_suppressed": 4,
+        "budget_exhausted": false,
+        "missing_critical_in_universe": 20,
+        "collection_coverage": 0.96,
+        "not_actual_provider_performance": true
+      },
+      "500": {
+        "universe": 500,
+        "request_count": 399,
+        "duplicate_suppressed": 1,
+        "budget_exhausted": true,
+        "missing_critical_in_universe": 100,
+        "collection_coverage": 0.798,
+        "not_actual_provider_performance": true
+      }
+    },
+    "mocked_fixtures_only": true,
+    "not_actual_provider_performance": true
+  },
+  "features": {
+    "features": {
+      "token_age": {
+        "missing_policy": "UNKNOWN",
+        "lookahead_bias_prevented": true,
+        "requires_provider_or_onchain_clock_for_strict_use": true,
+        "scoring_thresholds_modified": false,
+        "predictive_performance_claimed": false
+      },
+      "price_momentum": {
+        "missing_policy": "UNKNOWN",
+        "lookahead_bias_prevented": true,
+        "requires_provider_or_onchain_clock_for_strict_use": true,
+        "scoring_thresholds_modified": false,
+        "predictive_performance_claimed": false
+      },
+      "volume_acceleration": {
+        "missing_policy": "UNKNOWN",
+        "lookahead_bias_prevented": true,
+        "requires_provider_or_onchain_clock_for_strict_use": true,
+        "scoring_thresholds_modified": false,
+        "predictive_performance_claimed": false
+      },
+      "liquidity_growth": {
+        "missing_policy": "UNKNOWN",
+        "lookahead_bias_prevented": true,
+        "requires_provider_or_onchain_clock_for_strict_use": true,
+        "scoring_thresholds_modified": false,
+        "predictive_performance_claimed": false
+      },
+      "market_cap_changes": {
+        "missing_policy": "UNKNOWN",
+        "lookahead_bias_prevented": true,
+        "requires_provider_or_onchain_clock_for_strict_use": true,
+        "scoring_thresholds_modified": false,
+        "predictive_performance_claimed": false
+      },
+      "narrative_relevance": {
+        "missing_policy": "UNKNOWN",
+        "lookahead_bias_prevented": true,
+        "requires_provider_or_onchain_clock_for_strict_use": false,
+        "scoring_thresholds_modified": false,
+        "predictive_performance_claimed": false
+      },
+      "security_confidence": {
+        "missing_policy": "UNKNOWN",
+        "lookahead_bias_prevented": true,
+        "requires_provider_or_onchain_clock_for_strict_use": false,
+        "scoring_thresholds_modified": false,
+        "predictive_performance_claimed": false
+      },
+      "holder_concentration": {
+        "missing_policy": "UNKNOWN",
+        "lookahead_bias_prevented": true,
+        "requires_provider_or_onchain_clock_for_strict_use": false,
+        "scoring_thresholds_modified": false,
+        "predictive_performance_claimed": false
+      },
+      "trading_activity": {
+        "missing_policy": "UNKNOWN",
+        "lookahead_bias_prevented": true,
+        "requires_provider_or_onchain_clock_for_strict_use": true,
+        "scoring_thresholds_modified": false,
+        "predictive_performance_claimed": false
+      }
+    },
+    "note": "Contracts only. No opportunity score changes. UNKNOWN when evidence is missing."
+  },
+  "sti": {
+    "activated": false,
+    "wallet_histories_collected": false,
+    "future_requirements": [
+      "historical_entries_and_exits",
+      "realized_returns_after_costs",
+      "holding_duration",
+      "position_sizing",
+      "winning_and_losing_trades",
+      "risk_adjusted_performance",
+      "survivorship_bias_controls",
+      "insider_and_manipulation_risk_flags"
+    ],
+    "learning_goal": "Generalizable patterns, not blind copy-trading of public wallets.",
+    "paper_only": true
+  },
+  "proposed_stage40_authorization": {
+    "phrase": "CONFIRM_STAGE40_BOUNDED_OFFLINE_AUTHORIZED_RESEARCH_COLLECTION",
+    "mode": "PAPER_ONLY",
+    "requires_exact_phrase": true,
+    "max_http_get": 1,
+    "providers_allowed": [
+      "geckoterminal_pool_or_trades_TBD_by_stage40_spec"
+    ],
+    "isolated_ledger": true,
+    "reserve_before_dispatch": true,
+    "no_retries": true,
+    "no_redirects": true,
+    "no_stage34_leftover_spend": true,
+    "no_scheduler": true,
+    "no_trading": true,
+    "executable_quote": false,
+    "inspect_existing_before_repeat": true
+  }
+}

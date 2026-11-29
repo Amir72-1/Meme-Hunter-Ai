@@ -1,0 +1,42 @@
+{
+  "offline_only": true,
+  "external_requests": false,
+  "sources": {
+    "solana_rpc_signatures_and_transactions": {
+      "local_adapter": "app.services.solana_rpc.SolanaRpcClient",
+      "supported_history": "getSignaturesForAddress (limit<=1000, before pagination) then getTransaction jsonParsed",
+      "pagination": "before signature cursor; until not wired in local client",
+      "timestamp_quality": "blockTime via getTransaction/getBlockTime when present; otherwise UNKNOWN",
+      "swap_reconstruction_limitations": "inner instructions and CPI swaps not fully decoded in Stage 44; FAILED_TRANSACTION if err set",
+      "wallet_coverage": "any valid pubkey the RPC indexes; empty is not proof of inactivity",
+      "request_efficiency": "1 signature page + 1 getTransaction per signature",
+      "known_rate_limits": "local retry/cooldown policy exists; published RPC SLA UNKNOWN",
+      "known_pricing": "UNKNOWN",
+      "required_credentials": "SOLANA_RPC_URL; no wallet private key",
+      "stage44_executed": false
+    },
+    "geckoterminal_pool_trades": {
+      "supported_history": "recent trades for a pool path, not a wallet history",
+      "pagination": "single page in local adapter",
+      "timestamp_quality": "PROVIDER_TIMESTAMPED block_timestamp",
+      "swap_reconstruction_limitations": "pool tape, not wallet inventory",
+      "wallet_coverage": "none",
+      "request_efficiency": "1 GET per pool",
+      "known_rate_limits": "UNKNOWN",
+      "known_pricing": "UNKNOWN",
+      "required_credentials": "none for public API",
+      "stage44_executed": false
+    },
+    "dexscreener": {
+      "supported_history": "current pair snapshots, not wallet trades",
+      "wallet_coverage": "none",
+      "known_pricing": "UNKNOWN",
+      "stage44_executed": false
+    },
+    "indexed_tx_providers": {
+      "supported": false,
+      "note": "no Helius/Birdeye/Solscan adapter in local documentation",
+      "known_pricing": "UNKNOWN"
+    }
+  }
+}

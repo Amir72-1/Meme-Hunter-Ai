@@ -1,0 +1,22 @@
+{
+  "metrics": [
+    "realized_pnl",
+    "unrealized_pnl",
+    "net_after_known_costs",
+    "win_rate",
+    "avg_win",
+    "avg_loss",
+    "profit_factor",
+    "holding_duration",
+    "position_sizing",
+    "trading_frequency",
+    "max_drawdown",
+    "return_consistency",
+    "sample_size",
+    "data_completeness"
+  ],
+  "undefined_explicit": "UNKNOWN",
+  "gross_vs_after_cost": true,
+  "missing_fees_block_after_cost": true,
+  "one_winning_trade_does_not_rank": true
+}

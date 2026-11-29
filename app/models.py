@@ -926,10 +926,106 @@ class PaperMarketQuote(Base):
     http_status: Mapped[int | None] = mapped_column(Integer, nullable=True)
     notes: Mapped[str | None] = mapped_column(Text, nullable=True)
     details_json: Mapped[str | None] = mapped_column(Text, nullable=True)
+    liquidity_source: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    liquidity_observed_at: Mapped[datetime | None] = mapped_column(UtcDateTime(), nullable=True)
+    liquidity_freshness_basis: Mapped[str | None] = mapped_column(String(32), nullable=True)
+    price_source: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    tx_signature: Mapped[str | None] = mapped_column(String(128), nullable=True)
+    block_number: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    trade_id: Mapped[str | None] = mapped_column(String(256), nullable=True)
 
     __table_args__ = (
         Index("ix_paper_market_quotes_token_retrieved", "token_id", "retrieved_at"),
         Index("ix_paper_market_quotes_mint", "mint_address"),
+    )
+
+
+class PaperCombinedEvidence(Base):
+    """Append-only combined Gecko trade + PumpSwap reserve evidence. Never an executable quote."""
+
+    __tablename__ = "paper_combined_evidence"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    token_id: Mapped[int | None] = mapped_column(ForeignKey("tokens.id", ondelete="SET NULL"), nullable=True)
+    mint_address: Mapped[str] = mapped_column(String(88), nullable=False)
+    pool_address: Mapped[str] = mapped_column(String(88), nullable=False)
+    evidence_source: Mapped[str] = mapped_column(String(64), nullable=False)
+    status: Mapped[str] = mapped_column(String(32), nullable=False)
+    reject_reason: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    executable: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    price_source: Mapped[str] = mapped_column(String(64), nullable=False)
+    price_usd: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    price_observed_at: Mapped[datetime | None] = mapped_column(UtcDateTime(), nullable=True)
+    price_freshness_basis: Mapped[str | None] = mapped_column(String(32), nullable=True)
+    tx_signature: Mapped[str | None] = mapped_column(String(128), nullable=True)
+    trade_block_number: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    reserve_source: Mapped[str] = mapped_column(String(64), nullable=False)
+    reserve_snapshot_slot: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    reserve_block_time: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    reserve_observed_at: Mapped[datetime | None] = mapped_column(UtcDateTime(), nullable=True)
+    liquidity_freshness_basis: Mapped[str | None] = mapped_column(String(32), nullable=True)
+    base_mint: Mapped[str | None] = mapped_column(String(88), nullable=True)
+    quote_mint: Mapped[str | None] = mapped_column(String(88), nullable=True)
+    base_amount_raw: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    quote_amount_raw: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    base_ui_amount: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    quote_ui_amount: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    base_decimals: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    quote_decimals: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    liquidity_usd: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    ingested_at: Mapped[datetime] = mapped_column(UtcDateTime(), nullable=False, default=utc_now)
+    previous_evidence_id: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    notes: Mapped[str | None] = mapped_column(Text, nullable=True)
+    details_json: Mapped[str | None] = mapped_column(Text, nullable=True)
+    missing_for_fill_model_json: Mapped[str | None] = mapped_column(Text, nullable=True)
+
+    __table_args__ = (
+        Index("ix_paper_combined_evidence_mint_ingested", "mint_address", "ingested_at"),
+    )
+
+
+class PaperPairIdentityEvidence(Base):
+    """Append-only on-chain PumpSwap pair identity. Never an executable quote."""
+
+    __tablename__ = "paper_pair_identity_evidence"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    token_id: Mapped[int | None] = mapped_column(ForeignKey("tokens.id", ondelete="SET NULL"), nullable=True)
+    mint_address: Mapped[str] = mapped_column(String(88), nullable=False)
+    pool_address: Mapped[str] = mapped_column(String(88), nullable=False)
+    chain: Mapped[str] = mapped_column(String(32), nullable=False, default="solana")
+    program_id: Mapped[str | None] = mapped_column(String(88), nullable=True)
+    pool_discriminator: Mapped[str | None] = mapped_column(String(32), nullable=True)
+    expected_base_mint: Mapped[str] = mapped_column(String(88), nullable=False)
+    verified_base_mint: Mapped[str | None] = mapped_column(String(88), nullable=True)
+    expected_quote_mint: Mapped[str] = mapped_column(String(88), nullable=False)
+    verified_quote_mint: Mapped[str | None] = mapped_column(String(88), nullable=True)
+    base_vault: Mapped[str | None] = mapped_column(String(88), nullable=True)
+    quote_vault: Mapped[str | None] = mapped_column(String(88), nullable=True)
+    base_vault_token_program: Mapped[str | None] = mapped_column(String(88), nullable=True)
+    quote_vault_token_program: Mapped[str | None] = mapped_column(String(88), nullable=True)
+    base_vault_owner: Mapped[str | None] = mapped_column(String(88), nullable=True)
+    quote_vault_owner: Mapped[str | None] = mapped_column(String(88), nullable=True)
+    base_vault_mint: Mapped[str | None] = mapped_column(String(88), nullable=True)
+    quote_vault_mint: Mapped[str | None] = mapped_column(String(88), nullable=True)
+    base_decimals: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    quote_decimals: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    context_slot: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    block_time: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    slot_observed_at: Mapped[datetime | None] = mapped_column(UtcDateTime(), nullable=True)
+    verified_at: Mapped[datetime] = mapped_column(UtcDateTime(), nullable=False, default=utc_now)
+    status: Mapped[str] = mapped_column(String(32), nullable=False)
+    reject_reason: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    evidence_source: Mapped[str] = mapped_column(String(64), nullable=False)
+    slot_time_basis: Mapped[str | None] = mapped_column(String(32), nullable=True)
+    identity_freshness_policy: Mapped[str] = mapped_column(String(32), nullable=False, default="NO_MARKET_QUOTE_TTL")
+    previous_evidence_id: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    notes: Mapped[str | None] = mapped_column(Text, nullable=True)
+    details_json: Mapped[str | None] = mapped_column(Text, nullable=True)
+    ingested_at: Mapped[datetime] = mapped_column(UtcDateTime(), nullable=False, default=utc_now)
+
+    __table_args__ = (
+        Index("ix_paper_pair_identity_mint_ingested", "mint_address", "ingested_at"),
     )
 
 

@@ -1,0 +1,40 @@
+{
+  "copy_trading": false,
+  "historical_profit_not_future_guarantee": true,
+  "cost_basis": "FIFO",
+  "unknown_cost_basis_not_zero": true,
+  "missing_fees_not_zero": true,
+  "transfers_are_not_trades": true,
+  "directions": [
+    "BUY",
+    "SELL",
+    "TRANSFER_IN",
+    "TRANSFER_OUT",
+    "AIRDROP",
+    "FAILED_TRANSACTION",
+    "UNKNOWN"
+  ],
+  "cohorts": [
+    "CONSISTENT_PROFITABLE",
+    "HIGH_VARIANCE",
+    "CONSISTENT_UNPROFITABLE",
+    "INSUFFICIENT_HISTORY",
+    "INCOMPLETE_COST_BASIS",
+    "SUSPICIOUS_ACTIVITY"
+  ],
+  "cohort_requirements": {
+    "SUSPICIOUS_ACTIVITY": "any research flag for wash, circular, developer-link, cluster, illiquid valuation",
+    "INCOMPLETE_COST_BASIS": "any closed exit with unknown cost basis",
+    "INSUFFICIENT_HISTORY": "fewer than 3 closed trades with known PnL",
+    "CONSISTENT_PROFITABLE": "n>=5 known after-cost trades, win_rate>=0.5, profit_factor>=1.2, largest win <80% of gross wins, no suspicious flags",
+    "CONSISTENT_UNPROFITABLE": "n>=5 known after-cost trades, win_rate<=0.4, profit_factor<1",
+    "HIGH_VARIANCE": "n>=3 and one trade dominates >=70% of absolute realized PnL"
+  },
+  "not_classified_by_total_profit_alone": true,
+  "includes_losers_inactive_failed_tokens": true,
+  "no_lookahead": true,
+  "sti_secondary_to_opportunity_hunter": true,
+  "engine_kind": "rule-based research intelligence",
+  "rule_version": "stage44-sti-rule-v1",
+  "not_a_trained_model": true
+}

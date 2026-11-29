@@ -1,0 +1,203 @@
+{
+  "stage": 33,
+  "mode": "PAPER_ONLY",
+  "offline_preflight": true,
+  "live_http_executed": false,
+  "safety_preflight": {
+    "ok": true,
+    "failures": [],
+    "quote_age_seconds": 60.0,
+    "paper_fee_bps": 30.0,
+    "paper_slippage_bps": 50.0,
+    "scheduler_started_this_process": false,
+    "fastapi_lifespan_started": false,
+    "wallet_operations": false,
+    "live_solana_rpc": false,
+    "production_writes": false,
+    "env_modified": false,
+    "security_scan": false,
+    "note": "Stage 14 uses MockTransport only. SolanaRpcClient retries are not used."
+  },
+  "planned_request": {
+    "method": "GET",
+    "url": "https://api.dexscreener.com/token-pairs/v1/solana/HsprHxBRgiVaQdRf3TnKNuZZtaX9JUSPgMFdAkk6pump",
+    "path": "/token-pairs/v1/solana/HsprHxBRgiVaQdRf3TnKNuZZtaX9JUSPgMFdAkk6pump",
+    "provider": "dexscreener",
+    "follow_redirects": false,
+    "retries": 0,
+    "max_attempts": 2,
+    "solana_rpc": false,
+    "background_polling": false,
+    "fallback_providers": false
+  },
+  "token_pool_identity": {
+    "mint": "HsprHxBRgiVaQdRf3TnKNuZZtaX9JUSPgMFdAkk6pump",
+    "pool": "5E3dXLXGwmTDCokA51WYYaKttjFZBwqCoyUHBUi5gt2m",
+    "chain": "solana",
+    "provider": "dexscreener",
+    "catalog_token_found": true,
+    "stored_pair_address": "5E3dXLXGwmTDCokA51WYYaKttjFZBwqCoyUHBUi5gt2m",
+    "stored_chain": "solana",
+    "mint_matches": true,
+    "pool_matches": true,
+    "chain_matches": true,
+    "identity_ok": true,
+    "substituted_pool": false,
+    "note": "Tracked pool is the stored GATO PumpSwap pool. Another DexScreener pairAddress is rejected."
+  },
+  "maximum_http_request_count": 2,
+  "durable_ledger": {
+    "path": "C:\\Users\\user\\Desktop\\curs\\memeHUNTERaI\\meme-hunter-ai\\data\\stage33_offline\\request_ledger.json",
+    "initial_status": "EMPTY",
+    "initial_attempt_count": 0,
+    "max_attempts": 2,
+    "reserve_before_dispatch": true,
+    "final": {
+      "status": "RECORDED",
+      "attempt_count": 1,
+      "max_attempts": 2,
+      "url": "https://api.dexscreener.com/token-pairs/v1/solana/HsprHxBRgiVaQdRf3TnKNuZZtaX9JUSPgMFdAkk6pump",
+      "http_status": 200,
+      "http_ok": true,
+      "http_error": null,
+      "payload": {
+        "chainId": "solana",
+        "pairAddress": "5E3dXLXGwmTDCokA51WYYaKttjFZBwqCoyUHBUi5gt2m",
+        "priceUsd": "0.006",
+        "liquidity": {
+          "usd": 15000
+        },
+        "marketCap": 100000,
+        "volume": {
+          "h24": 2000
+        },
+        "baseToken": {
+          "address": "HsprHxBRgiVaQdRf3TnKNuZZtaX9JUSPgMFdAkk6pump"
+        },
+        "quoteToken": {
+          "address": "So11111111111111111111111111111111111111112"
+        }
+      },
+      "retrieved_at": "2026-11-22T22:33:59.250018+00:00",
+      "reserved_at": "2026-11-22T22:34:13.251021+00:00",
+      "recorded_at": "2026-11-22T22:34:13.278507+00:00"
+    }
+  },
+  "expected_response_fields": {
+    "chainId": "solana",
+    "pairAddress": "5E3dXLXGwmTDCokA51WYYaKttjFZBwqCoyUHBUi5gt2m",
+    "baseToken.address": "HsprHxBRgiVaQdRf3TnKNuZZtaX9JUSPgMFdAkk6pump",
+    "priceUsd": "string or number",
+    "liquidity.usd": "number or absent (NULL, never zero-filled)",
+    "marketCap": "optional",
+    "volume.h24": "optional",
+    "observation_timestamp_candidates": [
+      "updatedAt",
+      "priceTimestamp",
+      "lastTradeTimestamp",
+      "timestamp"
+    ]
+  },
+  "timestamp_limitations": {
+    "candidate_observation_keys": [
+      "updatedAt",
+      "priceTimestamp",
+      "lastTradeTimestamp",
+      "timestamp"
+    ],
+    "not_observation_keys": [
+      "pairCreatedAt",
+      "pool_created_at",
+      "createdAt",
+      "HTTP Date",
+      "retrieved_at",
+      "ingested_at",
+      "recorded_at"
+    ],
+    "http_200_is_not_provider_timestamp": true,
+    "stage10_token_pairs_evidence": "Stage 10 live DexScreener token-pairs documents for GATO had timestamp_fields_present=[]. Parser candidates were absent.",
+    "missing_provider_time": "NULL + INGEST_CLOCK_ONLY; excluded from strict provider-clock backtests",
+    "live_client_must_not_retry": true,
+    "default_dexscreener_client_retries": "settings.dexscreener_max_retries (must be forced to 0 for the live pilot)",
+    "default_follow_redirects": true,
+    "pilot_follow_redirects": false
+  },
+  "isolated_database": "C:\\Users\\user\\Desktop\\curs\\memeHUNTERaI\\meme-hunter-ai\\data\\stage33_offline\\stage33.db",
+  "isolated_migration": {
+    "migration_id": "stage31_trustworthy_market_observations",
+    "status": "CREATED",
+    "created_tables": [
+      "stage31_market_observations",
+      "stage31_pair_identity_observations"
+    ],
+    "table_existed": false,
+    "live_catalog_refused": false,
+    "historical_snapshots_rewritten": false,
+    "provider_timestamps_backfilled": false,
+    "note": "Additive isolated tables only. Live market_snapshots were not altered."
+  },
+  "mocked_collection": {
+    "status": "COLLECTED",
+    "attempts": 1,
+    "persisted": 1,
+    "stopped_reason": null,
+    "actual_http": false
+  },
+  "coverage": {
+    "total_snapshots": 1,
+    "provider_timestamped_snapshots": 0,
+    "ingest_clock_only_snapshots": 1,
+    "tokens_with_multiple_valid_provider_observations": 0,
+    "known_liquidity_count": 1,
+    "missing_liquidity_percentage": {
+      "value": 0.0,
+      "numerator": 0,
+      "denominator": 1,
+      "unit": "isolated_observations"
+    },
+    "pair_identity_evidence_coverage": {
+      "numerator": 1,
+      "denominator": 1,
+      "unit": "isolated_identity_rows",
+      "current_verification_rows": 0
+    },
+    "tokens_potentially_eligible_for_future_evaluation": 0,
+    "historical_identity_promoted": false
+  },
+  "live_authorization_required": {
+    "authorization_phrase": "CONFIRM_STAGE34_LIVE_DEXSCREENER_GATO_OBSERVATION",
+    "scope": "At most 2 DexScreener GET /token-pairs/v1/solana/HsprHxBRgiVaQdRf3TnKNuZZtaX9JUSPgMFdAkk6pump with follow_redirects=False, retries=0, no RPC, persist only to the Stage 33 isolated research database.",
+    "not_authorized_now": true,
+    "stage33_executes_live_http": false,
+    "note": "Supply the authorization phrase in a later stage. Stage 33 does not dispatch."
+  },
+  "trading_authorized": false,
+  "executable_quote": false,
+  "orders_created": false,
+  "scheduler_started": false,
+  "live_solana_rpc": false,
+  "catalog_before": {
+    "database_url_scheme": "sqlite",
+    "resolved_path": "C:\\Users\\user\\Desktop\\curs\\memeHUNTERaI\\meme-hunter-ai\\meme_hunter.db",
+    "filename": "meme_hunter.db",
+    "exists": true,
+    "size_bytes": 76046336,
+    "mtime_epoch": 1795207868.5419674,
+    "protected_catalog": true,
+    "ephemeral_test_database": false,
+    "note": "Relative sqlite URLs resolve against the process working directory."
+  },
+  "catalog_after": {
+    "database_url_scheme": "sqlite",
+    "resolved_path": "C:\\Users\\user\\Desktop\\curs\\memeHUNTERaI\\meme-hunter-ai\\meme_hunter.db",
+    "filename": "meme_hunter.db",
+    "exists": true,
+    "size_bytes": 76046336,
+    "mtime_epoch": 1795207868.5419674,
+    "protected_catalog": true,
+    "ephemeral_test_database": false,
+    "note": "Relative sqlite URLs resolve against the process working directory."
+  },
+  "catalog_unchanged": true,
+  "evaluated_at": "2026-11-22T22:34:13.354878+00:00"
+}

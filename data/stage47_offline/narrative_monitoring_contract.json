@@ -1,0 +1,90 @@
+{
+  "mode": "PAPER_ONLY",
+  "collection_enabled": false,
+  "publication_time_separate_from_discovery_time": true,
+  "credible_narrative_can_precede_token": true,
+  "mint_required_in_every_article": false,
+  "official_association_requires_independent_evidence": true,
+  "kinds": [
+    "OFFICIAL_ANNOUNCEMENT",
+    "RUMOR",
+    "ORGANIC_ATTENTION",
+    "PAID_PROMOTION",
+    "COINCIDENTAL_NAME"
+  ],
+  "categories": [
+    "breaking_news",
+    "celebrity_events",
+    "political_developments",
+    "gaming_announcements",
+    "entertainment_releases",
+    "viral_memes",
+    "technology_developments",
+    "crypto_ecosystem",
+    "emerging_communities"
+  ],
+  "rss_feeds": [
+    {
+      "name": "CoinDesk",
+      "category": "cryptocurrency",
+      "url": "https://www.coindesk.com/arc/outboundfeeds/rss/"
+    },
+    {
+      "name": "Cointelegraph",
+      "category": "cryptocurrency",
+      "url": "https://cointelegraph.com/rss"
+    },
+    {
+      "name": "The Verge AI",
+      "category": "artificial_intelligence",
+      "url": "https://www.theverge.com/rss/ai-artificial-intelligence/index.xml"
+    },
+    {
+      "name": "BBC Technology",
+      "category": "technology",
+      "url": "https://feeds.bbci.co.uk/news/technology/rss.xml"
+    },
+    {
+      "name": "The Verge Games",
+      "category": "gaming",
+      "url": "https://www.theverge.com/rss/games/index.xml"
+    },
+    {
+      "name": "BBC World",
+      "category": "politics",
+      "url": "https://feeds.bbci.co.uk/news/world/rss.xml"
+    },
+    {
+      "name": "BBC Sport",
+      "category": "sports",
+      "url": "https://feeds.bbci.co.uk/sport/rss.xml"
+    },
+    {
+      "name": "People Entertainment",
+      "category": "celebrity",
+      "url": "https://people.com/entertainment/feed/"
+    },
+    {
+      "name": "The Verge",
+      "category": "internet_culture",
+      "url": "https://www.theverge.com/rss/index.xml"
+    }
+  ],
+  "news_budget_gets": 240,
+  "social_providers": [
+    {
+      "platform": "reddit",
+      "status": "NOT_CONFIGURED"
+    },
+    {
+      "platform": "x",
+      "status": "NOT_CONFIGURED"
+    },
+    {
+      "platform": "telegram",
+      "status": "NOT_CONFIGURED"
+    }
+  ],
+  "social_budget_gets": 0,
+  "monetary_cost": "UNKNOWN"
+}

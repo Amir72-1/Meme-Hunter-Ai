@@ -1,0 +1,8 @@
+{
+  "campaign_id": "stage47d-provider-validation",
+  "status": "UNUSED",
+  "dispatched": false,
+  "attempt_count": 0,
+  "live_http": false,
+  "orders_enabled": false
+}

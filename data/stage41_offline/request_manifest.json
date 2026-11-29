@@ -1,0 +1,69 @@
+{
+  "requests": [
+    {
+      "method": "GET",
+      "url": "https://api.dexscreener.com/tokens/v1/solana/3MTRCXmasCTTp1qrvFVE1apSfKYqnGJQ3biw7wRLfdZM,Egixshu1ZCTsZdGfpCpAVKrWxJydAh98pGfa6vVSpump,3Uw2Qj29qDr5YmCS8pdaBmYaLPc69y9XQD7LxEVEpump,GfwZz1cZX147poWLotst44Sj7VUGenX8M5hspbWpumps,ArskTMBHEadnbemcATw4zjipyXYkLksCtju3i41qpump,GgWGT8DsacNd8uBANGB8nmHn5JpcHWBXwB8rBCXipump,EtLCSRptSEr9kj8251rKyFPAQ7ryNkzqf41gWEAmpump,TLKQyGNS7QCE18sMi1PFKUE3m6m9vZzL21xRG5tsoLc,69PtxdxaN7DdAttdAqkXJt2goCwMnzWLdyG4FLeGpump,GxbBqYCNqZgbvz8kkUi7bDg75jmjYNdiZSMhSbvftfhm",
+      "path": "/tokens/v1/solana/3MTRCXmasCTTp1qrvFVE1apSfKYqnGJQ3biw7wRLfdZM,Egixshu1ZCTsZdGfpCpAVKrWxJydAh98pGfa6vVSpump,3Uw2Qj29qDr5YmCS8pdaBmYaLPc69y9XQD7LxEVEpump,GfwZz1cZX147poWLotst44Sj7VUGenX8M5hspbWpumps,ArskTMBHEadnbemcATw4zjipyXYkLksCtju3i41qpump,GgWGT8DsacNd8uBANGB8nmHn5JpcHWBXwB8rBCXipump,EtLCSRptSEr9kj8251rKyFPAQ7ryNkzqf41gWEAmpump,TLKQyGNS7QCE18sMi1PFKUE3m6m9vZzL21xRG5tsoLc,69PtxdxaN7DdAttdAqkXJt2goCwMnzWLdyG4FLeGpump,GxbBqYCNqZgbvz8kkUi7bDg75jmjYNdiZSMhSbvftfhm",
+      "provider": "dexscreener",
+      "token_mints": [
+        "3MTRCXmasCTTp1qrvFVE1apSfKYqnGJQ3biw7wRLfdZM",
+        "Egixshu1ZCTsZdGfpCpAVKrWxJydAh98pGfa6vVSpump",
+        "3Uw2Qj29qDr5YmCS8pdaBmYaLPc69y9XQD7LxEVEpump",
+        "GfwZz1cZX147poWLotst44Sj7VUGenX8M5hspbWpumps",
+        "ArskTMBHEadnbemcATw4zjipyXYkLksCtju3i41qpump",
+        "GgWGT8DsacNd8uBANGB8nmHn5JpcHWBXwB8rBCXipump",
+        "EtLCSRptSEr9kj8251rKyFPAQ7ryNkzqf41gWEAmpump",
+        "TLKQyGNS7QCE18sMi1PFKUE3m6m9vZzL21xRG5tsoLc",
+        "69PtxdxaN7DdAttdAqkXJt2goCwMnzWLdyG4FLeGpump",
+        "GxbBqYCNqZgbvz8kkUi7bDg75jmjYNdiZSMhSbvftfhm"
+      ],
+      "pool_addresses": [
+        "EpptGwt8HMRPdmHAMyvqsn9KmakdWiBnASzTFJ8SGrM3",
+        "6bDRk5H9crEaSbMA6pibYvr5L3vzmQowLFRbrJAspb3E",
+        "GFxQW2tbLfgwL5CV5eqzpXr3DBgu6VYkyJq8oADstk4v",
+        "61eghuKHDFfKVCEPGyWUUGrKmkNuJmrV7gW1MK8W54Hh",
+        "FXnmwqC7yneBGWM1LxtYYiZ87sWAdN3tygGXY3nKtvzs",
+        "Gkhu1yqDtk6868iqP8AhA6AobTBeGW6NWwUbYDsioCu5",
+        "HpjFUdGhRbkgoce3Htch8mtWigToZiAuStR4ZRDvp8sj",
+        "6QeivnSckumfvp9BEeTyZXeKsatqZYczcC4Ye9CofGH1",
+        "Df82ygaa6Tn4vNJ3sX49d9PrTXZgXzQoiozE6rnR64mT",
+        "5vacAcDsWvZaoRVpNE5yL6mEeiivSymQCnCWnfeiB1kM"
+      ],
+      "purpose": "batched_token_market_information_for_prospective_monitoring",
+      "expected_fields": [
+        "chainId",
+        "pairAddress",
+        "baseToken",
+        "priceUsd",
+        "liquidity.usd",
+        "volume",
+        "marketCap"
+      ],
+      "known_limitations": [
+        "INGEST_CLOCK_ONLY at best; Stage 10/34 GATO token-pairs lacked provider observation timestamps",
+        "Response may include extra pairs; lock exact tracked pool",
+        "Not timestamped trade history",
+        "Provider pricing UNKNOWN",
+        "Local client batch size is not a published SLA"
+      ]
+    }
+  ],
+  "maximum_request_count": 1,
+  "proposed_cap": 10,
+  "follow_redirects": false,
+  "retries": 0,
+  "fallback_provider": false,
+  "solana_rpc": false,
+  "scheduler": false,
+  "stage34_leftover_not_used": true,
+  "endpoint_comparison": {
+    "timestamped_trade_history": "GET /networks/solana/pools/{pool}/trades \u2014 not in this pilot; would be 1 GET per pool",
+    "individual_pool": "GET /networks/solana/pools/{pool} \u2014 Stage 40 already used for GATO; not repeated",
+    "newly_discovered": "GET /token-profiles/latest/v1 \u2014 not in this 10-token identity-locked pilot",
+    "batched_tokens": "GET /tokens/v1/solana/{mints} \u2014 selected because one request can cover the pilot"
+  },
+  "cost": "UNKNOWN",
+  "executed": false,
+  "required_authorization": "CONFIRM_STAGE41_TEN_TOKEN_RESEARCH_PILOT",
+  "spec_phrase_is_not_authorization": true
+}

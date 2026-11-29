@@ -184,7 +184,12 @@ def test_opportunity_api_scan_list_filters_and_history(client: TestClient) -> No
     assert item["snapshot_count"] == 2
     assert item["last_snapshot_at"] is not None
     assert assessment["narrative_match_count"] == 0
-    assert assessment["security_coverage"] in {"UNAVAILABLE", "UNCONFIRMED", "CONFIRMED"}
+    assert assessment["security_coverage"] in {
+        "UNAVAILABLE",
+        "UNCONFIRMED",
+        "CONFIRMED_CURRENT",
+        "CONFIRMED_STALE",
+    }
     assert assessment["snapshot_count"] == 2
     assert item["freshness"]["is_stale"] is False
     assert item["freshness"]["current_snapshot_count"] == 2
@@ -235,6 +240,29 @@ def test_opportunity_list_pagination_and_status_filter(client: TestClient) -> No
 
     confident = client.get("/api/v1/opportunities", params={"min_confidence": 0.5})
     assert confident.json()["total"] == 1
+
+
+def test_missing_assessment_is_unscored_and_not_persisted(client: TestClient) -> None:
+    _clean()
+    session = get_session_factory()()
+    session.add(Token(token_address=TOKEN_A, name="Alpha", symbol="ALP", chain="solana"))
+    session.commit()
+    session.close()
+
+    detail = client.get(f"/api/v1/opportunities/{TOKEN_A}")
+    assert detail.status_code == 200
+    body = detail.json()
+    assert body["assessment"]["status"] == "UNSCORED"
+    assert body["freshness"]["source"] == "missing_stored_assessment"
+    assert body["freshness"]["is_stale"] is True
+
+    listed = client.get("/api/v1/opportunities")
+    assert listed.json()["total"] == 1
+    assert listed.json()["items"][0]["assessment"]["status"] == "UNSCORED"
+
+    session = get_session_factory()()
+    assert session.scalar(select(OpportunityAssessment)) is None
+    session.close()
 
 
 def test_historical_unreliable_row_cannot_bypass_current_rules(client: TestClient) -> None:
@@ -295,7 +323,7 @@ def test_historical_unreliable_row_cannot_bypass_current_rules(client: TestClien
     session.close()
 
 
-def test_stale_assessment_is_recomputed_from_stored_snapshots(client: TestClient) -> None:
+def test_stale_assessment_is_returned_stored_and_not_rewritten(client: TestClient) -> None:
     _clean()
     session = get_session_factory()()
     now = utc_now()
@@ -388,24 +416,20 @@ def test_stale_assessment_is_recomputed_from_stored_snapshots(client: TestClient
     current = client.get("/api/v1/opportunities")
     item = current.json()["items"][0]
     assert item["snapshot_count"] == 3
-    assert item["assessment"]["snapshot_count"] == 3
-    assert item["assessment"]["opportunity_score"] != 99
-    assert item["freshness"]["is_stale"] is False
-    assert item["freshness"]["source"] == "recomputed_from_stored_snapshots"
-    assert item["freshness"]["current_snapshot_count"] == item["assessment"]["snapshot_count"]
-    momentum = next(
-        component
-        for component in item["assessment"]["components"]
-        if component["name"] == "market_momentum"
-    )
-    assert momentum["status"] == "MEASURED"
+    assert item["assessment"]["snapshot_count"] == 1
+    assert item["assessment"]["opportunity_score"] == 99
+    assert item["freshness"]["is_stale"] is True
+    assert item["freshness"]["source"] == "persisted"
+    assert item["freshness"]["current_snapshot_count"] == 3
 
     history = client.get(f"/api/v1/opportunities/{TOKEN_A}/history")
     assert history.json()["items"][0]["snapshot_count"] == 1
     assert history.json()["items"][0]["opportunity_score"] == 99
 
     session = get_session_factory()()
-    assert session.scalar(select(OpportunityAssessment)).opportunity_score == 99
+    rows = list(session.scalars(select(OpportunityAssessment)).all())
+    assert len(rows) == 1
+    assert rows[0].opportunity_score == 99
     session.close()
 
 
@@ -522,6 +546,7 @@ def test_stale_high_score_does_not_outrank_current_assessment(client: TestClient
     assert items[0]["freshness"]["is_stale"] is False
     assert items[0]["assessment"]["opportunity_score"] != 99
     stale_item = next(item for item in items if item["token_address"] == TOKEN_A)
-    assert stale_item["assessment"]["opportunity_score"] != 99
-    assert stale_item["freshness"]["source"] == "recomputed_from_stored_snapshots"
-    assert stale_item["snapshot_count"] == stale_item["assessment"]["snapshot_count"]
+    assert stale_item["assessment"]["opportunity_score"] == 99
+    assert stale_item["freshness"]["source"] == "persisted"
+    assert stale_item["freshness"]["is_stale"] is True
+    assert stale_item["snapshot_count"] != stale_item["assessment"]["snapshot_count"]

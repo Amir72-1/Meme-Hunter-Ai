@@ -26,6 +26,7 @@ from app.models import (
     PaperPosition,
     PaperPositionObservation,
     PaperTrade,
+    PaperPairIdentityEvidence,
     Token,
 )
 from app.services.paper_money import money, quantity
@@ -36,7 +37,9 @@ from app.services.paper_trading import (
     ensure_default_portfolio,
     simulate_manual_order,
 )
+from app.services.pumpswap_pair_identity import seed_verified_pair_identity
 from app.timeutil import utc_now
+from tests.test_paper_quotes import PAIR_A
 from tests.test_security import MINT, TOKEN_A
 
 MINT_B = "MintB22222222222222222222222222222222222222"
@@ -57,8 +60,10 @@ def _wipe(session) -> None:
     session.execute(delete(PaperPortfolio))
     session.execute(delete(MarketSnapshot))
     session.execute(delete(PaperMarketQuote))
+    session.execute(delete(PaperPairIdentityEvidence))
     session.execute(delete(Token))
     session.commit()
+    ensure_default_portfolio(session, get_settings())
 
 
 def _loose_limits(monkeypatch) -> None:
@@ -69,15 +74,50 @@ def _loose_limits(monkeypatch) -> None:
     monkeypatch.setattr(settings, "paper_max_open_positions", 10)
 
 
-def _token(session, mint: str = MINT, symbol: str = "A") -> Token:
-    row = Token(token_address=mint, symbol=symbol, name=symbol, chain="solana")
+def _token(session, mint: str = MINT, symbol: str = "A", pair: str | None = PAIR_A, *, identity: bool = True) -> Token:
+    row = Token(token_address=mint, symbol=symbol, name=symbol, chain="solana", pair_address=pair)
+    session.add(row)
+    session.commit()
+    session.refresh(row)
+    if identity and pair:
+        seed_verified_pair_identity(session, row)
+        session.refresh(row)
+    return row
+
+
+def _quote(
+    session,
+    token: Token,
+    *,
+    price: float | None = 1.0,
+    liquidity: float | None = 25000,
+    age_seconds: float = 1,
+    freshness_basis: str = "PROVIDER_TIMESTAMP",
+    status: str = "ACCEPTED",
+) -> PaperMarketQuote:
+    now = utc_now()
+    observed = None if freshness_basis != "PROVIDER_TIMESTAMP" else now - timedelta(seconds=age_seconds)
+    row = PaperMarketQuote(
+        token_id=token.id,
+        mint_address=token.token_address,
+        pair_address=token.pair_address,
+        price_usd=price,
+        liquidity_usd=liquidity,
+        source="dexscreener_on_demand",
+        retrieved_at=now,
+        market_observed_at=observed,
+        freshness_basis=freshness_basis,
+        status=status,
+        pair_match_status="TRACKED_PAIR",
+        cache_hit=0,
+    )
     session.add(row)
     session.commit()
     session.refresh(row)
     return row
 
 
-def _quote(session, token: Token, *, price: float = 1.0, liquidity: float | None = 25000, age_seconds: float = 1) -> MarketSnapshot:
+def _snapshot(session, token: Token, *, price: float = 1.0, liquidity: float | None = 25000, age_seconds: float = 1) -> MarketSnapshot:
     snap = MarketSnapshot(
         token_id=token.id,
         price_usd=price,
@@ -303,9 +343,7 @@ def test_stale_missing_and_invalid_quotes() -> None:
         )
         assert zero.reject_reason == "INVALID_PRICE"
         token_d = _token(session, mint="MintD22222222222222222222222222222222222222", symbol="D")
-        snap = MarketSnapshot(token_id=token_d.id, price_usd=None, fdv=1000, market_cap=1000, liquidity_usd=25000, recorded_at=utc_now())
-        session.add(snap)
-        session.commit()
+        _quote(session, token_d, price=None, liquidity=25000)
         fdv = simulate_manual_order(
             session,
             get_settings(),
@@ -366,8 +404,8 @@ def test_unknown_valuation_when_quote_stale(monkeypatch) -> None:
             quantity_value="1",
             client_order_id="mark-buy",
         )
-        snap = session.scalar(select(MarketSnapshot).order_by(MarketSnapshot.id.desc()))
-        snap.recorded_at = utc_now() - timedelta(seconds=120)
+        stored = session.scalar(select(PaperMarketQuote).order_by(PaperMarketQuote.id.desc()))
+        stored.market_observed_at = utc_now() - timedelta(seconds=120)
         session.commit()
         portfolio = session.scalar(select(PaperPortfolio))
         view = build_portfolio_view(session, portfolio, get_settings())

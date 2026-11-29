@@ -1,0 +1,51 @@
+{
+  "jsonrpc": "2.0",
+  "result": {
+    "context": {
+      "apiVersion": "4.4.0",
+      "slot": 474236492
+    },
+    "value": {
+      "data": {
+        "parsed": {
+          "info": {
+            "decimals": 6,
+            "extensions": [
+              {
+                "extension": "metadataPointer",
+                "state": {
+                  "authority": null,
+                  "metadataAddress": "2E2m3P6rrTKNxzNmohGzguxnH5fSgDKv4wkagowYpump"
+                }
+              },
+              {
+                "extension": "tokenMetadata",
+                "state": {
+                  "additionalMetadata": [],
+                  "mint": "2E2m3P6rrTKNxzNmohGzguxnH5fSgDKv4wkagowYpump",
+                  "name": "shitcoin ",
+                  "symbol": "SHI",
+                  "updateAuthority": null,
+                  "uri": "https://ipfs.io/ipfs/QmXfhr8XW81Jie1nd71nsDugc4fG2oLQW1XUPD4RHvPdeB"
+                }
+              }
+            ],
+            "freezeAuthority": null,
+            "isInitialized": true,
+            "mintAuthority": null,
+            "supply": "2000000000000000"
+          },
+          "type": "mint"
+        },
+        "program": "spl-token-2022",
+        "space": 397
+      },
+      "executable": false,
+      "lamports": 2667000,
+      "owner": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+      "rentEpoch": 18446744073709551615,
+      "space": 397
+    }
+  },
+  "id": "S1-2"
+}

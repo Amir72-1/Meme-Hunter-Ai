@@ -1,0 +1,329 @@
+{
+  "decoder_version": "stage46-review-v1",
+  "prior_decoder_preserved": true,
+  "transactions": 5,
+  "verified_reconstructed_swaps": 0,
+  "forced_buy_or_sell": false,
+  "profitability": "UNKNOWN",
+  "reviews": [
+    {
+      "signature": "5ZcQraqqnE2dDiCjpbkFV3zmvdVzTK4pAqQShwL2nHDJ1DhDxDqAK2CF4tWWBLGErZPekBLZh4cfbcLkpXZidqTt",
+      "decoder_version": "stage46-review-v1",
+      "prior_decoder_version": "stage45-balance-delta-v1",
+      "original_decoder": {
+        "signature": "5ZcQraqqnE2dDiCjpbkFV3zmvdVzTK4pAqQShwL2nHDJ1DhDxDqAK2CF4tWWBLGErZPekBLZh4cfbcLkpXZidqTt",
+        "wallet": "7iVCXQn4u6tiTEfNVqbWSEsRdEi69E9oYsSMiepuECwi",
+        "slot": 474204340,
+        "block_timestamp": "2026-11-26T15:49:44+00:00",
+        "fee_lamports": 12274,
+        "fee_usd": "UNKNOWN",
+        "quote_usd": "UNKNOWN",
+        "usd_valuation": "UNKNOWN",
+        "native_sol_delta_lamports": -1012274,
+        "account_rent": "UNSUPPORTED",
+        "token_ownership": "PARTIAL_PRE_POST_OWNER_FIELD",
+        "swap_programs": [
+          "PumpSwap"
+        ],
+        "evidence_kind": "GENUINE_PROVIDER",
+        "live_rpc": true,
+        "trade": false,
+        "copy_trading": false,
+        "direction": "UNKNOWN",
+        "reason": "no_wallet_token_delta",
+        "token_qty": "UNKNOWN"
+      },
+      "revised_direction": "UNKNOWN",
+      "trade": false,
+      "swap_reconstructed": false,
+      "reasons": [
+        "fee_payer_is_not_token_owner",
+        "another_signer_owns_token_accounts",
+        "legs_not_both_owned_by_fee_payer",
+        "amm_or_router_instruction_unparsed"
+      ],
+      "fee_payer": "7iVCXQn4u6tiTEfNVqbWSEsRdEi69E9oYsSMiepuECwi",
+      "signers": [
+        "7iVCXQn4u6tiTEfNVqbWSEsRdEi69E9oYsSMiepuECwi",
+        "Eun9CDdPp8o9XWTmsVmgo6rY7E35zvpeHTqJba9uQrtN"
+      ],
+      "fee_payer_is_signer": true,
+      "other_signer_owns_token_accounts": true,
+      "fee_lamports": 12274,
+      "native_sol_delta_lamports": -1012274,
+      "account_rent": "UNKNOWN",
+      "create_account_count": 2,
+      "close_account_count": 2,
+      "wsol_present": true,
+      "wsol_wrap_or_unwrap": "UNKNOWN",
+      "usdc_owned_by_fee_payer": false,
+      "known_amm_programs": [
+        "PumpSwap"
+      ],
+      "jupiter_router_present": false,
+      "jupiter_instruction_layout": "UNSUPPORTED",
+      "address_lookup_tables": 5,
+      "loaded_addresses_present": false,
+      "inner_instruction_count": 30,
+      "quote_usd": "UNKNOWN",
+      "fee_usd": "UNKNOWN",
+      "evidence_path": "C:\\Users\\user\\Desktop\\curs\\memeHUNTERaI\\meme-hunter-ai\\data\\stage45_offline\\rpc\\S2-1.json",
+      "evidence_sha256": "b6a825246cd246fa0108ffcd9f50d31d2c224e7639c053019be5636381c8ad0f"
+    },
+    {
+      "signature": "64Uer1XJFAZhUjgxmXPJ7nzDFhVbuVLYkuuR8FhYeBpkWzHjcXs3FiCXXLoPQfxvUMjUfuPbxvGpuuAqdxcwmGvF",
+      "decoder_version": "stage46-review-v1",
+      "prior_decoder_version": "stage45-balance-delta-v1",
+      "original_decoder": {
+        "signature": "64Uer1XJFAZhUjgxmXPJ7nzDFhVbuVLYkuuR8FhYeBpkWzHjcXs3FiCXXLoPQfxvUMjUfuPbxvGpuuAqdxcwmGvF",
+        "wallet": "7iVCXQn4u6tiTEfNVqbWSEsRdEi69E9oYsSMiepuECwi",
+        "slot": 474204606,
+        "block_timestamp": "2026-11-26T15:50:41+00:00",
+        "fee_lamports": 5651,
+        "fee_usd": "UNKNOWN",
+        "quote_usd": "UNKNOWN",
+        "usd_valuation": "UNKNOWN",
+        "native_sol_delta_lamports": -2519490,
+        "account_rent": "UNSUPPORTED",
+        "token_ownership": "PARTIAL_PRE_POST_OWNER_FIELD",
+        "swap_programs": [
+          "PumpSwap"
+        ],
+        "evidence_kind": "GENUINE_PROVIDER",
+        "live_rpc": true,
+        "trade": false,
+        "copy_trading": false,
+        "direction": "UNKNOWN",
+        "reason": "unresolved_balance_changes",
+        "deltas": {
+          "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v": -195.31999999983236
+        }
+      },
+      "revised_direction": "UNKNOWN",
+      "trade": false,
+      "swap_reconstructed": false,
+      "reasons": [
+        "token_amount_unknown",
+        "legs_not_both_owned_by_fee_payer",
+        "amm_or_router_instruction_unparsed"
+      ],
+      "fee_payer": "7iVCXQn4u6tiTEfNVqbWSEsRdEi69E9oYsSMiepuECwi",
+      "signers": [
+        "7iVCXQn4u6tiTEfNVqbWSEsRdEi69E9oYsSMiepuECwi"
+      ],
+      "fee_payer_is_signer": true,
+      "other_signer_owns_token_accounts": false,
+      "fee_lamports": 5651,
+      "native_sol_delta_lamports": -2519490,
+      "account_rent": "UNKNOWN",
+      "create_account_count": 2,
+      "close_account_count": 1,
+      "wsol_present": true,
+      "wsol_wrap_or_unwrap": "UNKNOWN",
+      "usdc_owned_by_fee_payer": true,
+      "known_amm_programs": [
+        "PumpSwap"
+      ],
+      "jupiter_router_present": false,
+      "jupiter_instruction_layout": "UNSUPPORTED",
+      "address_lookup_tables": 7,
+      "loaded_addresses_present": false,
+      "inner_instruction_count": 34,
+      "quote_usd": "UNKNOWN",
+      "fee_usd": "UNKNOWN",
+      "evidence_path": "C:\\Users\\user\\Desktop\\curs\\memeHUNTERaI\\meme-hunter-ai\\data\\stage45_offline\\rpc\\S2-2.json",
+      "evidence_sha256": "cd79d64e81e12eb8df60b4e6f260b1d60e0cbd8ee35066cef325bfef522faedd"
+    },
+    {
+      "signature": "k1xAYYJxyAyW8w2rjz8poGBkFx2hhq5f82f5RLBbyT2579hHAEB2rdi7BAPuUU8qYLW2SoYaRSjo6tTsAMoRfFd",
+      "decoder_version": "stage46-review-v1",
+      "prior_decoder_version": "stage45-balance-delta-v1",
+      "original_decoder": {
+        "signature": "k1xAYYJxyAyW8w2rjz8poGBkFx2hhq5f82f5RLBbyT2579hHAEB2rdi7BAPuUU8qYLW2SoYaRSjo6tTsAMoRfFd",
+        "wallet": "7iVCXQn4u6tiTEfNVqbWSEsRdEi69E9oYsSMiepuECwi",
+        "slot": 474204625,
+        "block_timestamp": "2026-11-26T15:50:45+00:00",
+        "fee_lamports": 10479,
+        "fee_usd": "UNKNOWN",
+        "quote_usd": "UNKNOWN",
+        "usd_valuation": "UNKNOWN",
+        "native_sol_delta_lamports": -1010479,
+        "account_rent": "UNSUPPORTED",
+        "token_ownership": "PARTIAL_PRE_POST_OWNER_FIELD",
+        "swap_programs": [
+          "PumpSwap"
+        ],
+        "evidence_kind": "GENUINE_PROVIDER",
+        "live_rpc": true,
+        "trade": false,
+        "copy_trading": false,
+        "direction": "UNKNOWN",
+        "reason": "no_wallet_token_delta",
+        "token_qty": "UNKNOWN"
+      },
+      "revised_direction": "UNKNOWN",
+      "trade": false,
+      "swap_reconstructed": false,
+      "reasons": [
+        "fee_payer_is_not_token_owner",
+        "another_signer_owns_token_accounts",
+        "legs_not_both_owned_by_fee_payer",
+        "amm_or_router_instruction_unparsed"
+      ],
+      "fee_payer": "7iVCXQn4u6tiTEfNVqbWSEsRdEi69E9oYsSMiepuECwi",
+      "signers": [
+        "7iVCXQn4u6tiTEfNVqbWSEsRdEi69E9oYsSMiepuECwi",
+        "Bbi4YKiRt5Q4kCEKiwtYAVEjVUkkRKnSMK3FJ3bk5gNn"
+      ],
+      "fee_payer_is_signer": true,
+      "other_signer_owns_token_accounts": true,
+      "fee_lamports": 10479,
+      "native_sol_delta_lamports": -1010479,
+      "account_rent": "UNKNOWN",
+      "create_account_count": 2,
+      "close_account_count": 2,
+      "wsol_present": true,
+      "wsol_wrap_or_unwrap": "UNKNOWN",
+      "usdc_owned_by_fee_payer": false,
+      "known_amm_programs": [
+        "PumpSwap"
+      ],
+      "jupiter_router_present": false,
+      "jupiter_instruction_layout": "UNSUPPORTED",
+      "address_lookup_tables": 5,
+      "loaded_addresses_present": false,
+      "inner_instruction_count": 30,
+      "quote_usd": "UNKNOWN",
+      "fee_usd": "UNKNOWN",
+      "evidence_path": "C:\\Users\\user\\Desktop\\curs\\memeHUNTERaI\\meme-hunter-ai\\data\\stage45_offline\\rpc\\S2-3.json",
+      "evidence_sha256": "a4e1fa78f0285ce64c7b60e4af708b52af814eb17deb4279f5c47e9af035df87"
+    },
+    {
+      "signature": "5X8ReLT3VdpAwz8xQyJQoY5WybjjrzAXQwhUjKPBGc5ujD1bDndBqxeHvg3RpJLhJGLHPghL5sSsLoF3mQ9HJgzy",
+      "decoder_version": "stage46-review-v1",
+      "prior_decoder_version": "stage45-balance-delta-v1",
+      "original_decoder": {
+        "signature": "5X8ReLT3VdpAwz8xQyJQoY5WybjjrzAXQwhUjKPBGc5ujD1bDndBqxeHvg3RpJLhJGLHPghL5sSsLoF3mQ9HJgzy",
+        "wallet": "7iVCXQn4u6tiTEfNVqbWSEsRdEi69E9oYsSMiepuECwi",
+        "slot": 474204634,
+        "block_timestamp": "2026-11-26T15:50:47+00:00",
+        "fee_lamports": 5000,
+        "fee_usd": "UNKNOWN",
+        "quote_usd": "UNKNOWN",
+        "usd_valuation": "UNKNOWN",
+        "native_sol_delta_lamports": -2493440,
+        "account_rent": "UNSUPPORTED",
+        "token_ownership": "PARTIAL_PRE_POST_OWNER_FIELD",
+        "swap_programs": [
+          "Meteora DAMM"
+        ],
+        "evidence_kind": "GENUINE_PROVIDER",
+        "live_rpc": true,
+        "trade": false,
+        "copy_trading": false,
+        "direction": "UNKNOWN",
+        "reason": "unresolved_balance_changes",
+        "deltas": {
+          "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v": -47.610000000335276
+        }
+      },
+      "revised_direction": "UNKNOWN",
+      "trade": false,
+      "swap_reconstructed": false,
+      "reasons": [
+        "legs_not_both_owned_by_fee_payer",
+        "amm_or_router_instruction_unparsed"
+      ],
+      "fee_payer": "7iVCXQn4u6tiTEfNVqbWSEsRdEi69E9oYsSMiepuECwi",
+      "signers": [
+        "7iVCXQn4u6tiTEfNVqbWSEsRdEi69E9oYsSMiepuECwi"
+      ],
+      "fee_payer_is_signer": true,
+      "other_signer_owns_token_accounts": false,
+      "fee_lamports": 5000,
+      "native_sol_delta_lamports": -2493440,
+      "account_rent": "UNKNOWN",
+      "create_account_count": 2,
+      "close_account_count": 1,
+      "wsol_present": false,
+      "wsol_wrap_or_unwrap": "UNKNOWN",
+      "usdc_owned_by_fee_payer": true,
+      "known_amm_programs": [
+        "Meteora DAMM"
+      ],
+      "jupiter_router_present": true,
+      "jupiter_instruction_layout": "UNSUPPORTED",
+      "address_lookup_tables": 2,
+      "loaded_addresses_present": false,
+      "inner_instruction_count": 21,
+      "quote_usd": "UNKNOWN",
+      "fee_usd": "UNKNOWN",
+      "evidence_path": "C:\\Users\\user\\Desktop\\curs\\memeHUNTERaI\\meme-hunter-ai\\data\\stage45_offline\\rpc\\S2-4.json",
+      "evidence_sha256": "16511149efbb6e92e6f35b9e2588cd26a3b2244a8ef1e9e106dbf6890242d887"
+    },
+    {
+      "signature": "44Jiy4fQ12vgfAhDUw8Mcpitybm4RYC5nwUkQi8TWaHXDogRQChSkefFvdWYQ9VvLhqB4GDsanHeu1FGdUbHvZw1",
+      "decoder_version": "stage46-review-v1",
+      "prior_decoder_version": "stage45-balance-delta-v1",
+      "original_decoder": {
+        "signature": "44Jiy4fQ12vgfAhDUw8Mcpitybm4RYC5nwUkQi8TWaHXDogRQChSkefFvdWYQ9VvLhqB4GDsanHeu1FGdUbHvZw1",
+        "wallet": "7iVCXQn4u6tiTEfNVqbWSEsRdEi69E9oYsSMiepuECwi",
+        "slot": 474204825,
+        "block_timestamp": "2026-11-26T15:51:27+00:00",
+        "fee_lamports": 5000,
+        "fee_usd": "UNKNOWN",
+        "quote_usd": "UNKNOWN",
+        "usd_valuation": "UNKNOWN",
+        "native_sol_delta_lamports": -1005000,
+        "account_rent": "UNSUPPORTED",
+        "token_ownership": "PARTIAL_PRE_POST_OWNER_FIELD",
+        "swap_programs": [
+          "Meteora DLMM"
+        ],
+        "evidence_kind": "GENUINE_PROVIDER",
+        "live_rpc": true,
+        "trade": false,
+        "copy_trading": false,
+        "direction": "UNKNOWN",
+        "reason": "unresolved_balance_changes",
+        "deltas": {
+          "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v": -29.84999999962747
+        }
+      },
+      "revised_direction": "UNKNOWN",
+      "trade": false,
+      "swap_reconstructed": false,
+      "reasons": [
+        "legs_not_both_owned_by_fee_payer",
+        "amm_or_router_instruction_unparsed"
+      ],
+      "fee_payer": "7iVCXQn4u6tiTEfNVqbWSEsRdEi69E9oYsSMiepuECwi",
+      "signers": [
+        "7iVCXQn4u6tiTEfNVqbWSEsRdEi69E9oYsSMiepuECwi"
+      ],
+      "fee_payer_is_signer": true,
+      "other_signer_owns_token_accounts": false,
+      "fee_lamports": 5000,
+      "native_sol_delta_lamports": -1005000,
+      "account_rent": "UNKNOWN",
+      "create_account_count": 1,
+      "close_account_count": 1,
+      "wsol_present": false,
+      "wsol_wrap_or_unwrap": "UNKNOWN",
+      "usdc_owned_by_fee_payer": true,
+      "known_amm_programs": [
+        "Meteora DLMM"
+      ],
+      "jupiter_router_present": true,
+      "jupiter_instruction_layout": "UNSUPPORTED",
+      "address_lookup_tables": 2,
+      "loaded_addresses_present": false,
+      "inner_instruction_count": 18,
+      "quote_usd": "UNKNOWN",
+      "fee_usd": "UNKNOWN",
+      "evidence_path": "C:\\Users\\user\\Desktop\\curs\\memeHUNTERaI\\meme-hunter-ai\\data\\stage45_offline\\rpc\\S2-5.json",
+      "evidence_sha256": "113b507f9977b1e3d30ee10103a807945bb076f8dfb8262ad755575f33dcf0a1"
+    }
+  ],
+  "conclusion": "Genuine swaps cannot be reconstructed from the stored evidence."
+}

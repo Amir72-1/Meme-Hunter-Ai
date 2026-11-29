@@ -1,0 +1,8 @@
+{
+  "campaign_id": "stage47c-two-hour-reliability-pilot",
+  "status": "ARMED",
+  "dispatched": true,
+  "attempt_count": 0,
+  "live_http": false,
+  "orders_enabled": false
+}

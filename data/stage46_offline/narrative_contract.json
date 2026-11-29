@@ -1,0 +1,15 @@
+{
+  "categories": [
+    "celebrity_events",
+    "political_events",
+    "gaming_announcements",
+    "entertainment_releases",
+    "viral_internet_memes",
+    "emerging_online_communities",
+    "breaking_technology_news",
+    "crypto_ecosystem",
+    "major_sporting_events"
+  ],
+  "name_match_is_not_affiliation": true,
+  "production_catalog_unchanged": true
+}

@@ -8,15 +8,21 @@ from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy import func, or_, select
 from sqlalchemy.orm import Session
 
+from app.config import Settings, get_settings
 from app.database import get_db
 from app.models import MarketSnapshot, Token
 from app.schemas import (
     MarketSnapshotOut,
     TokenDetailResponse,
     TokenHistoryResponse,
+    TokenIntelligenceListResponse,
+    TokenIntelligenceOut,
     TokenListResponse,
+    TokenResearchResponse,
     TokenSummaryOut,
 )
+from app.services.token_intelligence import list_token_intelligence
+from app.services.token_research import DEFAULT_HISTORY_LIMIT, MAX_HISTORY_LIMIT, get_token_research
 
 router = APIRouter(prefix="/api/v1/tokens", tags=["tokens"])
 
@@ -103,6 +109,58 @@ def list_tokens(
         limit=limit,
         offset=offset,
     )
+
+
+@router.get("/intelligence", response_model=TokenIntelligenceListResponse)
+def list_token_intelligence_endpoint(
+    db: Session = Depends(get_db),
+    settings: Settings = Depends(get_settings),
+    limit: int = Query(default=20, ge=1, le=100),
+    offset: int = Query(default=0, ge=0),
+    q: str | None = Query(default=None, description="Search symbol, name, or token address"),
+    min_liquidity: float | None = Query(default=None, ge=0),
+    sort: str = Query(default="last_discovered_at"),
+    order: str = Query(default="desc"),
+    opportunity_status: str | None = Query(default=None),
+    ranking_label: str | None = Query(default=None),
+    security_status: str | None = Query(default=None),
+    identity_status: str | None = Query(default=None),
+) -> TokenIntelligenceListResponse:
+    payload = list_token_intelligence(
+        db,
+        settings,
+        limit=limit,
+        offset=offset,
+        q=q,
+        min_liquidity=min_liquidity,
+        sort=sort,
+        order=order,
+        opportunity_status=opportunity_status,
+        ranking_label=ranking_label,
+        security_status=security_status,
+        identity_status=identity_status,
+    )
+    return TokenIntelligenceListResponse(
+        items=[TokenIntelligenceOut.model_validate(item) for item in payload["items"]],
+        total=payload["total"],
+        limit=payload["limit"],
+        offset=payload["offset"],
+        sort=payload["sort"],
+        order=payload["order"],
+    )
+
+
+@router.get("/{token_address}/research", response_model=TokenResearchResponse)
+def get_token_research_endpoint(
+    token_address: str,
+    db: Session = Depends(get_db),
+    settings: Settings = Depends(get_settings),
+    history_limit: int = Query(default=DEFAULT_HISTORY_LIMIT, ge=1, le=MAX_HISTORY_LIMIT),
+) -> TokenResearchResponse:
+    payload = get_token_research(db, settings, token_address, history_limit=history_limit)
+    if payload is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Token not found")
+    return TokenResearchResponse.model_validate(payload)
 
 
 @router.get("/{token_address}", response_model=TokenDetailResponse)

@@ -1,0 +1,280 @@
+{
+  "selected": [
+    {
+      "mint": "3MTRCXmasCTTp1qrvFVE1apSfKYqnGJQ3biw7wRLfdZM",
+      "pool": "EpptGwt8HMRPdmHAMyvqsn9KmakdWiBnASzTFJ8SGrM3",
+      "chain": "solana",
+      "discovery_time": "2026-11-15 10:11:37.865290",
+      "discovery_is_not_launch_time": true,
+      "token_age": {
+        "hours": 316.2206019211111,
+        "source": "pair_created_at",
+        "not_discovery_time": true
+      },
+      "narratives_present": true,
+      "security_present": false,
+      "liquidity_usd": null,
+      "volume": null,
+      "research_label": "STALE_DATA",
+      "label_reasons": [
+        "snapshot_older_than_24h_ingest"
+      ],
+      "missing": [
+        "liquidity_usd",
+        "security"
+      ],
+      "priority": 285,
+      "high_opportunity_used": false
+    },
+    {
+      "mint": "Egixshu1ZCTsZdGfpCpAVKrWxJydAh98pGfa6vVSpump",
+      "pool": "6bDRk5H9crEaSbMA6pibYvr5L3vzmQowLFRbrJAspb3E",
+      "chain": "solana",
+      "discovery_time": "2026-11-11 20:54:46.287287",
+      "discovery_is_not_launch_time": true,
+      "token_age": {
+        "hours": 311.7267130322222,
+        "source": "pair_created_at",
+        "not_discovery_time": true
+      },
+      "narratives_present": false,
+      "security_present": false,
+      "liquidity_usd": null,
+      "volume": null,
+      "research_label": "STALE_DATA",
+      "label_reasons": [
+        "snapshot_older_than_24h_ingest"
+      ],
+      "missing": [
+        "liquidity_usd",
+        "narrative",
+        "security"
+      ],
+      "priority": 195,
+      "high_opportunity_used": false
+    },
+    {
+      "mint": "3Uw2Qj29qDr5YmCS8pdaBmYaLPc69y9XQD7LxEVEpump",
+      "pool": "GFxQW2tbLfgwL5CV5eqzpXr3DBgu6VYkyJq8oADstk4v",
+      "chain": "solana",
+      "discovery_time": "2026-11-14 19:35:01.271463",
+      "discovery_is_not_launch_time": true,
+      "token_age": {
+        "hours": 311.22949081,
+        "source": "pair_created_at",
+        "not_discovery_time": true
+      },
+      "narratives_present": false,
+      "security_present": false,
+      "liquidity_usd": null,
+      "volume": null,
+      "research_label": "STALE_DATA",
+      "label_reasons": [
+        "snapshot_older_than_24h_ingest"
+      ],
+      "missing": [
+        "liquidity_usd",
+        "narrative",
+        "security"
+      ],
+      "priority": 195,
+      "high_opportunity_used": false
+    },
+    {
+      "mint": "GfwZz1cZX147poWLotst44Sj7VUGenX8M5hspbWpumps",
+      "pool": "61eghuKHDFfKVCEPGyWUUGrKmkNuJmrV7gW1MK8W54Hh",
+      "chain": "solana",
+      "discovery_time": "2026-11-14 19:50:18.271123",
+      "discovery_is_not_launch_time": true,
+      "token_age": {
+        "hours": 311.3556019211111,
+        "source": "pair_created_at",
+        "not_discovery_time": true
+      },
+      "narratives_present": false,
+      "security_present": false,
+      "liquidity_usd": null,
+      "volume": null,
+      "research_label": "STALE_DATA",
+      "label_reasons": [
+        "snapshot_older_than_24h_ingest"
+      ],
+      "missing": [
+        "liquidity_usd",
+        "narrative",
+        "security"
+      ],
+      "priority": 195,
+      "high_opportunity_used": false
+    },
+    {
+      "mint": "ArskTMBHEadnbemcATw4zjipyXYkLksCtju3i41qpump",
+      "pool": "FXnmwqC7yneBGWM1LxtYYiZ87sWAdN3tygGXY3nKtvzs",
+      "chain": "solana",
+      "discovery_time": "2026-11-14 20:08:33.399892",
+      "discovery_is_not_launch_time": true,
+      "token_age": {
+        "hours": 311.65449080999997,
+        "source": "pair_created_at",
+        "not_discovery_time": true
+      },
+      "narratives_present": false,
+      "security_present": false,
+      "liquidity_usd": null,
+      "volume": null,
+      "research_label": "STALE_DATA",
+      "label_reasons": [
+        "snapshot_older_than_24h_ingest"
+      ],
+      "missing": [
+        "liquidity_usd",
+        "narrative",
+        "security"
+      ],
+      "priority": 195,
+      "high_opportunity_used": false
+    },
+    {
+      "mint": "GgWGT8DsacNd8uBANGB8nmHn5JpcHWBXwB8rBCXipump",
+      "pool": "Gkhu1yqDtk6868iqP8AhA6AobTBeGW6NWwUbYDsioCu5",
+      "chain": "solana",
+      "discovery_time": "2026-11-14 20:08:33.399892",
+      "discovery_is_not_launch_time": true,
+      "token_age": {
+        "hours": 321.8428241433333,
+        "source": "pair_created_at",
+        "not_discovery_time": true
+      },
+      "narratives_present": false,
+      "security_present": false,
+      "liquidity_usd": null,
+      "volume": null,
+      "research_label": "STALE_DATA",
+      "label_reasons": [
+        "snapshot_older_than_24h_ingest"
+      ],
+      "missing": [
+        "liquidity_usd",
+        "narrative",
+        "security"
+      ],
+      "priority": 195,
+      "high_opportunity_used": false
+    },
+    {
+      "mint": "EtLCSRptSEr9kj8251rKyFPAQ7ryNkzqf41gWEAmpump",
+      "pool": "HpjFUdGhRbkgoce3Htch8mtWigToZiAuStR4ZRDvp8sj",
+      "chain": "solana",
+      "discovery_time": "2026-11-11 20:54:46.287287",
+      "discovery_is_not_launch_time": true,
+      "token_age": {
+        "hours": 312.13615747666665,
+        "source": "pair_created_at",
+        "not_discovery_time": true
+      },
+      "narratives_present": false,
+      "security_present": false,
+      "liquidity_usd": null,
+      "volume": null,
+      "research_label": "STALE_DATA",
+      "label_reasons": [
+        "snapshot_older_than_24h_ingest"
+      ],
+      "missing": [
+        "liquidity_usd",
+        "narrative",
+        "security"
+      ],
+      "priority": 195,
+      "high_opportunity_used": false
+    },
+    {
+      "mint": "TLKQyGNS7QCE18sMi1PFKUE3m6m9vZzL21xRG5tsoLc",
+      "pool": "6QeivnSckumfvp9BEeTyZXeKsatqZYczcC4Ye9CofGH1",
+      "chain": "solana",
+      "discovery_time": "2026-11-14 20:23:40.431420",
+      "discovery_is_not_launch_time": true,
+      "token_age": {
+        "hours": 311.69615747666666,
+        "source": "pair_created_at",
+        "not_discovery_time": true
+      },
+      "narratives_present": false,
+      "security_present": false,
+      "liquidity_usd": null,
+      "volume": null,
+      "research_label": "STALE_DATA",
+      "label_reasons": [
+        "snapshot_older_than_24h_ingest"
+      ],
+      "missing": [
+        "liquidity_usd",
+        "narrative",
+        "security"
+      ],
+      "priority": 195,
+      "high_opportunity_used": false
+    },
+    {
+      "mint": "69PtxdxaN7DdAttdAqkXJt2goCwMnzWLdyG4FLeGpump",
+      "pool": "Df82ygaa6Tn4vNJ3sX49d9PrTXZgXzQoiozE6rnR64mT",
+      "chain": "solana",
+      "discovery_time": "2026-11-17 11:31:55.141804",
+      "discovery_is_not_launch_time": true,
+      "token_age": {
+        "hours": 317.65254636555557,
+        "source": "pair_created_at",
+        "not_discovery_time": true
+      },
+      "narratives_present": false,
+      "security_present": false,
+      "liquidity_usd": null,
+      "volume": null,
+      "research_label": "STALE_DATA",
+      "label_reasons": [
+        "snapshot_older_than_24h_ingest"
+      ],
+      "missing": [
+        "liquidity_usd",
+        "narrative",
+        "security"
+      ],
+      "priority": 195,
+      "high_opportunity_used": false
+    },
+    {
+      "mint": "GxbBqYCNqZgbvz8kkUi7bDg75jmjYNdiZSMhSbvftfhm",
+      "pool": "5vacAcDsWvZaoRVpNE5yL6mEeiivSymQCnCWnfeiB1kM",
+      "chain": "solana",
+      "discovery_time": "2026-11-14 20:23:40.431420",
+      "discovery_is_not_launch_time": true,
+      "token_age": {
+        "hours": 311.8408796988889,
+        "source": "pair_created_at",
+        "not_discovery_time": true
+      },
+      "narratives_present": false,
+      "security_present": false,
+      "liquidity_usd": null,
+      "volume": null,
+      "research_label": "STALE_DATA",
+      "label_reasons": [
+        "snapshot_older_than_24h_ingest"
+      ],
+      "missing": [
+        "liquidity_usd",
+        "narrative",
+        "security"
+      ],
+      "priority": 195,
+      "high_opportunity_used": false
+    }
+  ],
+  "selected_count": 10,
+  "requested_limit": 10,
+  "identity_skipped": 0,
+  "duplicate_mints_suppressed": 0,
+  "eligible_unique_mints": 400,
+  "not_exclusively_historical_winners": true,
+  "missing_features_policy": "UNKNOWN"
+}

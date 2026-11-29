@@ -1,0 +1,178 @@
+{
+  "engine_kind": "rule-based research intelligence",
+  "rule_version": "stage42-rule-v1",
+  "classifications": {
+    "not_buy_sell_recommendations": true,
+    "missing_values": "UNKNOWN",
+    "missing_evidence_not_favorable": true,
+    "low_market_cap_is_not_early_opportunity": true,
+    "already_extended_requires_prior_movement_evidence": true,
+    "labels": {
+      "EMERGING_NARRATIVE": {
+        "requires": [
+          "narrative_category in contract",
+          "original_source",
+          "publication_timestamp or UNKNOWN",
+          "token_relevance not speculative-only",
+          "official vs rumor distinguished"
+        ],
+        "excludes": [
+          "unverified impersonation treated as official"
+        ]
+      },
+      "EARLY_MARKET_ACTIVITY": {
+        "requires": [
+          "token_creation_time or pool_creation_time younger than 24h (not MHA discovery time)",
+          "volume_acceleration known and positive",
+          "liquidity not UNKNOWN"
+        ],
+        "excludes": [
+          "low market cap alone",
+          "stale catalog refresh"
+        ]
+      },
+      "RESEARCH_CANDIDATE": {
+        "requires": [
+          "at least two independent supporting dimensions with known values",
+          "not SECURITY_BLOCKED",
+          "not ALREADY_EXTENDED"
+        ]
+      },
+      "WATCHLIST": {
+        "requires": [
+          "one supporting dimension with known values",
+          "not blocked"
+        ]
+      },
+      "ALREADY_EXTENDED": {
+        "requires": [
+          "sufficient evidence of prior market movement",
+          "examples: known |price_change_24h| >= 50% with pool_age >= 7d, or documented multi-day expansion"
+        ],
+        "excludes": [
+          "assuming extension from low remaining mcap"
+        ]
+      },
+      "INSUFFICIENT_DATA": {
+        "requires": [
+          "missing critical market, security, pool identity, or provider timestamp evidence"
+        ],
+        "excludes": [
+          "classifying absent tokens as dead, fraudulent, or worthless"
+        ]
+      },
+      "SECURITY_BLOCKED": {
+        "requires": [
+          "security evidence present AND blocking (mint/freeze/high-risk/manipulation)"
+        ],
+        "excludes": [
+          "missing security treated as blocked"
+        ]
+      },
+      "STALE_DATA": {
+        "requires": [
+          "no PROVIDER_TIMESTAMPED observation",
+          "catalog or pair clocks older than 24h"
+        ]
+      },
+      "LOW_PRIORITY": {
+        "requires": [
+          "evaluated with known values that do not meet other labels"
+        ]
+      }
+    }
+  },
+  "dimensions": {
+    "market_intelligence": [
+      "token_age",
+      "pool_age",
+      "market_cap",
+      "liquidity",
+      "volume_acceleration",
+      "price_momentum",
+      "buy_sell_activity",
+      "market_activity_changes"
+    ],
+    "narrative_intelligence": [
+      "narrative_relevance",
+      "event_freshness",
+      "source_credibility",
+      "independent_corroboration",
+      "emerging_attention"
+    ],
+    "security_intelligence": [
+      "mint_and_freeze_authorities",
+      "holder_concentration",
+      "developer_activity",
+      "liquidity_risks",
+      "manipulation_indicators",
+      "security_completeness",
+      "security_confidence"
+    ],
+    "evidence_intelligence": [
+      "data_freshness",
+      "provider_timestamp_quality",
+      "pool_identity",
+      "missing_critical_evidence",
+      "source_reliability"
+    ]
+  },
+  "missing_policy": "UNKNOWN",
+  "production_scoring_thresholds_unmodified": true,
+  "exceptional": {
+    "required_combination": [
+      "fresh_credible_catalyst",
+      "early_token_discovery",
+      "accelerating_organic_activity",
+      "sufficient_liquidity_evidence",
+      "acceptable_security_evidence",
+      "limited_prior_price_extension",
+      "multiple_independent_supporting_signals"
+    ],
+    "zero_qualified_is_valid": true,
+    "no_daily_quota": true,
+    "no_fabricated_probabilities": true,
+    "no_expected_returns": true,
+    "no_10x_100x_predictions": true
+  },
+  "explainability": [
+    "why_discovered",
+    "why_narrative_may_be_relevant",
+    "supporting_evidence",
+    "contradicting_evidence",
+    "missing_critical_fields",
+    "security_concerns",
+    "additional_observations_required"
+  ],
+  "layers": [
+    "observed_facts",
+    "derived_features",
+    "model_inferences"
+  ],
+  "forward_horizons": [
+    "15m",
+    "1h",
+    "6h",
+    "24h",
+    "7d"
+  ],
+  "look_ahead_bias_prevented": true,
+  "survivorship_bias_prevented": true,
+  "smart_trader_intelligence": {
+    "status": "PREPARED_NOT_COLLECTED",
+    "copy_trading_activated": false,
+    "wallet_histories_collected": false,
+    "future_fields": [
+      "public_wallet_trading_history",
+      "entry_timing",
+      "exit_timing",
+      "position_sizing",
+      "realized_after_cost_returns",
+      "consistency",
+      "losing_trades",
+      "risk_adjusted_performance"
+    ],
+    "learning_goal": "generalizable patterns from successful and unsuccessful traders",
+    "not_activated_in_stage42": true
+  }
+}

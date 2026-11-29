@@ -1,0 +1,26 @@
+{
+  "stage": 46,
+  "status": "AWAITING_LIVE_AUTHORIZATION",
+  "mode": "PAPER_ONLY",
+  "offline": true,
+  "live_http_executed": false,
+  "live_rpc_executed": false,
+  "trading_authorized": false,
+  "orders_placed": false,
+  "copy_trading": false,
+  "catalog_unchanged": true,
+  "prior_evidence": {
+    "stage45_attempt_count": 6,
+    "stage45_status": "RECORDED",
+    "stage43_attempt_count": 4,
+    "stage34_remaining_unspent": true
+  },
+  "prior_evidence_unchanged": true,
+  "stage45_rpc_unchanged": true,
+  "verified_reconstructed_swaps": 0,
+  "profitability": "UNKNOWN",
+  "scheduling_enabled": false,
+  "production_scoring_thresholds_changed": false,
+  "authorization": "AWAITING_LIVE_AUTHORIZATION",
+  "spec_phrase_is_not_authorization": true
+}

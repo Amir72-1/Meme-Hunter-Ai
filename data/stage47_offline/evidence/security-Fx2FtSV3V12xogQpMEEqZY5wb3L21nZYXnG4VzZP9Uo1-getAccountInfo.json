@@ -1,0 +1,1 @@
+{"url": "https://api.mainnet-beta.solana.com", "status": 200, "body": {"jsonrpc": "2.0", "error": {"code": -32602, "message": "`params` should have at least 1 argument(s)"}, "id": 1}}

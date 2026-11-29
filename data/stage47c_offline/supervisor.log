@@ -1,0 +1,1 @@
+{"action": "DO_NOT_RESTART", "reason": "deadline", "findings": [], "restart": false, "restarted": false, "restart_count": 0, "expires_at": "2026-11-29T21:29:41.765812+00:00", "ledger_calls": 47, "deadline_preserved": true, "budget_rows_preserved": true}

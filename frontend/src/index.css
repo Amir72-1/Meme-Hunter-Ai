@@ -1,0 +1,26 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: dark;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  color: #e4e4e7;
+  background:
+    radial-gradient(900px 420px at 8% -8%, rgba(16, 185, 129, 0.12), transparent 42%),
+    radial-gradient(700px 380px at 100% 0%, rgba(16, 185, 129, 0.05), transparent 40%),
+    linear-gradient(180deg, #050607 0%, #0a0c10 48%, #07090d 100%);
+  font-feature-settings: "ss01" on, "tnum" on;
+}
+
+#root {
+  min-height: 100vh;
+}
+
+.mono {
+  font-family: "Cascadia Mono", "Segoe UI Mono", ui-monospace, SFMono-Regular, monospace;
+}

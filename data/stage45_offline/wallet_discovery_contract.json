@@ -1,0 +1,8 @@
+{
+  "genuine_requires": [
+    "GENUINE_PROVIDER",
+    "valid_pubkey",
+    "history_collected"
+  ],
+  "collection_triggered": false
+}

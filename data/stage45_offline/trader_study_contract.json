@@ -1,0 +1,15 @@
+{
+  "stage": 45,
+  "ranking_by_total_profit_alone": false,
+  "automatic_discovery_objective": "identify public traders from provider evidence without customer wallet input",
+  "criteria": {
+    "consistently_profitable": "Closed lots after fees, with sample size and variance. Stage 44 cohort CONSISTENT_PROFITABLE requires repeated positive after-cost results, not one large gain.",
+    "early_entry": "Entry timestamp compared with the verified pool or narrative clock. A first tape print is not an early entry until that clock is known.",
+    "effective_exits": "Partial and full exits, remaining inventory, and whether exits occur before later adverse moves. One sell is not a strategy.",
+    "emerging_narratives": "Repeated early participation across separately verified narrative windows. One pool tape cannot establish this.",
+    "comparison_set": "Keep CONSISTENT_UNPROFITABLE, HIGH_VARIANCE, and INCOMPLETE_COST_BASIS wallets. Do not drop losers.",
+    "suspicious_or_coordinated": "Shared timing, shared funding patterns, and repeated identical routes. Flag as SUSPICIOUS_ACTIVITY for review. Do not copy them."
+  },
+  "current_limit": "The selected address is one observed pool-tape signer. It is not classified as profitable, early, or skilled.",
+  "copy_trading": false
+}

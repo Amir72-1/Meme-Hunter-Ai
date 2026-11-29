@@ -35,10 +35,12 @@ from app.schemas import (
     TokenSecurityHistoryResponse,
     TokenSecurityOut,
 )
-from app.services.control_risk_findings import findings_for_token
+from app.services.control_risk_findings import evaluate_control_findings, findings_for_token
 from app.services.risk_scoring import ClassificationView, classify_measurements
 from app.services.security_scan import latest_assessment, scan_tokens
 from app.services.solana_rpc import SolanaRpcClient
+from app.services.token_intelligence import _latest_rows
+from app.timeutil import utc_now
 
 router = APIRouter(prefix="/api/v1/security", tags=["security"])
 
@@ -57,6 +59,8 @@ async def scan_discovered(
             settings,
             limit=request.limit,
             force=request.force,
+            controlled=request.controlled,
+            max_rpc_attempts=request.max_rpc_attempts,
         )
     return _summary_out(result)
 
@@ -65,6 +69,8 @@ async def scan_discovered(
 async def scan_one_token(
     token_address: str,
     force: bool = Query(default=False),
+    controlled: bool = Query(default=False),
+    max_rpc_attempts: int | None = Query(default=None, ge=1, le=10_000),
     db: Session = Depends(get_db),
     settings: Settings = Depends(get_settings),
 ) -> SecurityScanResponse:
@@ -78,6 +84,8 @@ async def scan_one_token(
             settings,
             token_address=token_address,
             force=force,
+            controlled=controlled,
+            max_rpc_attempts=max_rpc_attempts,
         )
     return _summary_out(result)
 
@@ -180,33 +188,38 @@ def high_risk_tokens(
     offset: int = Query(default=0, ge=0),
 ) -> HighRiskListResponse:
     tokens = list(db.scalars(select(Token)).all())
-    confirmed: list[TokenSecurityOut] = []
-    provisional: list[TokenSecurityOut] = []
+    token_ids = [token.id for token in tokens]
+    latest = _latest_rows(db, TokenRiskAssessment, token_ids, TokenRiskAssessment.scanned_at, TokenRiskAssessment.id)
+    confirmed_rows: list[tuple[Token, TokenRiskAssessment, ClassificationView]] = []
+    provisional_rows: list[tuple[Token, TokenRiskAssessment, ClassificationView]] = []
     for token in tokens:
-        assessment = latest_assessment(db, token.id)
+        assessment = latest.get(token.id)
         if assessment is None:
             continue
         classified = _classify_row(assessment, settings)
         if classified.observed_risk is None or classified.observed_risk < settings.security_high_risk_threshold:
             continue
-        payload = _token_out(db, token, assessment, settings)
         if classified.classification_reliable and classified.risk_score is not None:
-            confirmed.append(payload)
+            confirmed_rows.append((token, assessment, classified))
         else:
-            provisional.append(payload)
-    confirmed.sort(
-        key=lambda item: item.assessment.risk_score if item.assessment and item.assessment.risk_score else 0,
-        reverse=True,
-    )
-    provisional.sort(
-        key=lambda item: item.assessment.observed_risk if item.assessment and item.assessment.observed_risk else 0,
-        reverse=True,
-    )
+            provisional_rows.append((token, assessment, classified))
+    confirmed_rows.sort(key=lambda item: item[2].risk_score or 0, reverse=True)
+    provisional_rows.sort(key=lambda item: item[2].observed_risk or 0, reverse=True)
+    confirmed_page = confirmed_rows[offset : offset + limit]
+    provisional_page = provisional_rows[offset : offset + limit]
+    page_ids = [token.id for token, _, _ in confirmed_page + provisional_page]
+    extras = _high_risk_extras(db, page_ids)
     return HighRiskListResponse(
-        items=confirmed[offset : offset + limit],
-        provisional=provisional[offset : offset + limit],
-        total=len(confirmed),
-        provisional_total=len(provisional),
+        items=[
+            _token_out(db, token, assessment, settings, extras=extras.get(token.id))
+            for token, assessment, _ in confirmed_page
+        ],
+        provisional=[
+            _token_out(db, token, assessment, settings, extras=extras.get(token.id))
+            for token, assessment, _ in provisional_page
+        ],
+        total=len(confirmed_rows),
+        provisional_total=len(provisional_rows),
         limit=limit,
         offset=offset,
     )
@@ -214,11 +227,11 @@ def high_risk_tokens(
 
 @router.get("/summary", response_model=SecuritySummaryResponse)
 def security_summary(db: Session = Depends(get_db), settings: Settings = Depends(get_settings)) -> SecuritySummaryResponse:
-    tokens = list(db.scalars(select(Token)).all())
+    token_ids = list(db.scalars(select(Token.id)).all())
+    latest = _latest_rows(db, TokenRiskAssessment, token_ids, TokenRiskAssessment.scanned_at, TokenRiskAssessment.id)
     assessed = insufficient = low_confidence = high = lower = moderate = 0
     last_at = None
-    for token in tokens:
-        assessment = latest_assessment(db, token.id)
+    for assessment in latest.values():
         if assessment is None:
             continue
         assessed += 1
@@ -255,6 +268,8 @@ def security_summary(db: Session = Depends(get_db), settings: Settings = Depends
 
 
 def _summary_out(result) -> SecurityScanResponse:
+    accounting = getattr(result, "rpc_accounting", None)
+    methods = accounting.methods if accounting is not None else {}
     return SecurityScanResponse(
         status=result.status,
         tokens_considered=result.tokens_considered,
@@ -265,42 +280,100 @@ def _summary_out(result) -> SecurityScanResponse:
         errors=result.errors,
         started_at=result.started_at,
         finished_at=result.finished_at,
+        controlled=bool(getattr(result, "controlled", False)),
+        max_rpc_attempts=getattr(result, "max_rpc_attempts", None),
+        rpc_attempts=int(getattr(result, "rpc_calls", 0) or 0),
+        rpc_successes=int(getattr(result, "rpc_successes", 0) or 0),
+        rpc_http_429=int(getattr(result, "rpc_http_429", 0) or 0),
+        rpc_retries=int(getattr(result, "rpc_retries", 0) or 0),
+        stop_reason=getattr(result, "stop_reason", None),
+        stop_token=getattr(result, "stop_token", None),
+        tokens_skipped_after_stop=int(getattr(result, "tokens_skipped_after_stop", 0) or 0),
+        methods={name: dict(values) for name, values in methods.items()},
     )
+
+
+def _high_risk_extras(db: Session, token_ids: list[int]) -> dict[int, dict]:
+    if not token_ids:
+        return {}
+    security = _latest_rows(db, TokenSecurityScan, token_ids, TokenSecurityScan.scanned_at, TokenSecurityScan.id)
+    holders = _latest_rows(db, HolderAnalysis, token_ids, HolderAnalysis.scanned_at, HolderAnalysis.id)
+    liquidity = _latest_rows(
+        db, LiquidityAnalysisRecord, token_ids, LiquidityAnalysisRecord.scanned_at, LiquidityAnalysisRecord.id
+    )
+    wallet = _latest_rows(db, WalletActivity, token_ids, WalletActivity.scanned_at, WalletActivity.id)
+    t22 = _latest_rows(
+        db,
+        Token2022ExtensionObservation,
+        token_ids,
+        Token2022ExtensionObservation.recorded_at,
+        Token2022ExtensionObservation.id,
+    )
+    now = utc_now()
+    bundled: dict[int, dict] = {}
+    for token_id in token_ids:
+        bundled[token_id] = {
+            "security": security.get(token_id),
+            "holders": holders.get(token_id),
+            "liquidity": liquidity.get(token_id),
+            "wallet": wallet.get(token_id),
+            "t22": t22.get(token_id),
+            "findings_time": now,
+        }
+    return bundled
 
 
 def _token_out(
-    db: Session, token: Token, assessment: TokenRiskAssessment, settings: Settings
+    db: Session,
+    token: Token,
+    assessment: TokenRiskAssessment,
+    settings: Settings,
+    extras: dict | None = None,
 ) -> TokenSecurityOut:
-    security = db.scalar(
-        select(TokenSecurityScan)
-        .where(TokenSecurityScan.token_id == token.id)
-        .order_by(TokenSecurityScan.scanned_at.desc())
-        .limit(1)
-    )
-    holders = db.scalar(
-        select(HolderAnalysis)
-        .where(HolderAnalysis.token_id == token.id)
-        .order_by(HolderAnalysis.scanned_at.desc())
-        .limit(1)
-    )
-    liquidity = db.scalar(
-        select(LiquidityAnalysisRecord)
-        .where(LiquidityAnalysisRecord.token_id == token.id)
-        .order_by(LiquidityAnalysisRecord.scanned_at.desc())
-        .limit(1)
-    )
-    wallet = db.scalar(
-        select(WalletActivity)
-        .where(WalletActivity.token_id == token.id)
-        .order_by(WalletActivity.scanned_at.desc())
-        .limit(1)
-    )
-    t22 = db.scalar(
-        select(Token2022ExtensionObservation)
-        .where(Token2022ExtensionObservation.token_id == token.id)
-        .order_by(Token2022ExtensionObservation.id.desc())
-        .limit(1)
-    )
+    if extras is None:
+        security = db.scalar(
+            select(TokenSecurityScan)
+            .where(TokenSecurityScan.token_id == token.id)
+            .order_by(TokenSecurityScan.scanned_at.desc())
+            .limit(1)
+        )
+        holders = db.scalar(
+            select(HolderAnalysis)
+            .where(HolderAnalysis.token_id == token.id)
+            .order_by(HolderAnalysis.scanned_at.desc())
+            .limit(1)
+        )
+        liquidity = db.scalar(
+            select(LiquidityAnalysisRecord)
+            .where(LiquidityAnalysisRecord.token_id == token.id)
+            .order_by(LiquidityAnalysisRecord.scanned_at.desc())
+            .limit(1)
+        )
+        wallet = db.scalar(
+            select(WalletActivity)
+            .where(WalletActivity.token_id == token.id)
+            .order_by(WalletActivity.scanned_at.desc())
+            .limit(1)
+        )
+        t22 = db.scalar(
+            select(Token2022ExtensionObservation)
+            .where(Token2022ExtensionObservation.token_id == token.id)
+            .order_by(Token2022ExtensionObservation.id.desc())
+            .limit(1)
+        )
+        findings = findings_for_token(db, token).findings
+    else:
+        security = extras.get("security")
+        holders = extras.get("holders")
+        liquidity = extras.get("liquidity")
+        wallet = extras.get("wallet")
+        t22 = extras.get("t22")
+        findings = evaluate_control_findings(
+            token.token_address,
+            t22_observation=t22,
+            security_scan=security,
+            signal_time=extras.get("findings_time") or utc_now(),
+        )
     t22_types: list[str] = []
     if t22 is not None and t22.extension_types_json:
         try:
@@ -326,7 +399,7 @@ def _token_out(
         token_2022_inspection_status=t22.inspection_status if t22 else None,
         token_2022_extension_types=t22_types,
         token_2022_parser_complete=None if t22 is None else bool(t22.parser_complete),
-        control_findings=[_finding_out(item) for item in findings_for_token(db, token).findings],
+        control_findings=[_finding_out(item) for item in findings],
         observed_at=security.observed_at if security else assessment.observed_at,
         recorded_at=security.recorded_at if security else assessment.recorded_at,
         slot=security.slot if security else assessment.slot,

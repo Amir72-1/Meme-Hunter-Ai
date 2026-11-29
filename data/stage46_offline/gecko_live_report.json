@@ -1,0 +1,1010 @@
+{
+  "stage": 46,
+  "version": "stage46-gecko-v2",
+  "status": "COLLECTED",
+  "mode": "PAPER_ONLY",
+  "live_http_executed": true,
+  "live_rpc_executed": true,
+  "trading_authorized": false,
+  "automatic_orders": false,
+  "order_placed": false,
+  "production_db_writes": false,
+  "manifest_sha256": "be4fd63208e44f17a9df7612158034596f922f358eebaa3c995889e4cba060ab",
+  "attempt_count": 14,
+  "max_attempts": 14,
+  "stopped": null,
+  "genuine_new_pools_collected": 20,
+  "selected_count": 5,
+  "rejected_count": 15,
+  "selection_uses_future_price": false,
+  "rejected_retained_for_evaluation": true,
+  "selected": [
+    {
+      "pool_address": "9kD314eyrd8cKGWV1Rs7YvnPzJyoHAr5ngL59in4XX71",
+      "base_token_mint": "Hzi8intQP9nN6a39oFxNgoxK73gD4B4JiETSTrVpump",
+      "quote_token_mint": "So11111111111111111111111111111111111111112",
+      "token_name": "beer",
+      "token_symbol": "beer",
+      "pool_created_at": "2026-11-26T17:43:06Z",
+      "token_created_at": "UNKNOWN"
+    },
+    {
+      "pool_address": "573ecAdFYkAsLsoH9eJZre4FsDZHtMCjxQHVRuZ1Xox1",
+      "base_token_mint": "2E2m3P6rrTKNxzNmohGzguxnH5fSgDKv4wkagowYpump",
+      "quote_token_mint": "So11111111111111111111111111111111111111112",
+      "token_name": "shitcoin",
+      "token_symbol": "SHI",
+      "pool_created_at": "2026-11-26T17:43:07Z",
+      "token_created_at": "UNKNOWN"
+    },
+    {
+      "pool_address": "5dUvvAngWE4MzhS1ujYP8n5KN4eP9nBVKBTToRUcqLVk",
+      "base_token_mint": "4Wh9iQDNYcBNQfAw3YxcoAxyqQGiVMDU5KrwEZigpump",
+      "quote_token_mint": "So11111111111111111111111111111111111111112",
+      "token_name": "GROK",
+      "token_symbol": "GROK",
+      "pool_created_at": "2026-11-26T17:43:07Z",
+      "token_created_at": "UNKNOWN"
+    },
+    {
+      "pool_address": "8VBTt5vmsFGtjrAjPtJBeJbNNDaJvjoxjCsCRriymcUN",
+      "base_token_mint": "6J7hqPjECtVeXkWTB3GzCNwMxtZu3nCYw2HUpf7spump",
+      "quote_token_mint": "So11111111111111111111111111111111111111112",
+      "token_name": "NEURAL NETWORK",
+      "token_symbol": "NN",
+      "pool_created_at": "2026-11-26T17:43:10Z",
+      "token_created_at": "UNKNOWN"
+    },
+    {
+      "pool_address": "D5NSevzo9NaEM7iego5nY2XQDJR8HZ6kyQ2svCV3s452",
+      "base_token_mint": "7yQgePNGu4r8cweiWcnj1QJKKHjkSzqShWyaxTNUpump",
+      "quote_token_mint": "So11111111111111111111111111111111111111112",
+      "token_name": "PlayStation 5",
+      "token_symbol": "PS5",
+      "pool_created_at": "2026-11-26T17:43:14Z",
+      "token_created_at": "UNKNOWN"
+    }
+  ],
+  "decisions": [
+    {
+      "evidence": {
+        "security_blocked": false,
+        "missing": [
+          "security"
+        ],
+        "observations": 4,
+        "qualified": false,
+        "price_change_percentage": {
+          "m5": 0.0,
+          "m15": 0.0,
+          "m30": 0.0,
+          "h1": 0.0,
+          "h6": 96.804,
+          "h24": 96.804
+        }
+      },
+      "order_placed": false,
+      "trading_authorized": false,
+      "score_is_not_probability": true,
+      "decision": "REQUEST_MORE_EVIDENCE",
+      "reason": "missing_critical_evidence",
+      "pool_address": "9kD314eyrd8cKGWV1Rs7YvnPzJyoHAr5ngL59in4XX71",
+      "rejection_reasons": [],
+      "uses_future_price": false,
+      "narrative": {
+        "pool_address": "9kD314eyrd8cKGWV1Rs7YvnPzJyoHAr5ngL59in4XX71",
+        "relations": [],
+        "historical_name_match_is_not_sufficient": true,
+        "prospective_monitoring": true,
+        "official_affiliation": false
+      }
+    },
+    {
+      "evidence": {
+        "security_blocked": false,
+        "missing": [
+          "security"
+        ],
+        "observations": 4,
+        "qualified": false,
+        "price_change_percentage": {
+          "m5": 0.0,
+          "m15": 0.0,
+          "m30": 0.0,
+          "h1": 0.0,
+          "h6": -58.07,
+          "h24": -58.07
+        }
+      },
+      "order_placed": false,
+      "trading_authorized": false,
+      "score_is_not_probability": true,
+      "decision": "REQUEST_MORE_EVIDENCE",
+      "reason": "missing_critical_evidence",
+      "pool_address": "573ecAdFYkAsLsoH9eJZre4FsDZHtMCjxQHVRuZ1Xox1",
+      "rejection_reasons": [],
+      "uses_future_price": false,
+      "narrative": {
+        "pool_address": "573ecAdFYkAsLsoH9eJZre4FsDZHtMCjxQHVRuZ1Xox1",
+        "relations": [],
+        "historical_name_match_is_not_sufficient": true,
+        "prospective_monitoring": true,
+        "official_affiliation": false
+      }
+    },
+    {
+      "evidence": {
+        "security_blocked": false,
+        "missing": [
+          "security"
+        ],
+        "observations": 4,
+        "qualified": false,
+        "price_change_percentage": {
+          "m5": 0.0,
+          "m15": 0.0,
+          "m30": 0.0,
+          "h1": 0.0,
+          "h6": -99.623,
+          "h24": -99.623
+        }
+      },
+      "order_placed": false,
+      "trading_authorized": false,
+      "score_is_not_probability": true,
+      "decision": "REQUEST_MORE_EVIDENCE",
+      "reason": "missing_critical_evidence",
+      "pool_address": "5dUvvAngWE4MzhS1ujYP8n5KN4eP9nBVKBTToRUcqLVk",
+      "rejection_reasons": [],
+      "uses_future_price": false,
+      "narrative": {
+        "pool_address": "5dUvvAngWE4MzhS1ujYP8n5KN4eP9nBVKBTToRUcqLVk",
+        "relations": [],
+        "historical_name_match_is_not_sufficient": true,
+        "prospective_monitoring": true,
+        "official_affiliation": false
+      }
+    },
+    {
+      "evidence": {
+        "security_blocked": false,
+        "missing": [
+          "security"
+        ],
+        "observations": 4,
+        "qualified": false,
+        "price_change_percentage": {
+          "m5": 0.0,
+          "m15": 0.0,
+          "m30": 0.0,
+          "h1": -60.444,
+          "h6": -98.609,
+          "h24": -98.609
+        }
+      },
+      "order_placed": false,
+      "trading_authorized": false,
+      "score_is_not_probability": true,
+      "decision": "REQUEST_MORE_EVIDENCE",
+      "reason": "missing_critical_evidence",
+      "pool_address": "8VBTt5vmsFGtjrAjPtJBeJbNNDaJvjoxjCsCRriymcUN",
+      "rejection_reasons": [],
+      "uses_future_price": false,
+      "narrative": {
+        "pool_address": "8VBTt5vmsFGtjrAjPtJBeJbNNDaJvjoxjCsCRriymcUN",
+        "relations": [],
+        "historical_name_match_is_not_sufficient": true,
+        "prospective_monitoring": true,
+        "official_affiliation": false
+      }
+    },
+    {
+      "evidence": {
+        "security_blocked": false,
+        "missing": [
+          "security"
+        ],
+        "observations": 4,
+        "qualified": false,
+        "price_change_percentage": {
+          "m5": 0.0,
+          "m15": 0.0,
+          "m30": 0.0,
+          "h1": -15.106,
+          "h6": -99.735,
+          "h24": -99.735
+        }
+      },
+      "order_placed": false,
+      "trading_authorized": false,
+      "score_is_not_probability": true,
+      "decision": "REQUEST_MORE_EVIDENCE",
+      "reason": "missing_critical_evidence",
+      "pool_address": "D5NSevzo9NaEM7iego5nY2XQDJR8HZ6kyQ2svCV3s452",
+      "rejection_reasons": [],
+      "uses_future_price": false,
+      "narrative": {
+        "pool_address": "D5NSevzo9NaEM7iego5nY2XQDJR8HZ6kyQ2svCV3s452",
+        "relations": [],
+        "historical_name_match_is_not_sufficient": true,
+        "prospective_monitoring": true,
+        "official_affiliation": false
+      }
+    },
+    {
+      "evidence": {
+        "security_blocked": false,
+        "missing": [
+          "security"
+        ],
+        "observations": 1,
+        "qualified": false,
+        "price_change_percentage": {
+          "m5": 24.461,
+          "m15": 24.461,
+          "m30": 24.461,
+          "h1": 24.461,
+          "h6": 24.461,
+          "h24": 24.461
+        }
+      },
+      "order_placed": false,
+      "trading_authorized": false,
+      "score_is_not_probability": true,
+      "decision": "REQUEST_MORE_EVIDENCE",
+      "reason": "missing_critical_evidence",
+      "pool_address": "CvGVVQqgmUsfgbA7qwCQQY8U4JHi63TUpLTWCz85x191",
+      "rejection_reasons": [
+        "quote_not_wsol_or_usdc"
+      ],
+      "uses_future_price": false,
+      "narrative": {
+        "pool_address": "CvGVVQqgmUsfgbA7qwCQQY8U4JHi63TUpLTWCz85x191",
+        "relations": [],
+        "historical_name_match_is_not_sufficient": true,
+        "prospective_monitoring": true,
+        "official_affiliation": false
+      }
+    },
+    {
+      "evidence": {
+        "security_blocked": false,
+        "missing": [
+          "security"
+        ],
+        "observations": 1,
+        "qualified": false,
+        "price_change_percentage": {
+          "m5": 0.0,
+          "m15": 0.0,
+          "m30": 0.0,
+          "h1": 0.0,
+          "h6": 0.0,
+          "h24": 0.0
+        }
+      },
+      "order_placed": false,
+      "trading_authorized": false,
+      "score_is_not_probability": true,
+      "decision": "REQUEST_MORE_EVIDENCE",
+      "reason": "missing_critical_evidence",
+      "pool_address": "4zkBZdTaTsSmZBYihmcxGtmXbkfbsRGWWvfm3t8AHbK9",
+      "rejection_reasons": [
+        "quote_not_wsol_or_usdc"
+      ],
+      "uses_future_price": false,
+      "narrative": {
+        "pool_address": "4zkBZdTaTsSmZBYihmcxGtmXbkfbsRGWWvfm3t8AHbK9",
+        "relations": [],
+        "historical_name_match_is_not_sufficient": true,
+        "prospective_monitoring": true,
+        "official_affiliation": false
+      }
+    },
+    {
+      "evidence": {
+        "security_blocked": false,
+        "missing": [
+          "security"
+        ],
+        "observations": 1,
+        "qualified": false,
+        "price_change_percentage": {
+          "m5": 0.0,
+          "m15": 0.0,
+          "m30": 0.0,
+          "h1": 0.0,
+          "h6": 0.0,
+          "h24": 0.0
+        }
+      },
+      "order_placed": false,
+      "trading_authorized": false,
+      "score_is_not_probability": true,
+      "decision": "REQUEST_MORE_EVIDENCE",
+      "reason": "missing_critical_evidence",
+      "pool_address": "FDcWNAijW5AyGSqYG3UhKHJhqKvTELbvUnVQDAEuT9Ub",
+      "rejection_reasons": [
+        "quote_not_wsol_or_usdc"
+      ],
+      "uses_future_price": false,
+      "narrative": {
+        "pool_address": "FDcWNAijW5AyGSqYG3UhKHJhqKvTELbvUnVQDAEuT9Ub",
+        "relations": [],
+        "historical_name_match_is_not_sufficient": true,
+        "prospective_monitoring": true,
+        "official_affiliation": false
+      }
+    },
+    {
+      "evidence": {
+        "security_blocked": false,
+        "missing": [
+          "security"
+        ],
+        "observations": 1,
+        "qualified": false,
+        "price_change_percentage": {
+          "m5": -1.725,
+          "m15": -1.725,
+          "m30": -1.725,
+          "h1": -1.725,
+          "h6": -1.725,
+          "h24": -1.725
+        }
+      },
+      "order_placed": false,
+      "trading_authorized": false,
+      "score_is_not_probability": true,
+      "decision": "REQUEST_MORE_EVIDENCE",
+      "reason": "missing_critical_evidence",
+      "pool_address": "FuSSQknxx5p3G2rgTBxmmAEhEeZ8DFGuFp4pLMB13MHq",
+      "rejection_reasons": [
+        "quote_not_wsol_or_usdc"
+      ],
+      "uses_future_price": false,
+      "narrative": {
+        "pool_address": "FuSSQknxx5p3G2rgTBxmmAEhEeZ8DFGuFp4pLMB13MHq",
+        "relations": [],
+        "historical_name_match_is_not_sufficient": true,
+        "prospective_monitoring": true,
+        "official_affiliation": false
+      }
+    },
+    {
+      "evidence": {
+        "security_blocked": false,
+        "missing": [
+          "security"
+        ],
+        "observations": 1,
+        "qualified": false,
+        "price_change_percentage": {
+          "m5": 0.0,
+          "m15": 0.0,
+          "m30": 0.0,
+          "h1": 0.0,
+          "h6": 0.0,
+          "h24": 0.0
+        }
+      },
+      "order_placed": false,
+      "trading_authorized": false,
+      "score_is_not_probability": true,
+      "decision": "REQUEST_MORE_EVIDENCE",
+      "reason": "missing_critical_evidence",
+      "pool_address": "5aHHUyCMJ62EDHSQ4ciKSEUvnB8LYToKpvDNRe7JhgHv",
+      "rejection_reasons": [
+        "quote_not_wsol_or_usdc"
+      ],
+      "uses_future_price": false,
+      "narrative": {
+        "pool_address": "5aHHUyCMJ62EDHSQ4ciKSEUvnB8LYToKpvDNRe7JhgHv",
+        "relations": [],
+        "historical_name_match_is_not_sufficient": true,
+        "prospective_monitoring": true,
+        "official_affiliation": false
+      }
+    },
+    {
+      "evidence": {
+        "security_blocked": false,
+        "missing": [
+          "security"
+        ],
+        "observations": 1,
+        "qualified": false,
+        "price_change_percentage": {
+          "m5": 0.144,
+          "m15": 0.144,
+          "m30": 0.144,
+          "h1": 0.144,
+          "h6": 0.144,
+          "h24": 0.144
+        }
+      },
+      "order_placed": false,
+      "trading_authorized": false,
+      "score_is_not_probability": true,
+      "decision": "REQUEST_MORE_EVIDENCE",
+      "reason": "missing_critical_evidence",
+      "pool_address": "6iPp3YkvoJxrB5hMv9wRjVKhse2CyJuoQfsF872rdD22",
+      "rejection_reasons": [
+        "quote_not_wsol_or_usdc"
+      ],
+      "uses_future_price": false,
+      "narrative": {
+        "pool_address": "6iPp3YkvoJxrB5hMv9wRjVKhse2CyJuoQfsF872rdD22",
+        "relations": [],
+        "historical_name_match_is_not_sufficient": true,
+        "prospective_monitoring": true,
+        "official_affiliation": false
+      }
+    },
+    {
+      "evidence": {
+        "security_blocked": false,
+        "missing": [
+          "security"
+        ],
+        "observations": 1,
+        "qualified": false,
+        "price_change_percentage": {
+          "m5": 0.182,
+          "m15": 0.182,
+          "m30": 0.182,
+          "h1": 0.182,
+          "h6": 0.182,
+          "h24": 0.182
+        }
+      },
+      "order_placed": false,
+      "trading_authorized": false,
+      "score_is_not_probability": true,
+      "decision": "REQUEST_MORE_EVIDENCE",
+      "reason": "missing_critical_evidence",
+      "pool_address": "7pHBLMW2KV85QUCTBu4wW4mYob44drq2AehS4dVECKzD",
+      "rejection_reasons": [
+        "quote_not_wsol_or_usdc"
+      ],
+      "uses_future_price": false,
+      "narrative": {
+        "pool_address": "7pHBLMW2KV85QUCTBu4wW4mYob44drq2AehS4dVECKzD",
+        "relations": [],
+        "historical_name_match_is_not_sufficient": true,
+        "prospective_monitoring": true,
+        "official_affiliation": false
+      }
+    },
+    {
+      "evidence": {
+        "security_blocked": false,
+        "missing": [
+          "security"
+        ],
+        "observations": 1,
+        "qualified": false,
+        "price_change_percentage": {
+          "m5": 138.266,
+          "m15": 138.266,
+          "m30": 138.266,
+          "h1": 138.266,
+          "h6": 138.266,
+          "h24": 138.266
+        }
+      },
+      "order_placed": false,
+      "trading_authorized": false,
+      "score_is_not_probability": true,
+      "decision": "REQUEST_MORE_EVIDENCE",
+      "reason": "missing_critical_evidence",
+      "pool_address": "GMonzGe85Bx3n1BabAsJd7mJS1U7UeotX2KjenK5AFbC",
+      "rejection_reasons": [
+        "beyond_candidate_cap"
+      ],
+      "uses_future_price": false,
+      "narrative": {
+        "pool_address": "GMonzGe85Bx3n1BabAsJd7mJS1U7UeotX2KjenK5AFbC",
+        "relations": [],
+        "historical_name_match_is_not_sufficient": true,
+        "prospective_monitoring": true,
+        "official_affiliation": false
+      }
+    },
+    {
+      "evidence": {
+        "security_blocked": false,
+        "missing": [
+          "security"
+        ],
+        "observations": 1,
+        "qualified": false,
+        "price_change_percentage": {
+          "m5": -8.954,
+          "m15": -8.954,
+          "m30": -8.954,
+          "h1": -8.954,
+          "h6": -8.954,
+          "h24": -8.954
+        }
+      },
+      "order_placed": false,
+      "trading_authorized": false,
+      "score_is_not_probability": true,
+      "decision": "REQUEST_MORE_EVIDENCE",
+      "reason": "missing_critical_evidence",
+      "pool_address": "9pwegnAkHbkY3cKYmqnt4tmiwoKkmhvenTC1K9oSpS99",
+      "rejection_reasons": [
+        "beyond_candidate_cap"
+      ],
+      "uses_future_price": false,
+      "narrative": {
+        "pool_address": "9pwegnAkHbkY3cKYmqnt4tmiwoKkmhvenTC1K9oSpS99",
+        "relations": [],
+        "historical_name_match_is_not_sufficient": true,
+        "prospective_monitoring": true,
+        "official_affiliation": false
+      }
+    },
+    {
+      "evidence": {
+        "security_blocked": false,
+        "missing": [
+          "security"
+        ],
+        "observations": 1,
+        "qualified": false,
+        "price_change_percentage": {
+          "m5": 280.011,
+          "m15": 280.011,
+          "m30": 280.011,
+          "h1": 280.011,
+          "h6": 280.011,
+          "h24": 280.011
+        }
+      },
+      "order_placed": false,
+      "trading_authorized": false,
+      "score_is_not_probability": true,
+      "decision": "REQUEST_MORE_EVIDENCE",
+      "reason": "missing_critical_evidence",
+      "pool_address": "G4AvVwpguz1rxBuTphhDckX2cHokKKzCj9no3tr9pG72",
+      "rejection_reasons": [
+        "beyond_candidate_cap"
+      ],
+      "uses_future_price": false,
+      "narrative": {
+        "pool_address": "G4AvVwpguz1rxBuTphhDckX2cHokKKzCj9no3tr9pG72",
+        "relations": [],
+        "historical_name_match_is_not_sufficient": true,
+        "prospective_monitoring": true,
+        "official_affiliation": false
+      }
+    },
+    {
+      "evidence": {
+        "security_blocked": false,
+        "missing": [
+          "security"
+        ],
+        "observations": 1,
+        "qualified": false,
+        "price_change_percentage": {
+          "m5": 0.338,
+          "m15": 0.338,
+          "m30": 0.338,
+          "h1": 0.338,
+          "h6": 0.338,
+          "h24": 0.338
+        }
+      },
+      "order_placed": false,
+      "trading_authorized": false,
+      "score_is_not_probability": true,
+      "decision": "REQUEST_MORE_EVIDENCE",
+      "reason": "missing_critical_evidence",
+      "pool_address": "7a4DVr6M6kmsfuXtpaHWnESDqftx4sU2wyXZYsTG9Ume",
+      "rejection_reasons": [
+        "beyond_candidate_cap"
+      ],
+      "uses_future_price": false,
+      "narrative": {
+        "pool_address": "7a4DVr6M6kmsfuXtpaHWnESDqftx4sU2wyXZYsTG9Ume",
+        "relations": [],
+        "historical_name_match_is_not_sufficient": true,
+        "prospective_monitoring": true,
+        "official_affiliation": false
+      }
+    },
+    {
+      "evidence": {
+        "security_blocked": false,
+        "missing": [
+          "security"
+        ],
+        "observations": 1,
+        "qualified": false,
+        "price_change_percentage": {
+          "m5": 0.0,
+          "m15": 0.0,
+          "m30": 0.0,
+          "h1": 0.0,
+          "h6": 0.0,
+          "h24": 0.0
+        }
+      },
+      "order_placed": false,
+      "trading_authorized": false,
+      "score_is_not_probability": true,
+      "decision": "REQUEST_MORE_EVIDENCE",
+      "reason": "missing_critical_evidence",
+      "pool_address": "EVArZh8DNo2kU5N2HNJirgMpuhLYQqgNdSEBcJTtsvB1",
+      "rejection_reasons": [
+        "beyond_candidate_cap"
+      ],
+      "uses_future_price": false,
+      "narrative": {
+        "pool_address": "EVArZh8DNo2kU5N2HNJirgMpuhLYQqgNdSEBcJTtsvB1",
+        "relations": [],
+        "historical_name_match_is_not_sufficient": true,
+        "prospective_monitoring": true,
+        "official_affiliation": false
+      }
+    },
+    {
+      "evidence": {
+        "security_blocked": false,
+        "missing": [
+          "security"
+        ],
+        "observations": 1,
+        "qualified": false,
+        "price_change_percentage": {
+          "m5": 0.0,
+          "m15": 0.0,
+          "m30": 0.0,
+          "h1": 0.0,
+          "h6": 0.0,
+          "h24": 0.0
+        }
+      },
+      "order_placed": false,
+      "trading_authorized": false,
+      "score_is_not_probability": true,
+      "decision": "REQUEST_MORE_EVIDENCE",
+      "reason": "missing_critical_evidence",
+      "pool_address": "GojdevigXsTwyw1xQpvFQEopGnzXskt9vTRa74pcpgpF",
+      "rejection_reasons": [
+        "beyond_candidate_cap"
+      ],
+      "uses_future_price": false,
+      "narrative": {
+        "pool_address": "GojdevigXsTwyw1xQpvFQEopGnzXskt9vTRa74pcpgpF",
+        "relations": [],
+        "historical_name_match_is_not_sufficient": true,
+        "prospective_monitoring": true,
+        "official_affiliation": false
+      }
+    },
+    {
+      "evidence": {
+        "security_blocked": false,
+        "missing": [
+          "security"
+        ],
+        "observations": 1,
+        "qualified": false,
+        "price_change_percentage": {
+          "m5": 9.924,
+          "m15": 9.924,
+          "m30": 9.924,
+          "h1": 9.924,
+          "h6": 9.924,
+          "h24": 9.924
+        }
+      },
+      "order_placed": false,
+      "trading_authorized": false,
+      "score_is_not_probability": true,
+      "decision": "REQUEST_MORE_EVIDENCE",
+      "reason": "missing_critical_evidence",
+      "pool_address": "4C4AgjpYB4oLxfffB12Zp3PPQRKGmuaJs3d3Da3ykSnD",
+      "rejection_reasons": [
+        "beyond_candidate_cap"
+      ],
+      "uses_future_price": false,
+      "narrative": {
+        "pool_address": "4C4AgjpYB4oLxfffB12Zp3PPQRKGmuaJs3d3Da3ykSnD",
+        "relations": [],
+        "historical_name_match_is_not_sufficient": true,
+        "prospective_monitoring": true,
+        "official_affiliation": false
+      }
+    },
+    {
+      "evidence": {
+        "security_blocked": false,
+        "missing": [
+          "security"
+        ],
+        "observations": 1,
+        "qualified": false,
+        "price_change_percentage": {
+          "m5": 262.683,
+          "m15": 262.683,
+          "m30": 262.683,
+          "h1": 262.683,
+          "h6": 262.683,
+          "h24": 262.683
+        }
+      },
+      "order_placed": false,
+      "trading_authorized": false,
+      "score_is_not_probability": true,
+      "decision": "REQUEST_MORE_EVIDENCE",
+      "reason": "missing_critical_evidence",
+      "pool_address": "Bx8kZwXirFbqevSepfQLhrZAQPhhPmUVvxT38ofjWdvP",
+      "rejection_reasons": [
+        "beyond_candidate_cap"
+      ],
+      "uses_future_price": false,
+      "narrative": {
+        "pool_address": "Bx8kZwXirFbqevSepfQLhrZAQPhhPmUVvxT38ofjWdvP",
+        "relations": [],
+        "historical_name_match_is_not_sufficient": true,
+        "prospective_monitoring": true,
+        "official_affiliation": false
+      }
+    }
+  ],
+  "comparisons": [
+    {
+      "pool_address": "9kD314eyrd8cKGWV1Rs7YvnPzJyoHAr5ngL59in4XX71",
+      "identity": "STABLE",
+      "price_delta": 0.0,
+      "liquidity_delta": 0.0,
+      "rolling_h1_volume_difference": 0.0,
+      "interval_volume_usd": "UNKNOWN",
+      "rolling_window_is_not_interval_volume": true,
+      "buyers_h1_delta": 0.0,
+      "sellers_h1_delta": 0.0,
+      "buys_h1_delta": 0.0,
+      "sells_h1_delta": 0.0,
+      "provider_observed_at": "UNKNOWN",
+      "retrieved_at": "2026-11-26T17:50:06.162678+00:00",
+      "call_id": "G2"
+    },
+    {
+      "pool_address": "573ecAdFYkAsLsoH9eJZre4FsDZHtMCjxQHVRuZ1Xox1",
+      "identity": "STABLE",
+      "price_delta": 0.0,
+      "liquidity_delta": 0.0,
+      "rolling_h1_volume_difference": 0.0,
+      "interval_volume_usd": "UNKNOWN",
+      "rolling_window_is_not_interval_volume": true,
+      "buyers_h1_delta": 0.0,
+      "sellers_h1_delta": 0.0,
+      "buys_h1_delta": 0.0,
+      "sells_h1_delta": 0.0,
+      "provider_observed_at": "UNKNOWN",
+      "retrieved_at": "2026-11-26T17:50:06.162678+00:00",
+      "call_id": "G2"
+    },
+    {
+      "pool_address": "5dUvvAngWE4MzhS1ujYP8n5KN4eP9nBVKBTToRUcqLVk",
+      "identity": "STABLE",
+      "price_delta": -1.6861700496769427e-09,
+      "liquidity_delta": -1.4857999999999993,
+      "rolling_h1_volume_difference": 1.2961530302000028,
+      "interval_volume_usd": "UNKNOWN",
+      "rolling_window_is_not_interval_volume": true,
+      "buyers_h1_delta": 0.0,
+      "sellers_h1_delta": 2.0,
+      "buys_h1_delta": 0.0,
+      "sells_h1_delta": 4.0,
+      "provider_observed_at": "UNKNOWN",
+      "retrieved_at": "2026-11-26T17:50:06.162678+00:00",
+      "call_id": "G2"
+    },
+    {
+      "pool_address": "8VBTt5vmsFGtjrAjPtJBeJbNNDaJvjoxjCsCRriymcUN",
+      "identity": "STABLE",
+      "price_delta": -2.8530661606846346e-07,
+      "liquidity_delta": -236.8709,
+      "rolling_h1_volume_difference": 162.39198479259997,
+      "interval_volume_usd": "UNKNOWN",
+      "rolling_window_is_not_interval_volume": true,
+      "buyers_h1_delta": 6.0,
+      "sellers_h1_delta": 6.0,
+      "buys_h1_delta": 146.0,
+      "sells_h1_delta": 95.0,
+      "provider_observed_at": "UNKNOWN",
+      "retrieved_at": "2026-11-26T17:50:06.162678+00:00",
+      "call_id": "G2"
+    },
+    {
+      "pool_address": "D5NSevzo9NaEM7iego5nY2XQDJR8HZ6kyQ2svCV3s452",
+      "identity": "STABLE",
+      "price_delta": -5.122097887066904e-08,
+      "liquidity_delta": -53.37179999999999,
+      "rolling_h1_volume_difference": 33.97704771869999,
+      "interval_volume_usd": "UNKNOWN",
+      "rolling_window_is_not_interval_volume": true,
+      "buyers_h1_delta": 2.0,
+      "sellers_h1_delta": 5.0,
+      "buys_h1_delta": 17.0,
+      "sells_h1_delta": 24.0,
+      "provider_observed_at": "UNKNOWN",
+      "retrieved_at": "2026-11-26T17:50:06.162678+00:00",
+      "call_id": "G2"
+    },
+    {
+      "pool_address": "9kD314eyrd8cKGWV1Rs7YvnPzJyoHAr5ngL59in4XX71",
+      "identity": "STABLE",
+      "price_delta": 0.0,
+      "liquidity_delta": 4.680000000000291,
+      "rolling_h1_volume_difference": 0.0,
+      "interval_volume_usd": "UNKNOWN",
+      "rolling_window_is_not_interval_volume": true,
+      "buyers_h1_delta": 0.0,
+      "sellers_h1_delta": 0.0,
+      "buys_h1_delta": 0.0,
+      "sells_h1_delta": 0.0,
+      "provider_observed_at": "UNKNOWN",
+      "retrieved_at": "2026-11-26T18:00:05.021129+00:00",
+      "call_id": "G3"
+    },
+    {
+      "pool_address": "573ecAdFYkAsLsoH9eJZre4FsDZHtMCjxQHVRuZ1Xox1",
+      "identity": "STABLE",
+      "price_delta": 0.0,
+      "liquidity_delta": 0.9945999999999913,
+      "rolling_h1_volume_difference": 0.0,
+      "interval_volume_usd": "UNKNOWN",
+      "rolling_window_is_not_interval_volume": true,
+      "buyers_h1_delta": 0.0,
+      "sellers_h1_delta": 0.0,
+      "buys_h1_delta": 0.0,
+      "sells_h1_delta": 0.0,
+      "provider_observed_at": "UNKNOWN",
+      "retrieved_at": "2026-11-26T18:00:05.021129+00:00",
+      "call_id": "G3"
+    },
+    {
+      "pool_address": "5dUvvAngWE4MzhS1ujYP8n5KN4eP9nBVKBTToRUcqLVk",
+      "identity": "STABLE",
+      "price_delta": -1.6861700496769427e-09,
+      "liquidity_delta": -1.4775999999999998,
+      "rolling_h1_volume_difference": 1.2961530302000028,
+      "interval_volume_usd": "UNKNOWN",
+      "rolling_window_is_not_interval_volume": true,
+      "buyers_h1_delta": 0.0,
+      "sellers_h1_delta": 2.0,
+      "buys_h1_delta": 0.0,
+      "sells_h1_delta": 4.0,
+      "provider_observed_at": "UNKNOWN",
+      "retrieved_at": "2026-11-26T18:00:05.021129+00:00",
+      "call_id": "G3"
+    },
+    {
+      "pool_address": "8VBTt5vmsFGtjrAjPtJBeJbNNDaJvjoxjCsCRriymcUN",
+      "identity": "STABLE",
+      "price_delta": -2.8530661606846346e-07,
+      "liquidity_delta": -236.84810000000002,
+      "rolling_h1_volume_difference": 162.39198479259997,
+      "interval_volume_usd": "UNKNOWN",
+      "rolling_window_is_not_interval_volume": true,
+      "buyers_h1_delta": 6.0,
+      "sellers_h1_delta": 6.0,
+      "buys_h1_delta": 146.0,
+      "sells_h1_delta": 95.0,
+      "provider_observed_at": "UNKNOWN",
+      "retrieved_at": "2026-11-26T18:00:05.021129+00:00",
+      "call_id": "G3"
+    },
+    {
+      "pool_address": "D5NSevzo9NaEM7iego5nY2XQDJR8HZ6kyQ2svCV3s452",
+      "identity": "STABLE",
+      "price_delta": -5.122097887066904e-08,
+      "liquidity_delta": -53.3608,
+      "rolling_h1_volume_difference": 33.97704771869999,
+      "interval_volume_usd": "UNKNOWN",
+      "rolling_window_is_not_interval_volume": true,
+      "buyers_h1_delta": 2.0,
+      "sellers_h1_delta": 5.0,
+      "buys_h1_delta": 17.0,
+      "sells_h1_delta": 24.0,
+      "provider_observed_at": "UNKNOWN",
+      "retrieved_at": "2026-11-26T18:00:05.021129+00:00",
+      "call_id": "G3"
+    },
+    {
+      "pool_address": "9kD314eyrd8cKGWV1Rs7YvnPzJyoHAr5ngL59in4XX71",
+      "identity": "STABLE",
+      "price_delta": 0.0,
+      "liquidity_delta": 15.435300000000097,
+      "rolling_h1_volume_difference": -36.6527122864,
+      "interval_volume_usd": "UNKNOWN",
+      "rolling_window_is_not_interval_volume": true,
+      "buyers_h1_delta": -3.0,
+      "sellers_h1_delta": -3.0,
+      "buys_h1_delta": -10.0,
+      "sells_h1_delta": -5.0,
+      "provider_observed_at": "UNKNOWN",
+      "retrieved_at": "2026-11-26T18:45:05.932738+00:00",
+      "call_id": "G4"
+    },
+    {
+      "pool_address": "573ecAdFYkAsLsoH9eJZre4FsDZHtMCjxQHVRuZ1Xox1",
+      "identity": "STABLE",
+      "price_delta": 0.0,
+      "liquidity_delta": 3.27030000000002,
+      "rolling_h1_volume_difference": -77.288747178,
+      "interval_volume_usd": "UNKNOWN",
+      "rolling_window_is_not_interval_volume": true,
+      "buyers_h1_delta": -2.0,
+      "sellers_h1_delta": -2.0,
+      "buys_h1_delta": -12.0,
+      "sells_h1_delta": -13.0,
+      "provider_observed_at": "UNKNOWN",
+      "retrieved_at": "2026-11-26T18:45:05.932738+00:00",
+      "call_id": "G4"
+    },
+    {
+      "pool_address": "5dUvvAngWE4MzhS1ujYP8n5KN4eP9nBVKBTToRUcqLVk",
+      "identity": "STABLE",
+      "price_delta": -1.6861700496769427e-09,
+      "liquidity_delta": -1.4525999999999994,
+      "rolling_h1_volume_difference": -123.8900511163,
+      "interval_volume_usd": "UNKNOWN",
+      "rolling_window_is_not_interval_volume": true,
+      "buyers_h1_delta": -8.0,
+      "sellers_h1_delta": -5.0,
+      "buys_h1_delta": -34.0,
+      "sells_h1_delta": -35.0,
+      "provider_observed_at": "UNKNOWN",
+      "retrieved_at": "2026-11-26T18:45:05.932738+00:00",
+      "call_id": "G4"
+    },
+    {
+      "pool_address": "8VBTt5vmsFGtjrAjPtJBeJbNNDaJvjoxjCsCRriymcUN",
+      "identity": "STABLE",
+      "price_delta": -2.8530661606846346e-07,
+      "liquidity_delta": -236.8242,
+      "rolling_h1_volume_difference": -49.7125166374,
+      "interval_volume_usd": "UNKNOWN",
+      "rolling_window_is_not_interval_volume": true,
+      "buyers_h1_delta": 2.0,
+      "sellers_h1_delta": 2.0,
+      "buys_h1_delta": 79.0,
+      "sells_h1_delta": 37.0,
+      "provider_observed_at": "UNKNOWN",
+      "retrieved_at": "2026-11-26T18:45:05.932738+00:00",
+      "call_id": "G4"
+    },
+    {
+      "pool_address": "D5NSevzo9NaEM7iego5nY2XQDJR8HZ6kyQ2svCV3s452",
+      "identity": "STABLE",
+      "price_delta": -5.122097887066904e-08,
+      "liquidity_delta": -53.34909999999999,
+      "rolling_h1_volume_difference": -196.0015080045,
+      "interval_volume_usd": "UNKNOWN",
+      "rolling_window_is_not_interval_volume": true,
+      "buyers_h1_delta": -11.0,
+      "sellers_h1_delta": -7.0,
+      "buys_h1_delta": -36.0,
+      "sells_h1_delta": -36.0,
+      "provider_observed_at": "UNKNOWN",
+      "retrieved_at": "2026-11-26T18:45:05.932738+00:00",
+      "call_id": "G4"
+    }
+  ],
+  "default_decision": "WAIT",
+  "provider_health": "LIVE_RESPONSE_RECORDED",
+  "monetary_cost": "UNKNOWN",
+  "developer_activity": "UNKNOWN",
+  "interval_volume_usd": "UNKNOWN",
+  "known_cost": "UNKNOWN",
+  "original_manifest_unchanged": true,
+  "catalog_unchanged": true
+}

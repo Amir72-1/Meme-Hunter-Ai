@@ -1,0 +1,16 @@
+{
+  "name": "Research Coverage",
+  "wired_to_production_api": false,
+  "wired_to_routes": false,
+  "mock_displayed_as_live": false,
+  "proposed_fields": [
+    "genuine_provider_observations",
+    "liquidity_evidence_quality",
+    "tokens_monitored",
+    "request_budget_consumption",
+    "provider_availability",
+    "data_freshness",
+    "missing_evidence"
+  ],
+  "note": "Design only. Isolated Stage 33\u201340 DBs must not appear on production Data Coverage."
+}

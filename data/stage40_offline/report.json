@@ -1,0 +1,446 @@
+{
+  "stage": 40,
+  "mode": "PAPER_ONLY",
+  "authorization_status": "AUTHORIZED_DISPATCHED",
+  "approval_supplied": true,
+  "required_confirmation": "CONFIRM_STAGE40_BOUNDED_OFFLINE_AUTHORIZED_RESEARCH_COLLECTION",
+  "spec_phrase_is_not_authorization": true,
+  "live_http_executed": true,
+  "request_count": 1,
+  "http_statuses": [
+    200
+  ],
+  "max_concurrency": 1,
+  "dexscreener_get_executed": false,
+  "stage34_remaining_get_spent": false,
+  "stage34_ledger": {
+    "present": true,
+    "attempt_count": 1,
+    "max_attempts": 2,
+    "remaining": 1,
+    "remaining_unspent": true,
+    "path": "C:\\Users\\user\\Desktop\\curs\\memeHUNTERaI\\meme-hunter-ai\\data\\stage34_offline\\request_ledger.json"
+  },
+  "live_solana_rpc": false,
+  "scheduler_started": false,
+  "trading_authorized": false,
+  "executable_quote": false,
+  "orders_created": false,
+  "safety_preflight": {
+    "ok": true,
+    "failures": [],
+    "quote_age_seconds": 60.0,
+    "paper_fee_bps": 30.0,
+    "paper_slippage_bps": 50.0,
+    "scheduler_started_this_process": false,
+    "fastapi_lifespan_started": false,
+    "wallet_operations": false,
+    "live_solana_rpc": false,
+    "production_writes": false,
+    "env_modified": false,
+    "security_scan": false,
+    "note": "Stage 14 uses MockTransport only. SolanaRpcClient retries are not used."
+  },
+  "token_pool_identity": {
+    "mint": "HsprHxBRgiVaQdRf3TnKNuZZtaX9JUSPgMFdAkk6pump",
+    "pool": "5E3dXLXGwmTDCokA51WYYaKttjFZBwqCoyUHBUi5gt2m",
+    "chain": "solana",
+    "provider": "dexscreener",
+    "catalog_token_found": true,
+    "stored_pair_address": "5E3dXLXGwmTDCokA51WYYaKttjFZBwqCoyUHBUi5gt2m",
+    "stored_chain": "solana",
+    "mint_matches": true,
+    "pool_matches": true,
+    "chain_matches": true,
+    "identity_ok": true,
+    "substituted_pool": false,
+    "note": "Tracked pool is the stored GATO PumpSwap pool. Another DexScreener pairAddress is rejected."
+  },
+  "endpoint_compatibility": {
+    "planned_url": "https://api.geckoterminal.com/api/v2/networks/solana/pools/5E3dXLXGwmTDCokA51WYYaKttjFZBwqCoyUHBUi5gt2m",
+    "adapter_path": "/networks/solana/pools/{pool}",
+    "path_matches_adapter": true,
+    "authoritative_observation_timestamp": false,
+    "liquidity_field": "reserve_in_usd",
+    "pool_created_at_is_observation_time": false,
+    "executable_quote": false,
+    "fallback_provider": false,
+    "solana_rpc": false,
+    "max_concurrency": 1
+  },
+  "planned_request": {
+    "method": "GET",
+    "url": "https://api.geckoterminal.com/api/v2/networks/solana/pools/5E3dXLXGwmTDCokA51WYYaKttjFZBwqCoyUHBUi5gt2m",
+    "path": "/networks/solana/pools/5E3dXLXGwmTDCokA51WYYaKttjFZBwqCoyUHBUi5gt2m",
+    "max_attempts": 1,
+    "follow_redirects": false,
+    "retries": 0,
+    "provider": "geckoterminal"
+  },
+  "prior_evidence": {
+    "stage34": {
+      "authorization_status": "AUTHORIZED_DISPATCHED",
+      "approval_supplied": true,
+      "live_http_executed": true,
+      "attempt_count": 1,
+      "max_attempts": 2,
+      "remaining_unspent": true,
+      "observation_time_source": "INGEST_CLOCK_ONLY",
+      "liquidity_usd": 149200.85,
+      "note": "INGEST_CLOCK_ONLY DexScreener liquidity is not attached to Gecko trades."
+    },
+    "stage35": {
+      "report_present": true,
+      "live_http": false
+    },
+    "stage36": {
+      "contract_present": true,
+      "offline": true
+    },
+    "stage37": {
+      "present": true,
+      "path": "C:\\Users\\user\\Desktop\\curs\\memeHUNTERaI\\meme-hunter-ai\\data\\stage37_offline\\request_ledger.json",
+      "status": "RECORDED",
+      "attempt_count": 1,
+      "max_attempts": 2,
+      "http_status": 200,
+      "url": "https://api.geckoterminal.com/api/v2/networks/solana/pools/5E3dXLXGwmTDCokA51WYYaKttjFZBwqCoyUHBUi5gt2m/trades",
+      "trade_id": "solana_472966838_3ymwDFYuxVSJY2cfS2MmnqJ6dZTsu2PepxoGX1No9togdvB8HiLaEACuBtojpzujmBkc9pJgf9JuaFoQgup5HqRv_210_1795442229",
+      "tx_hash": "3ymwDFYuxVSJY2cfS2MmnqJ6dZTsu2PepxoGX1No9togdvB8HiLaEACuBtojpzujmBkc9pJgf9JuaFoQgup5HqRv",
+      "block_timestamp": "2026-11-23T13:55:15Z",
+      "kind": "buy",
+      "from_token_address": "So11111111111111111111111111111111111111112",
+      "to_token_address": "HsprHxBRgiVaQdRf3TnKNuZZtaX9JUSPgMFdAkk6pump",
+      "price_to_in_usd": "0.0018409155390548996719194815369437221154939543524629738140121718",
+      "payload_omitted_from_report": true,
+      "current_report_authorization_status": "AWAITING_LIVE_AUTHORIZATION",
+      "official_confirmation_supplied": false,
+      "preserved_timestamp_ok": true,
+      "classification": "PROVIDER_TIMESTAMPED",
+      "pool": "5E3dXLXGwmTDCokA51WYYaKttjFZBwqCoyUHBUi5gt2m",
+      "mint": "HsprHxBRgiVaQdRf3TnKNuZZtaX9JUSPgMFdAkk6pump",
+      "not_repeated": true,
+      "not_backdated_to_official_confirmation": true
+    },
+    "stage38": {
+      "present": true,
+      "path": "C:\\Users\\user\\Desktop\\curs\\memeHUNTERaI\\meme-hunter-ai\\data\\stage38_offline\\request_ledger.json",
+      "status": "RECORDED",
+      "attempt_count": 1,
+      "max_attempts": 1,
+      "http_status": 200,
+      "url": "https://api.geckoterminal.com/api/v2/networks/solana/pools/5E3dXLXGwmTDCokA51WYYaKttjFZBwqCoyUHBUi5gt2m/trades",
+      "trade_id": "solana_473061739_2ZC9AkSE2sV6N35h1Fb3kDvtcJEArnE6mcZRTvGEgJ1bkX3L6MhTUiVzSWcQetYMVaDk3CNXUpUie977BSP9FtKL_50_1795462519",
+      "tx_hash": "2ZC9AkSE2sV6N35h1Fb3kDvtcJEArnE6mcZRTvGEgJ1bkX3L6MhTUiVzSWcQetYMVaDk3CNXUpUie977BSP9FtKL",
+      "block_timestamp": "2026-11-23T19:35:16Z",
+      "kind": "buy",
+      "from_token_address": "So11111111111111111111111111111111111111112",
+      "to_token_address": "HsprHxBRgiVaQdRf3TnKNuZZtaX9JUSPgMFdAkk6pump",
+      "price_to_in_usd": "0.00188752718912791945403215214263760258695915852385671661471899921",
+      "payload_omitted_from_report": true,
+      "current_report_authorization_status": "AWAITING_LIVE_AUTHORIZATION",
+      "official_confirmation_supplied": false,
+      "preserved_timestamp_ok": true,
+      "classification": "PROVIDER_TIMESTAMPED",
+      "strictly_newer_than_stage37": true,
+      "pool": "5E3dXLXGwmTDCokA51WYYaKttjFZBwqCoyUHBUi5gt2m",
+      "mint": "HsprHxBRgiVaQdRf3TnKNuZZtaX9JUSPgMFdAkk6pump",
+      "not_repeated": true,
+      "not_backdated_to_official_confirmation": true
+    },
+    "two_gecko_prints_necessary_condition": true,
+    "sufficient_for_strategy_backtest": false,
+    "stage34_remaining_get_spent": false,
+    "live_http_this_stage": false
+  },
+  "already_executed": false,
+  "repeat_request_suppressed": false,
+  "existing_ledger": {
+    "path": "C:\\Users\\user\\Desktop\\curs\\memeHUNTERaI\\meme-hunter-ai\\data\\stage40_offline\\request_ledger.json",
+    "present": true,
+    "status": "EMPTY",
+    "attempt_count": 0,
+    "max_attempts": 1,
+    "remaining": 1,
+    "http_status": null,
+    "http_ok": null,
+    "url": null,
+    "already_executed": false
+  },
+  "isolated_database": "C:\\Users\\user\\Desktop\\curs\\memeHUNTERaI\\meme-hunter-ai\\data\\stage40_offline\\stage40.db",
+  "ledger_path": "C:\\Users\\user\\Desktop\\curs\\memeHUNTERaI\\meme-hunter-ai\\data\\stage40_offline\\request_ledger.json",
+  "catalog_before": {
+    "database_url_scheme": "sqlite",
+    "resolved_path": "C:\\Users\\user\\Desktop\\curs\\memeHUNTERaI\\meme-hunter-ai\\meme_hunter.db",
+    "filename": "meme_hunter.db",
+    "exists": true,
+    "size_bytes": 76046336,
+    "mtime_epoch": 1795207868.5419674,
+    "protected_catalog": true,
+    "ephemeral_test_database": false,
+    "note": "Relative sqlite URLs resolve against the process working directory."
+  },
+  "proposed_pilots": {
+    "10": {
+      "pilot_size": 10,
+      "executed": false,
+      "candidate_selection_criteria": [
+        "newly_discovered (observed last_discovered_at)",
+        "emerging_viral_narratives (observed narrative rows)",
+        "breaking-news_relevance (same narrative rows; not inferred headlines)",
+        "unusual_volume (not inferred in Stage 40 catalog mapping)",
+        "available_security_evidence",
+        "missing_critical_market_evidence (null snapshot liquidity)",
+        "freshness of existing observations (snapshot present)"
+      ],
+      "proposed_provider_endpoints": [
+        "GET https://api.geckoterminal.com/api/v2/networks/solana/pools/{tracked_pool}"
+      ],
+      "maximum_request_count": 10,
+      "planned_request_count": 10,
+      "duplicate_suppressed": 0,
+      "expected_evidence_types": [
+        "geckoterminal_pool.reserve_in_usd as INGEST_CLOCK_ONLY or MISSING"
+      ],
+      "known_provider_limitations": [
+        "pool_created_at is not observation time",
+        "reserve_in_usd is not executable depth",
+        "no genuine provider liquidity clock in local adapters"
+      ],
+      "estimated_cost": "UNKNOWN",
+      "required_operator_authorization": "Future exact phrase in a Stage 41+ spec; not this Stage 40 GET.",
+      "not_executed": true
+    },
+    "25": {
+      "pilot_size": 25,
+      "executed": false,
+      "candidate_selection_criteria": [
+        "newly_discovered (observed last_discovered_at)",
+        "emerging_viral_narratives (observed narrative rows)",
+        "breaking-news_relevance (same narrative rows; not inferred headlines)",
+        "unusual_volume (not inferred in Stage 40 catalog mapping)",
+        "available_security_evidence",
+        "missing_critical_market_evidence (null snapshot liquidity)",
+        "freshness of existing observations (snapshot present)"
+      ],
+      "proposed_provider_endpoints": [
+        "GET https://api.geckoterminal.com/api/v2/networks/solana/pools/{tracked_pool}"
+      ],
+      "maximum_request_count": 25,
+      "planned_request_count": 25,
+      "duplicate_suppressed": 0,
+      "expected_evidence_types": [
+        "geckoterminal_pool.reserve_in_usd as INGEST_CLOCK_ONLY or MISSING"
+      ],
+      "known_provider_limitations": [
+        "pool_created_at is not observation time",
+        "reserve_in_usd is not executable depth",
+        "no genuine provider liquidity clock in local adapters"
+      ],
+      "estimated_cost": "UNKNOWN",
+      "required_operator_authorization": "Future exact phrase in a Stage 41+ spec; not this Stage 40 GET.",
+      "not_executed": true
+    },
+    "50": {
+      "pilot_size": 50,
+      "executed": false,
+      "candidate_selection_criteria": [
+        "newly_discovered (observed last_discovered_at)",
+        "emerging_viral_narratives (observed narrative rows)",
+        "breaking-news_relevance (same narrative rows; not inferred headlines)",
+        "unusual_volume (not inferred in Stage 40 catalog mapping)",
+        "available_security_evidence",
+        "missing_critical_market_evidence (null snapshot liquidity)",
+        "freshness of existing observations (snapshot present)"
+      ],
+      "proposed_provider_endpoints": [
+        "GET https://api.geckoterminal.com/api/v2/networks/solana/pools/{tracked_pool}"
+      ],
+      "maximum_request_count": 50,
+      "planned_request_count": 50,
+      "duplicate_suppressed": 0,
+      "expected_evidence_types": [
+        "geckoterminal_pool.reserve_in_usd as INGEST_CLOCK_ONLY or MISSING"
+      ],
+      "known_provider_limitations": [
+        "pool_created_at is not observation time",
+        "reserve_in_usd is not executable depth",
+        "no genuine provider liquidity clock in local adapters"
+      ],
+      "estimated_cost": "UNKNOWN",
+      "required_operator_authorization": "Future exact phrase in a Stage 41+ spec; not this Stage 40 GET.",
+      "not_executed": true
+    }
+  },
+  "research_coverage_panel": {
+    "name": "Research Coverage",
+    "wired_to_production_api": false,
+    "wired_to_routes": false,
+    "mock_displayed_as_live": false,
+    "proposed_fields": [
+      "genuine_provider_observations",
+      "liquidity_evidence_quality",
+      "tokens_monitored",
+      "request_budget_consumption",
+      "provider_availability",
+      "data_freshness",
+      "missing_evidence"
+    ],
+    "note": "Design only. Isolated Stage 33\u201340 DBs must not appear on production Data Coverage."
+  },
+  "multi_token_pilots_executed": false,
+  "ledger": {
+    "status": "RECORDED",
+    "attempt_count": 1,
+    "max_attempts": 1,
+    "url": "https://api.geckoterminal.com/api/v2/networks/solana/pools/5E3dXLXGwmTDCokA51WYYaKttjFZBwqCoyUHBUi5gt2m",
+    "http_status": 200,
+    "http_ok": true,
+    "http_error": null,
+    "retrieved_at": "2026-11-24T18:59:33.304739+00:00",
+    "reserved_at": "2026-11-24T18:59:31.379808+00:00",
+    "recorded_at": "2026-11-24T18:59:33.380063+00:00",
+    "payload_omitted": true
+  },
+  "dispatch": {
+    "http_status": 200,
+    "ok": true,
+    "error": null,
+    "stopped_reason": null,
+    "retries": 0,
+    "automatic_retry": false,
+    "interrupted": false,
+    "max_concurrency": 1
+  },
+  "accepted": true,
+  "stopped_reason": null,
+  "substituted_pool": false,
+  "liquidity_observation": {
+    "token_mint": "HsprHxBRgiVaQdRf3TnKNuZZtaX9JUSPgMFdAkk6pump",
+    "chain": "solana",
+    "pool_address": "5E3dXLXGwmTDCokA51WYYaKttjFZBwqCoyUHBUi5gt2m",
+    "liquidity_usd": 120822.7631,
+    "base_reserve": "120822.7631",
+    "quote_reserve": null,
+    "provider": "geckoterminal",
+    "source_observation_time": null,
+    "retrieved_at": "2026-11-24 18:59:33.304739+00:00",
+    "ingested_at": "2026-11-24 18:59:33.518759+00:00",
+    "timestamp_provenance": "INGEST_CLOCK_ONLY",
+    "identity_ok": true,
+    "data_quality": "INGEST_CLOCK_ONLY",
+    "missing_reasons": [],
+    "evidence_kind": "GENUINE_PROVIDER",
+    "classification": "INGEST_CLOCK_ONLY",
+    "zero_explicitly_observed": false,
+    "never_zero_filled_missing": true,
+    "base_mint": "HsprHxBRgiVaQdRf3TnKNuZZtaX9JUSPgMFdAkk6pump",
+    "quote_mint": "So11111111111111111111111111111111111111112",
+    "mint_orientation_ok": true,
+    "pool_created_at": "2026-08-25T12:27:21Z",
+    "duplicate": false,
+    "validation_status": "ACCEPTED"
+  },
+  "research_eligibility": {
+    "provider_timestamped_count": 2,
+    "necessary_two_provider_timestamped": true,
+    "sufficient_for_strategy_backtest": false,
+    "stage30_eligible": false,
+    "stage30_reasons": [
+      "discovery_timestamp_unsupported",
+      "missing_liquidity",
+      "no_eligible_feature_snapshot"
+    ],
+    "invented_returns": false,
+    "note": "At least two PROVIDER_TIMESTAMPED observations are necessary but not sufficient for valid strategy backtesting.",
+    "liquidity_aligned_to_stage37_38_trades": false,
+    "alignment": {
+      "aligned": false,
+      "reasons": [
+        "timestamp_provenance_incomplete"
+      ],
+      "same_chain": true,
+      "same_mint": true,
+      "same_pool": true,
+      "proposed_tolerance_seconds": 60.0,
+      "production_thresholds_unchanged": true,
+      "attached_liquidity_usd": null,
+      "note": "Proposed research join window only. Does not modify paper_max_quote_age_seconds. Liquidity at one time is not assumed valid at another. DexScreener liquidity is not silently joined to GeckoTerminal trades."
+    }
+  },
+  "opportunity_hunter": {
+    "token_identity": {
+      "mint": "HsprHxBRgiVaQdRf3TnKNuZZtaX9JUSPgMFdAkk6pump",
+      "pool": "5E3dXLXGwmTDCokA51WYYaKttjFZBwqCoyUHBUi5gt2m",
+      "chain": "solana",
+      "kind": "observed"
+    },
+    "discovery_time": {
+      "value": "UNKNOWN",
+      "provenance": "catalog.last_discovered_at",
+      "kind": "missing"
+    },
+    "narrative_relevance": {
+      "value": "UNKNOWN",
+      "kind": "missing"
+    },
+    "price_momentum": {
+      "value": "UNKNOWN",
+      "kind": "inferred_not_computed",
+      "note": "No look-ahead series built in Stage 40."
+    },
+    "volume_acceleration": {
+      "value": "UNKNOWN",
+      "kind": "inferred_not_computed"
+    },
+    "liquidity_evidence": {
+      "value": 120822.7631,
+      "classification": "INGEST_CLOCK_ONLY",
+      "kind": "observed"
+    },
+    "security_confidence": {
+      "value": "UNKNOWN",
+      "kind": "missing"
+    },
+    "holder_concentration": {
+      "value": "UNKNOWN",
+      "kind": "missing"
+    },
+    "evidence_completeness": {
+      "provider_timestamped_prices": 2,
+      "aligned_liquidity": false
+    },
+    "missing_data_reasons": [
+      "liquidity_not_collected_this_run"
+    ],
+    "high_opportunity_fabricated": false,
+    "scoring_thresholds_modified": false,
+    "predictive_performance_claimed": false
+  },
+  "stage34_ledger_after": {
+    "present": true,
+    "attempt_count": 1,
+    "max_attempts": 2,
+    "remaining": 1,
+    "remaining_unspent": true,
+    "path": "C:\\Users\\user\\Desktop\\curs\\memeHUNTERaI\\meme-hunter-ai\\data\\stage34_offline\\request_ledger.json"
+  },
+  "catalog_after": {
+    "database_url_scheme": "sqlite",
+    "resolved_path": "C:\\Users\\user\\Desktop\\curs\\memeHUNTERaI\\meme-hunter-ai\\meme_hunter.db",
+    "filename": "meme_hunter.db",
+    "exists": true,
+    "size_bytes": 76046336,
+    "mtime_epoch": 1795207868.5419674,
+    "protected_catalog": true,
+    "ephemeral_test_database": false,
+    "note": "Relative sqlite URLs resolve against the process working directory."
+  },
+  "catalog_unchanged": true,
+  "evaluated_at": "2026-11-24T18:59:33.754217+00:00",
+  "tests": {
+    "targeted_stage40": "12 passed",
+    "full_backend": "905 passed, 2 warnings",
+    "frontend_design_panel": "1 passed"
+  }
+}

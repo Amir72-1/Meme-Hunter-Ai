@@ -19,10 +19,20 @@ from app.models import (
     TokenRiskAssessment,
 )
 from app.services.risk_scoring import classify_measurements
+from app.services.security_freshness import (
+    CONFIRMED_CURRENT,
+    CONFIRMED_STALE,
+    FRESH_COVERAGE_STATUSES,
+    UNAVAILABLE,
+    UNCONFIRMED,
+    evaluate_security_freshness,
+    is_reliable_high_critical,
+)
 
 SCORED = "SCORED"
 LOW_CONFIDENCE = "LOW_CONFIDENCE"
 INSUFFICIENT_DATA = "INSUFFICIENT_DATA"
+UNSCORED = "UNSCORED"
 
 HIGH_OPPORTUNITY = "HIGH_OPPORTUNITY"
 WATCHLIST = "WATCHLIST"
@@ -73,6 +83,8 @@ class OpportunityResult:
     snapshot_age_hours: float | None = None
     narrative_match_count: int = 0
     security_coverage: str = "UNAVAILABLE"
+    security_age_hours: float | None = None
+    security_stale_reason: str | None = None
 
 
 def positive_weights(settings: Settings) -> dict[str, float]:
@@ -109,12 +121,12 @@ def assess_opportunity(
     narrative = score_narrative_momentum(matches, settings, weights[NARRATIVE])
     discovery = score_early_discovery(token, snapshots, settings, now, weights[DISCOVERY])
     liquidity = score_liquidity_quality(snapshots, liquidity_record, settings, now, weights[LIQUIDITY])
-    security = score_security_adjustment(risk, settings)
+    security = score_security_adjustment(risk, settings, now=now)
 
     positives = [market, narrative, discovery, liquidity]
     available = [item.name for item in positives if item.score is not None]
     missing = [item.name for item in positives if item.score is None]
-    if security.status == "UNAVAILABLE":
+    if security.status in {UNAVAILABLE, CONFIRMED_STALE}:
         missing.append(SECURITY)
     else:
         available.append(SECURITY)
@@ -127,12 +139,12 @@ def assess_opportunity(
 
     positive_weight_total = sum(weights.values())
     coverage = sum(item.weight for item in positives if item.score is not None)
-    if security.status != "UNAVAILABLE":
+    if security.status in FRESH_COVERAGE_STATUSES:
         coverage += SECURITY_COVERAGE_WEIGHT
     completeness = round(coverage / (positive_weight_total + SECURITY_COVERAGE_WEIGHT), 4)
 
     confidence_mass = sum(item.confidence * item.weight for item in positives if item.score is not None)
-    if security.status != "UNAVAILABLE":
+    if security.status in FRESH_COVERAGE_STATUSES:
         confidence_mass += security.confidence * SECURITY_COVERAGE_WEIGHT
     confidence = round(confidence_mass / (positive_weight_total + SECURITY_COVERAGE_WEIGHT), 4)
 
@@ -203,6 +215,8 @@ def assess_opportunity(
         snapshot_age_hours=snapshot_age_hours,
         narrative_match_count=len(matches),
         security_coverage=security.status,
+        security_age_hours=(security.metrics or {}).get("age_hours"),
+        security_stale_reason=(security.metrics or {}).get("reason"),
     )
 
 
@@ -680,15 +694,24 @@ def score_liquidity_quality(
 
 def score_security_adjustment(risk: TokenRiskAssessment | None, settings: Settings) -> ComponentResult:
     weight = SECURITY_COVERAGE_WEIGHT
+def score_security_adjustment(
+    risk: TokenRiskAssessment | None,
+    settings: Settings,
+    now: datetime | None = None,
+) -> ComponentResult:
+    weight = SECURITY_COVERAGE_WEIGHT
+    clock = now or datetime.now(timezone.utc)
+    freshness = evaluate_security_freshness(risk, settings, clock)
     if risk is None:
         return ComponentResult(
             SECURITY,
             weight,
             None,
             0.0,
-            "UNAVAILABLE",
+            UNAVAILABLE,
             "No stored security assessment. Missing security is not evidence of safety and applies no bonus.",
             warnings=["Security data missing; confidence and coverage are reduced."],
+            metrics=freshness.as_metrics(),
         )
 
     classified = classify_measurements(
@@ -707,6 +730,50 @@ def score_security_adjustment(risk: TokenRiskAssessment | None, settings: Settin
             "UNKNOWN security categories are excluded from confirmed penalties and are not treated as safe: "
             + ", ".join(unknown)
         )
+    metrics = freshness.as_metrics()
+    if freshness.stale:
+        warnings.append(freshness.detail)
+        warnings.append(
+            "Stale security is not treated as fresh confirmed evidence and applies no safety bonus."
+        )
+        if is_reliable_high_critical(classified, settings) and classified.risk_score is not None:
+            penalty = round(-settings.opportunity_max_security_penalty * (classified.risk_score / 100.0), 1)
+            warnings.append(
+                "Last known reliable high/critical penalty is retained so ranking cannot improve "
+                "solely because this assessment aged past the freshness window."
+            )
+            return ComponentResult(
+                SECURITY,
+                weight,
+                penalty,
+                0.0,
+                CONFIRMED_STALE,
+                (
+                    f"CONFIRMED_STALE high/critical classification {classified.risk_score}/100 "
+                    f"({classified.risk_band}). {freshness.detail} Retained ranking penalty {penalty}. "
+                    "This is not current confirmed coverage and is not treated as safe."
+                ),
+                signals=[f"stale high/critical penalty retained {penalty}"],
+                warnings=warnings,
+                metrics=metrics,
+            )
+        return ComponentResult(
+            SECURITY,
+            weight,
+            None,
+            0.0,
+            CONFIRMED_STALE,
+            (
+                f"Stored security classification is {classified.status} "
+                f"(risk {classified.risk_score if classified.risk_score is not None else 'n/a'}). "
+                f"{freshness.detail} Stale low/moderate evidence applies no bonus and is omitted "
+                "from confirmed opportunity coverage."
+            ),
+            signals=["stale security; no confirmed coverage or bonus"],
+            warnings=warnings,
+            metrics=metrics,
+        )
+
     if classified.classification_reliable and classified.risk_score is not None:
         penalty = round(-settings.opportunity_max_security_penalty * (classified.risk_score / 100.0), 1)
         return ComponentResult(
@@ -714,13 +781,14 @@ def score_security_adjustment(risk: TokenRiskAssessment | None, settings: Settin
             weight,
             penalty,
             round(_clip(risk.confidence, 0, 1), 4),
-            "CONFIRMED",
+            CONFIRMED_CURRENT,
             (
-                f"Confirmed security classification {classified.risk_score}/100 "
-                f"({classified.risk_band}) applied a {penalty} point penalty."
+                f"Confirmed current security classification {classified.risk_score}/100 "
+                f"({classified.risk_band}) applied a {penalty} point penalty. {freshness.detail}"
             ),
             signals=[f"confirmed security penalty {penalty}"],
             warnings=warnings,
+            metrics=metrics,
         )
 
     observed = classified.observed_risk
@@ -737,13 +805,14 @@ def score_security_adjustment(risk: TokenRiskAssessment | None, settings: Settin
         weight,
         0.0,
         round(_clip((risk.confidence or 0) * 0.4, 0, 0.4), 4),
-        "UNCONFIRMED",
+        UNCONFIRMED,
         (
             f"Security status {classified.status}; observed risk "
-            f"{observed if observed is not None else 'n/a'}. Penalty withheld."
+            f"{observed if observed is not None else 'n/a'}. Penalty withheld. {freshness.detail}"
         ),
         signals=["unconfirmed security observation; no confirmed penalty"],
         warnings=warnings,
+        metrics=metrics,
     )
 
 
@@ -768,7 +837,7 @@ def _explanation(
         f"{', '.join(missing) or 'none'} were omitted, not zero-filled. "
         f"Security adjustment {adjustment:.1f} (confirmed penalty only). "
         f"Final opportunity {opportunity_score if opportunity_score is not None else 'n/a'}. "
-        f"Completeness {completeness:.2f} (min {settings.opportunity_min_completeness:.2f}), "
+        f"Security adjustment {adjustment:.1f} (current confirmed penalty only; stale/missing security is not a bonus). "
         f"confidence {confidence:.2f} (min {settings.opportunity_min_confidence:.2f}). "
         "This is paper intelligence, not a prediction of profit."
     )

@@ -1,0 +1,13 @@
+{
+  "loop": [
+    "DISCOVER",
+    "VALIDATE",
+    "ANALYZE",
+    "DECIDE",
+    "MONITOR",
+    "EVALUATE"
+  ],
+  "default_state": "STOPPED",
+  "customer_selects_tokens": false,
+  "orders_enabled": false
+}

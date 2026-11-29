@@ -1,0 +1,123 @@
+{
+  "stage": "47C",
+  "campaign_id": "stage47c-two-hour-reliability-pilot",
+  "mode": "PAPER_ONLY",
+  "executed": false,
+  "activated": false,
+  "duration_seconds": 7200,
+  "discovery_interval_seconds": 900,
+  "observation_offsets_seconds": [
+    300,
+    900,
+    3600
+  ],
+  "gecko_requests_are_batched": true,
+  "provider_spacing_seconds": 10,
+  "rpc_spacing_seconds": 10,
+  "endpoints": {
+    "gecko_new_pools": "https://api.geckoterminal.com/api/v2/networks/solana/new_pools?include=base_token,quote_token,dex&page=1",
+    "gecko_multi": "https://api.geckoterminal.com/api/v2/networks/solana/pools/multi/{addresses}",
+    "solana_rpc": "https://mainnet.helius-rpc.com",
+    "solana_methods": [
+      "getAccountInfo",
+      "getTokenLargestAccounts"
+    ],
+    "rss": [
+      "https://www.coindesk.com/arc/outboundfeeds/rss/",
+      "https://cointelegraph.com/rss",
+      "https://www.theverge.com/rss/ai-artificial-intelligence/index.xml",
+      "https://feeds.bbci.co.uk/news/technology/rss.xml",
+      "https://www.theverge.com/rss/games/index.xml",
+      "https://feeds.bbci.co.uk/news/world/rss.xml",
+      "https://feeds.bbci.co.uk/sport/rss.xml",
+      "https://people.com/entertainment/feed/",
+      "https://www.theverge.com/rss/index.xml"
+    ]
+  },
+  "helius": {
+    "provider": "helius",
+    "plan": "free",
+    "endpoint": "https://mainnet.helius-rpc.com",
+    "api_key_env": "HELIUS_API_KEY",
+    "api_key_in_manifest": false,
+    "methods": [
+      "getAccountInfo",
+      "getTokenLargestAccounts"
+    ],
+    "credits_per_call": {
+      "getAccountInfo": 1,
+      "getTokenLargestAccounts": 1
+    },
+    "free_plan_monthly_credits": 1000000,
+    "free_plan_requests_per_second": 10,
+    "free_plan_price_usd_per_month": 0,
+    "method_specific_limits": "Published extra per-method caps cover getProgramAccounts and sendTransaction. These two methods use the free-plan rate of 10 requests per second and cost 1 credit each.",
+    "get_token_largest_accounts_limit": 20,
+    "token_2022": "Token-2022 is documented for getTokenAccountsByOwner and getTokenAccountsByOwnerV2 through program TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb. The getTokenLargestAccounts guide describes an SPL mint and does not state Token-2022 coverage.",
+    "pilot_calls": 16,
+    "pilot_credits": 16,
+    "beneficial_ownership": "UNKNOWN"
+  },
+  "schedule_feasibility": {
+    "duration_seconds": 7200,
+    "discovery_interval_seconds": 900,
+    "observation_offsets_seconds": [
+      300,
+      900,
+      3600
+    ],
+    "discovery_slots_seconds": [
+      0,
+      900,
+      1800,
+      2700,
+      3600,
+      4500,
+      5400,
+      6300
+    ],
+    "followup_3600_eligible_admission_seconds": [
+      0,
+      900,
+      1800,
+      2700
+    ],
+    "still_eligible_after_300_second_cooldown": [
+      0,
+      900,
+      1800,
+      2700
+    ],
+    "requests_are_batched": true,
+    "provider_spacing_seconds": 10,
+    "sufficient_for_eligible_hour_followups": true
+  },
+  "proposed_feed_corrections": [
+    {
+      "source": "CoinDesk",
+      "approved_url": "https://www.coindesk.com/arc/outboundfeeds/rss/",
+      "documentation_url": "https://www.coindesk.com/coindesk-news/2021/09/17/coindesk-rss",
+      "documented_url": "https://www.coindesk.com/arc/outboundfeeds/rss/",
+      "observed_status": 308,
+      "observed_redirect": "/arc/outboundfeeds/rss",
+      "approved_endpoint_changed": false,
+      "reason": "CoinDesk's own RSS notice publishes the trailing-slash URL. The stored HTTP 308 is a redirect from that documented URL, not a replacement."
+    }
+  ],
+  "budgets": {
+    "gecko": 24,
+    "solana_rpc": 16,
+    "news_rss": 24,
+    "social": 0,
+    "combined": 64
+  },
+  "min_free_disk_bytes": 2147483648,
+  "low_disk_action": "STOP_NEW_REQUESTS_PRESERVE_LEDGER",
+  "evidence_auto_delete": false,
+  "supervision_enabled": true,
+  "max_restarts": 3,
+  "orders_enabled": false,
+  "known_cost": "UNKNOWN",
+  "authorization_phrase_in_manifest": false,
+  "manifest_sha256": "27f45bb7f6f8dc28e78b006c041d209d3327d64894ce5e4c0de372e437f29c6f"
+}

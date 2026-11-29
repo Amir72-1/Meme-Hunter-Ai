@@ -1,0 +1,19 @@
+{
+  "patterns": [
+    "entry_vs_verified_pool_creation",
+    "entry_vs_first_observed_market",
+    "entry_vs_narrative_publication",
+    "entry_market_cap",
+    "entry_liquidity",
+    "entry_after_price_extension",
+    "position_accumulation",
+    "partial_profit_taking",
+    "exit_timing",
+    "loss_cutting",
+    "position_concentration",
+    "repeated_emerging_narrative_participation"
+  ],
+  "require_time_aligned_evidence": true,
+  "no_present_day_backfill_of_entry_mcap_or_liquidity": true,
+  "observed_vs_inferred": true
+}

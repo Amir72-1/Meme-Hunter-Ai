@@ -1,0 +1,13 @@
+{
+  "preserved_quote_changes_percent": {
+    "beer": 0.0,
+    "SHI": 0.0,
+    "GROK": -18.38,
+    "NN": -91.16,
+    "PS5": -90.66
+  },
+  "executable_returns": false,
+  "unobserved_outcomes": "UNKNOWN",
+  "lookahead_used": false,
+  "survivorship": "rejected and unmonitored candidates stay in the cohort"
+}

@@ -1,0 +1,1293 @@
+{
+  "stage": 44,
+  "mode": "PAPER_ONLY",
+  "offline": true,
+  "live_http_executed": false,
+  "rpc_executed": false,
+  "engine_kind": "rule-based research intelligence",
+  "rule_version": "stage44-sti-rule-v1",
+  "cost_basis": "FIFO",
+  "stage43_verification": {
+    "genuine_candidates": 30,
+    "class_counts": {
+      "ALREADY_EXTENDED": 11,
+      "INSUFFICIENT_DATA": 17,
+      "STALE_DATA": 2
+    },
+    "already_extended": 11,
+    "insufficient_data": 17,
+    "stale_data": 2,
+    "exceptional_genuine": 0,
+    "http_gets": 4,
+    "http_statuses": [
+      200,
+      200,
+      200,
+      200
+    ],
+    "stage43_remaining": 1,
+    "stage43_remaining_unspent": true,
+    "stage34": {
+      "present": true,
+      "attempt_count": 1,
+      "max_attempts": 2,
+      "remaining": 1,
+      "remaining_unspent": true,
+      "path": "C:\\Users\\user\\Desktop\\curs\\memeHUNTERaI\\meme-hunter-ai\\data\\stage34_offline\\request_ledger.json"
+    },
+    "stage40_liquidity": 120822.7631,
+    "stage37_ledger": true,
+    "stage38_ledger": true,
+    "matches_required": true,
+    "decision_records_not_rewritten": true,
+    "live_http_repeated": false
+  },
+  "safety_preflight": {
+    "ok": true,
+    "failures": [],
+    "quote_age_seconds": 60.0,
+    "paper_fee_bps": 30.0,
+    "paper_slippage_bps": 50.0,
+    "scheduler_started_this_process": false,
+    "fastapi_lifespan_started": false,
+    "wallet_operations": false,
+    "live_solana_rpc": false,
+    "production_writes": false,
+    "env_modified": false,
+    "security_scan": false,
+    "note": "Stage 14 uses MockTransport only. SolanaRpcClient retries are not used."
+  },
+  "catalog_before": {
+    "database_url_scheme": "sqlite",
+    "resolved_path": "C:\\Users\\user\\Desktop\\curs\\memeHUNTERaI\\meme-hunter-ai\\meme_hunter.db",
+    "filename": "meme_hunter.db",
+    "exists": true,
+    "size_bytes": 76046336,
+    "mtime_epoch": 1795629376.0390868,
+    "protected_catalog": true,
+    "ephemeral_test_database": false,
+    "note": "Relative sqlite URLs resolve against the process working directory."
+  },
+  "catalog_after": {
+    "database_url_scheme": "sqlite",
+    "resolved_path": "C:\\Users\\user\\Desktop\\curs\\memeHUNTERaI\\meme-hunter-ai\\meme_hunter.db",
+    "filename": "meme_hunter.db",
+    "exists": true,
+    "size_bytes": 76046336,
+    "mtime_epoch": 1795629376.0390868,
+    "protected_catalog": true,
+    "ephemeral_test_database": false,
+    "note": "Relative sqlite URLs resolve against the process working directory."
+  },
+  "catalog_unchanged": true,
+  "gato": {
+    "mint": "HsprHxBRgiVaQdRf3TnKNuZZtaX9JUSPgMFdAkk6pump",
+    "pool": "5E3dXLXGwmTDCokA51WYYaKttjFZBwqCoyUHBUi5gt2m",
+    "history_not_rewritten": true
+  },
+  "cohorts": {
+    "CONSISTENT_PROFITABLE": 1,
+    "HIGH_VARIANCE": 1,
+    "CONSISTENT_UNPROFITABLE": 1,
+    "INSUFFICIENT_HISTORY": 3,
+    "INCOMPLETE_COST_BASIS": 1,
+    "SUSPICIOUS_ACTIVITY": 1
+  },
+  "genuine_wallets": 0,
+  "mock_wallets": 8,
+  "example_performance": {
+    "3MTRCXmasCTTp1qrvFVE1apSfKYqnGJQ3biw7wRLfdZM": {
+      "realized_pnl_gross": 16.0,
+      "realized_pnl_after_cost": 14.850000000000003,
+      "unrealized_pnl": "UNKNOWN",
+      "win_rate": 0.6666666666666666,
+      "avg_win": 4.812500000000001,
+      "avg_loss": -2.2,
+      "profit_factor": 4.375000000000001,
+      "sample_size": 6,
+      "closed_trades": 6,
+      "open_positions": 1,
+      "data_completeness": 1.0,
+      "largest_win_share_of_gross_wins": 0.3012987012987013,
+      "max_drawdown": "UNKNOWN",
+      "return_consistency": "UNKNOWN",
+      "fees_complete": true,
+      "one_trade_domination": false
+    },
+    "Egixshu1ZCTsZdGfpCpAVKrWxJydAh98pGfa6vVSpump": {
+      "realized_pnl_gross": 177.0,
+      "realized_pnl_after_cost": 176.40000000000003,
+      "unrealized_pnl": "UNKNOWN",
+      "win_rate": 0.3333333333333333,
+      "avg_win": 189.8,
+      "avg_loss": -6.699999999999999,
+      "profit_factor": 14.164179104477615,
+      "sample_size": 3,
+      "closed_trades": 3,
+      "open_positions": 0,
+      "data_completeness": 1.0,
+      "largest_win_share_of_gross_wins": 1.0,
+      "max_drawdown": "UNKNOWN",
+      "return_consistency": "UNKNOWN",
+      "fees_complete": true,
+      "one_trade_domination": true
+    },
+    "3Uw2Qj29qDr5YmCS8pdaBmYaLPc69y9XQD7LxEVEpump": {
+      "realized_pnl_gross": -30.0,
+      "realized_pnl_after_cost": -32.0,
+      "unrealized_pnl": "UNKNOWN",
+      "win_rate": 0.0,
+      "avg_win": "UNKNOWN",
+      "avg_loss": -6.4,
+      "profit_factor": 0.0,
+      "sample_size": 5,
+      "closed_trades": 5,
+      "open_positions": 0,
+      "data_completeness": 1.0,
+      "largest_win_share_of_gross_wins": "UNKNOWN",
+      "max_drawdown": "UNKNOWN",
+      "return_consistency": "UNKNOWN",
+      "fees_complete": true,
+      "one_trade_domination": false
+    }
+  },
+  "api_status": {
+    "stage": 44,
+    "mode": "PAPER_ONLY",
+    "engine_kind": "rule-based research intelligence",
+    "rule_version": "stage44-sti-rule-v1",
+    "live_http": false,
+    "rpc": false,
+    "collection_triggered": false,
+    "copy_trading": false,
+    "genuine_wallets": 0,
+    "mock_wallets": 8,
+    "research_readiness": "MOCK_FIXTURES_ONLY",
+    "provider_status": "no wallet-history collection in Stage 44",
+    "trading_authorized": false,
+    "executable_quote": false,
+    "stage45_not_executed": true
+  },
+  "api_traders": [
+    {
+      "wallet": "3MTRCXmasCTTp1qrvFVE1apSfKYqnGJQ3biw7wRLfdZM",
+      "evidence_kind": "MOCK",
+      "cohort": "CONSISTENT_PROFITABLE",
+      "sample_size": 6,
+      "realized_after_cost": 14.850000000000003,
+      "win_rate": 0.6666666666666666,
+      "flags": [],
+      "completeness": 1.0,
+      "mocked": true,
+      "not_genuine_profitable_trader": true
+    },
+    {
+      "wallet": "Egixshu1ZCTsZdGfpCpAVKrWxJydAh98pGfa6vVSpump",
+      "evidence_kind": "MOCK",
+      "cohort": "HIGH_VARIANCE",
+      "sample_size": 3,
+      "realized_after_cost": 176.40000000000003,
+      "win_rate": 0.3333333333333333,
+      "flags": [],
+      "completeness": 1.0,
+      "mocked": true,
+      "not_genuine_profitable_trader": true
+    },
+    {
+      "wallet": "3Uw2Qj29qDr5YmCS8pdaBmYaLPc69y9XQD7LxEVEpump",
+      "evidence_kind": "MOCK",
+      "cohort": "CONSISTENT_UNPROFITABLE",
+      "sample_size": 5,
+      "realized_after_cost": -32.0,
+      "win_rate": 0.0,
+      "flags": [],
+      "completeness": 1.0,
+      "mocked": true,
+      "not_genuine_profitable_trader": true
+    },
+    {
+      "wallet": "GfwZz1cZX147poWLotst44Sj7VUGenX8M5hspbWpumps",
+      "evidence_kind": "MOCK",
+      "cohort": "INSUFFICIENT_HISTORY",
+      "sample_size": 1,
+      "realized_after_cost": 0.8,
+      "win_rate": 1.0,
+      "flags": [],
+      "completeness": 1.0,
+      "mocked": true,
+      "not_genuine_profitable_trader": true
+    },
+    {
+      "wallet": "ArskTMBHEadnbemcATw4zjipyXYkLksCtju3i41qpump",
+      "evidence_kind": "MOCK",
+      "cohort": "INCOMPLETE_COST_BASIS",
+      "sample_size": 0,
+      "realized_after_cost": "UNKNOWN",
+      "win_rate": "UNKNOWN",
+      "flags": [],
+      "completeness": 0.0,
+      "mocked": true,
+      "not_genuine_profitable_trader": true
+    },
+    {
+      "wallet": "GgWGT8DsacNd8uBANGB8nmHn5JpcHWBXwB8rBCXipump",
+      "evidence_kind": "MOCK",
+      "cohort": "SUSPICIOUS_ACTIVITY",
+      "sample_size": 1,
+      "realized_after_cost": -7.216449660063518e-16,
+      "win_rate": 0.0,
+      "flags": [
+        "developer_linked_wallet",
+        "possible_wash_trading",
+        "circular_trading",
+        "copy_wallet_cluster"
+      ],
+      "completeness": 1.0,
+      "mocked": true,
+      "not_genuine_profitable_trader": true
+    },
+    {
+      "wallet": "EtLCSRptSEr9kj8251rKyFPAQ7ryNkzqf41gWEAmpump",
+      "evidence_kind": "MOCK",
+      "cohort": "INSUFFICIENT_HISTORY",
+      "sample_size": 0,
+      "realized_after_cost": "UNKNOWN",
+      "win_rate": "UNKNOWN",
+      "flags": [],
+      "completeness": 0.0,
+      "mocked": true,
+      "not_genuine_profitable_trader": true
+    },
+    {
+      "wallet": "TLKQyGNS7QCE18sMi1PFKUE3m6m9vZzL21xRG5tsoLc",
+      "evidence_kind": "MOCK",
+      "cohort": "INSUFFICIENT_HISTORY",
+      "sample_size": 0,
+      "realized_after_cost": "UNKNOWN",
+      "win_rate": "UNKNOWN",
+      "flags": [],
+      "completeness": 0.0,
+      "mocked": true,
+      "not_genuine_profitable_trader": true
+    }
+  ],
+  "api_patterns": [
+    {
+      "wallet": "3MTRCXmasCTTp1qrvFVE1apSfKYqnGJQ3biw7wRLfdZM",
+      "evidence_kind": "MOCK",
+      "entries_with_verified_pool_clock": 6,
+      "partial_exits": 1,
+      "multi_entry_mints": 2,
+      "airdrops": 0,
+      "inferred_skill": "UNKNOWN"
+    },
+    {
+      "wallet": "Egixshu1ZCTsZdGfpCpAVKrWxJydAh98pGfa6vVSpump",
+      "evidence_kind": "MOCK",
+      "entries_with_verified_pool_clock": 0,
+      "partial_exits": 0,
+      "multi_entry_mints": 3,
+      "airdrops": 0,
+      "inferred_skill": "UNKNOWN"
+    },
+    {
+      "wallet": "3Uw2Qj29qDr5YmCS8pdaBmYaLPc69y9XQD7LxEVEpump",
+      "evidence_kind": "MOCK",
+      "entries_with_verified_pool_clock": 0,
+      "partial_exits": 0,
+      "multi_entry_mints": 1,
+      "airdrops": 0,
+      "inferred_skill": "UNKNOWN"
+    },
+    {
+      "wallet": "GfwZz1cZX147poWLotst44Sj7VUGenX8M5hspbWpumps",
+      "evidence_kind": "MOCK",
+      "entries_with_verified_pool_clock": 0,
+      "partial_exits": 0,
+      "multi_entry_mints": 1,
+      "airdrops": 0,
+      "inferred_skill": "UNKNOWN"
+    },
+    {
+      "wallet": "ArskTMBHEadnbemcATw4zjipyXYkLksCtju3i41qpump",
+      "evidence_kind": "MOCK",
+      "entries_with_verified_pool_clock": 0,
+      "partial_exits": 0,
+      "multi_entry_mints": 0,
+      "airdrops": 1,
+      "inferred_skill": "UNKNOWN"
+    },
+    {
+      "wallet": "GgWGT8DsacNd8uBANGB8nmHn5JpcHWBXwB8rBCXipump",
+      "evidence_kind": "MOCK",
+      "entries_with_verified_pool_clock": 0,
+      "partial_exits": 0,
+      "multi_entry_mints": 1,
+      "airdrops": 0,
+      "inferred_skill": "UNKNOWN"
+    },
+    {
+      "wallet": "EtLCSRptSEr9kj8251rKyFPAQ7ryNkzqf41gWEAmpump",
+      "evidence_kind": "MOCK",
+      "entries_with_verified_pool_clock": 0,
+      "partial_exits": 0,
+      "multi_entry_mints": 2,
+      "airdrops": 0,
+      "inferred_skill": "UNKNOWN"
+    },
+    {
+      "wallet": "TLKQyGNS7QCE18sMi1PFKUE3m6m9vZzL21xRG5tsoLc",
+      "evidence_kind": "MOCK",
+      "entries_with_verified_pool_clock": 0,
+      "partial_exits": 0,
+      "multi_entry_mints": 3,
+      "airdrops": 0,
+      "inferred_skill": "UNKNOWN"
+    }
+  ],
+  "api_by_wallet": {
+    "3MTRCXmasCTTp1qrvFVE1apSfKYqnGJQ3biw7wRLfdZM": {
+      "wallet": "3MTRCXmasCTTp1qrvFVE1apSfKYqnGJQ3biw7wRLfdZM",
+      "evidence_kind": "MOCK",
+      "identity": {
+        "wallet": "3MTRCXmasCTTp1qrvFVE1apSfKYqnGJQ3biw7wRLfdZM",
+        "valid_pubkey": true,
+        "chain": "solana",
+        "private_key_present": false,
+        "custody": false,
+        "signing": false
+      },
+      "cohort": "CONSISTENT_PROFITABLE",
+      "performance": {
+        "realized_pnl_gross": 16.0,
+        "realized_pnl_after_cost": 14.850000000000003,
+        "unrealized_pnl": "UNKNOWN",
+        "win_rate": 0.6666666666666666,
+        "avg_win": 4.812500000000001,
+        "avg_loss": -2.2,
+        "profit_factor": 4.375000000000001,
+        "sample_size": 6,
+        "closed_trades": 6,
+        "open_positions": 1,
+        "data_completeness": 1.0,
+        "largest_win_share_of_gross_wins": 0.3012987012987013,
+        "max_drawdown": "UNKNOWN",
+        "return_consistency": "UNKNOWN",
+        "fees_complete": true,
+        "one_trade_domination": false
+      },
+      "flags": [],
+      "patterns": {
+        "observed": {
+          "entries_with_verified_pool_clock": 6,
+          "partial_exits": 1,
+          "multi_entry_mints": 2,
+          "airdrops": 0
+        },
+        "inferred": {
+          "strategy": "UNKNOWN",
+          "skill": "UNKNOWN"
+        },
+        "present_day_entry_mcap_or_liq_used": false,
+        "time_aligned_pool_entries": 6,
+        "closed_sample": 6
+      },
+      "closed": [
+        {
+          "signature": "sig-s-0",
+          "mint": "HsprHxBRgiVaQdRf3TnKNuZZtaX9JUSPgMFdAkk6pump",
+          "qty": 10.0,
+          "proceeds_usd": 16.0,
+          "realized_gross_usd": 6.0,
+          "realized_after_cost_usd": 5.800000000000001,
+          "cost_basis_unknown": false,
+          "fees_unknown": false,
+          "partial": false,
+          "hops": 1,
+          "block_timestamp": "2026-11-10T04:04:11.071931+00:00",
+          "not_a_transfer": true
+        },
+        {
+          "signature": "sig-s-1",
+          "mint": "HsprHxBRgiVaQdRf3TnKNuZZtaX9JUSPgMFdAkk6pump",
+          "qty": 10.0,
+          "proceeds_usd": 8.0,
+          "realized_gross_usd": -2.0,
+          "realized_after_cost_usd": -2.2,
+          "cost_basis_unknown": false,
+          "fees_unknown": false,
+          "partial": false,
+          "hops": 1,
+          "block_timestamp": "2026-11-11T04:04:11.071931+00:00",
+          "not_a_transfer": true
+        },
+        {
+          "signature": "sig-s-2",
+          "mint": "HsprHxBRgiVaQdRf3TnKNuZZtaX9JUSPgMFdAkk6pump",
+          "qty": 10.0,
+          "proceeds_usd": 16.0,
+          "realized_gross_usd": 6.0,
+          "realized_after_cost_usd": 5.800000000000001,
+          "cost_basis_unknown": false,
+          "fees_unknown": false,
+          "partial": false,
+          "hops": 1,
+          "block_timestamp": "2026-11-12T04:04:11.071931+00:00",
+          "not_a_transfer": true
+        },
+        {
+          "signature": "sig-s-3",
+          "mint": "HsprHxBRgiVaQdRf3TnKNuZZtaX9JUSPgMFdAkk6pump",
+          "qty": 10.0,
+          "proceeds_usd": 8.0,
+          "realized_gross_usd": -2.0,
+          "realized_after_cost_usd": -2.2,
+          "cost_basis_unknown": false,
+          "fees_unknown": false,
+          "partial": false,
+          "hops": 1,
+          "block_timestamp": "2026-11-13T04:04:11.071931+00:00",
+          "not_a_transfer": true
+        },
+        {
+          "signature": "sig-s-4",
+          "mint": "HsprHxBRgiVaQdRf3TnKNuZZtaX9JUSPgMFdAkk6pump",
+          "qty": 10.0,
+          "proceeds_usd": 16.0,
+          "realized_gross_usd": 6.0,
+          "realized_after_cost_usd": 5.800000000000001,
+          "cost_basis_unknown": false,
+          "fees_unknown": false,
+          "partial": false,
+          "hops": 1,
+          "block_timestamp": "2026-11-14T04:04:11.071931+00:00",
+          "not_a_transfer": true
+        },
+        {
+          "signature": "sig-s-partial",
+          "mint": "69PtxdxaN7DdAttdAqkXJt2goCwMnzWLdyG4FLeGpump",
+          "qty": 4.0,
+          "proceeds_usd": 6.0,
+          "realized_gross_usd": 2.0,
+          "realized_after_cost_usd": 1.8499999999999999,
+          "cost_basis_unknown": false,
+          "fees_unknown": false,
+          "partial": true,
+          "hops": 1,
+          "block_timestamp": "2026-11-16T22:04:11.071931+00:00",
+          "not_a_transfer": true
+        }
+      ],
+      "open": [
+        {
+          "mint": "69PtxdxaN7DdAttdAqkXJt2goCwMnzWLdyG4FLeGpump",
+          "qty": 4.0,
+          "cost_basis_usd": 4.0,
+          "unrealized_pnl_usd": "UNKNOWN",
+          "mark_usd": "UNKNOWN"
+        }
+      ],
+      "skipped": [],
+      "score": {
+        "performance_evidence": 14.850000000000003,
+        "sample_size": 6,
+        "trading_consistency": "CONSISTENT_PROFITABLE",
+        "risk_behavior": "UNKNOWN",
+        "cost_completeness": true,
+        "data_quality": 1.0,
+        "suspicious_activity_flags": [],
+        "confidence": 0.7,
+        "missing_evidence": [
+          "mark_to_market_for_open_positions"
+        ],
+        "classification_reasons": [
+          "CONSISTENT_PROFITABLE"
+        ],
+        "favorability_from_missing_data": false,
+        "profitability_probability": "UNKNOWN",
+        "not_production_opportunity_score": true,
+        "engine_kind": "rule-based research intelligence"
+      },
+      "not_genuine_profitable_trader": true,
+      "copy_trading": false
+    },
+    "Egixshu1ZCTsZdGfpCpAVKrWxJydAh98pGfa6vVSpump": {
+      "wallet": "Egixshu1ZCTsZdGfpCpAVKrWxJydAh98pGfa6vVSpump",
+      "evidence_kind": "MOCK",
+      "identity": {
+        "wallet": "Egixshu1ZCTsZdGfpCpAVKrWxJydAh98pGfa6vVSpump",
+        "valid_pubkey": true,
+        "chain": "solana",
+        "private_key_present": false,
+        "custody": false,
+        "signing": false
+      },
+      "cohort": "HIGH_VARIANCE",
+      "performance": {
+        "realized_pnl_gross": 177.0,
+        "realized_pnl_after_cost": 176.40000000000003,
+        "unrealized_pnl": "UNKNOWN",
+        "win_rate": 0.3333333333333333,
+        "avg_win": 189.8,
+        "avg_loss": -6.699999999999999,
+        "profit_factor": 14.164179104477615,
+        "sample_size": 3,
+        "closed_trades": 3,
+        "open_positions": 0,
+        "data_completeness": 1.0,
+        "largest_win_share_of_gross_wins": 1.0,
+        "max_drawdown": "UNKNOWN",
+        "return_consistency": "UNKNOWN",
+        "fees_complete": true,
+        "one_trade_domination": true
+      },
+      "flags": [],
+      "patterns": {
+        "observed": {
+          "entries_with_verified_pool_clock": 0,
+          "partial_exits": 0,
+          "multi_entry_mints": 3,
+          "airdrops": 0
+        },
+        "inferred": {
+          "strategy": "UNKNOWN",
+          "skill": "UNKNOWN"
+        },
+        "present_day_entry_mcap_or_liq_used": false,
+        "time_aligned_pool_entries": 0,
+        "closed_sample": 3
+      },
+      "closed": [
+        {
+          "signature": "sig-v-s1",
+          "mint": "HsprHxBRgiVaQdRf3TnKNuZZtaX9JUSPgMFdAkk6pump",
+          "qty": 1.0,
+          "proceeds_usd": 200.0,
+          "realized_gross_usd": 190.0,
+          "realized_after_cost_usd": 189.8,
+          "cost_basis_unknown": false,
+          "fees_unknown": false,
+          "partial": false,
+          "hops": 1,
+          "block_timestamp": "2026-11-11T22:04:11.071931+00:00",
+          "not_a_transfer": true
+        },
+        {
+          "signature": "sig-v-s2",
+          "mint": "69PtxdxaN7DdAttdAqkXJt2goCwMnzWLdyG4FLeGpump",
+          "qty": 1.0,
+          "proceeds_usd": 4.0,
+          "realized_gross_usd": -6.0,
+          "realized_after_cost_usd": -6.199999999999999,
+          "cost_basis_unknown": false,
+          "fees_unknown": false,
+          "partial": false,
+          "hops": 1,
+          "block_timestamp": "2026-11-13T22:04:11.071931+00:00",
+          "not_a_transfer": true
+        },
+        {
+          "signature": "sig-v-s3",
+          "mint": "GxbBqYCNqZgbvz8kkUi7bDg75jmjYNdiZSMhSbvftfhm",
+          "qty": 1.0,
+          "proceeds_usd": 3.0,
+          "realized_gross_usd": -7.0,
+          "realized_after_cost_usd": -7.199999999999999,
+          "cost_basis_unknown": false,
+          "fees_unknown": false,
+          "partial": false,
+          "hops": 1,
+          "block_timestamp": "2026-11-15T22:04:11.071931+00:00",
+          "not_a_transfer": true
+        }
+      ],
+      "open": [],
+      "skipped": [],
+      "score": {
+        "performance_evidence": 176.40000000000003,
+        "sample_size": 3,
+        "trading_consistency": "HIGH_VARIANCE",
+        "risk_behavior": "HIGH_VARIANCE",
+        "cost_completeness": true,
+        "data_quality": 1.0,
+        "suspicious_activity_flags": [],
+        "confidence": 0.7,
+        "missing_evidence": [],
+        "classification_reasons": [
+          "HIGH_VARIANCE"
+        ],
+        "favorability_from_missing_data": false,
+        "profitability_probability": "UNKNOWN",
+        "not_production_opportunity_score": true,
+        "engine_kind": "rule-based research intelligence"
+      },
+      "not_genuine_profitable_trader": true,
+      "copy_trading": false
+    },
+    "3Uw2Qj29qDr5YmCS8pdaBmYaLPc69y9XQD7LxEVEpump": {
+      "wallet": "3Uw2Qj29qDr5YmCS8pdaBmYaLPc69y9XQD7LxEVEpump",
+      "evidence_kind": "MOCK",
+      "identity": {
+        "wallet": "3Uw2Qj29qDr5YmCS8pdaBmYaLPc69y9XQD7LxEVEpump",
+        "valid_pubkey": true,
+        "chain": "solana",
+        "private_key_present": false,
+        "custody": false,
+        "signing": false
+      },
+      "cohort": "CONSISTENT_UNPROFITABLE",
+      "performance": {
+        "realized_pnl_gross": -30.0,
+        "realized_pnl_after_cost": -32.0,
+        "unrealized_pnl": "UNKNOWN",
+        "win_rate": 0.0,
+        "avg_win": "UNKNOWN",
+        "avg_loss": -6.4,
+        "profit_factor": 0.0,
+        "sample_size": 5,
+        "closed_trades": 5,
+        "open_positions": 0,
+        "data_completeness": 1.0,
+        "largest_win_share_of_gross_wins": "UNKNOWN",
+        "max_drawdown": "UNKNOWN",
+        "return_consistency": "UNKNOWN",
+        "fees_complete": true,
+        "one_trade_domination": false
+      },
+      "flags": [],
+      "patterns": {
+        "observed": {
+          "entries_with_verified_pool_clock": 0,
+          "partial_exits": 0,
+          "multi_entry_mints": 1,
+          "airdrops": 0
+        },
+        "inferred": {
+          "strategy": "UNKNOWN",
+          "skill": "UNKNOWN"
+        },
+        "present_day_entry_mcap_or_liq_used": false,
+        "time_aligned_pool_entries": 0,
+        "closed_sample": 5
+      },
+      "closed": [
+        {
+          "signature": "sig-l-s0",
+          "mint": "GxbBqYCNqZgbvz8kkUi7bDg75jmjYNdiZSMhSbvftfhm",
+          "qty": 2.0,
+          "proceeds_usd": 4.0,
+          "realized_gross_usd": -6.0,
+          "realized_after_cost_usd": -6.4,
+          "cost_basis_unknown": false,
+          "fees_unknown": false,
+          "partial": false,
+          "hops": 1,
+          "block_timestamp": "2026-11-10T01:04:11.071931+00:00",
+          "not_a_transfer": true
+        },
+        {
+          "signature": "sig-l-s1",
+          "mint": "GxbBqYCNqZgbvz8kkUi7bDg75jmjYNdiZSMhSbvftfhm",
+          "qty": 2.0,
+          "proceeds_usd": 4.0,
+          "realized_gross_usd": -6.0,
+          "realized_after_cost_usd": -6.4,
+          "cost_basis_unknown": false,
+          "fees_unknown": false,
+          "partial": false,
+          "hops": 1,
+          "block_timestamp": "2026-11-11T01:04:11.071931+00:00",
+          "not_a_transfer": true
+        },
+        {
+          "signature": "sig-l-s2",
+          "mint": "GxbBqYCNqZgbvz8kkUi7bDg75jmjYNdiZSMhSbvftfhm",
+          "qty": 2.0,
+          "proceeds_usd": 4.0,
+          "realized_gross_usd": -6.0,
+          "realized_after_cost_usd": -6.4,
+          "cost_basis_unknown": false,
+          "fees_unknown": false,
+          "partial": false,
+          "hops": 1,
+          "block_timestamp": "2026-11-12T01:04:11.071931+00:00",
+          "not_a_transfer": true
+        },
+        {
+          "signature": "sig-l-s3",
+          "mint": "GxbBqYCNqZgbvz8kkUi7bDg75jmjYNdiZSMhSbvftfhm",
+          "qty": 2.0,
+          "proceeds_usd": 4.0,
+          "realized_gross_usd": -6.0,
+          "realized_after_cost_usd": -6.4,
+          "cost_basis_unknown": false,
+          "fees_unknown": false,
+          "partial": false,
+          "hops": 1,
+          "block_timestamp": "2026-11-13T01:04:11.071931+00:00",
+          "not_a_transfer": true
+        },
+        {
+          "signature": "sig-l-s4",
+          "mint": "GxbBqYCNqZgbvz8kkUi7bDg75jmjYNdiZSMhSbvftfhm",
+          "qty": 2.0,
+          "proceeds_usd": 4.0,
+          "realized_gross_usd": -6.0,
+          "realized_after_cost_usd": -6.4,
+          "cost_basis_unknown": false,
+          "fees_unknown": false,
+          "partial": false,
+          "hops": 1,
+          "block_timestamp": "2026-11-14T01:04:11.071931+00:00",
+          "not_a_transfer": true
+        }
+      ],
+      "open": [],
+      "skipped": [],
+      "score": {
+        "performance_evidence": -32.0,
+        "sample_size": 5,
+        "trading_consistency": "CONSISTENT_UNPROFITABLE",
+        "risk_behavior": "UNKNOWN",
+        "cost_completeness": true,
+        "data_quality": 1.0,
+        "suspicious_activity_flags": [],
+        "confidence": 0.7,
+        "missing_evidence": [],
+        "classification_reasons": [
+          "CONSISTENT_UNPROFITABLE"
+        ],
+        "favorability_from_missing_data": false,
+        "profitability_probability": "UNKNOWN",
+        "not_production_opportunity_score": true,
+        "engine_kind": "rule-based research intelligence"
+      },
+      "not_genuine_profitable_trader": true,
+      "copy_trading": false
+    },
+    "GfwZz1cZX147poWLotst44Sj7VUGenX8M5hspbWpumps": {
+      "wallet": "GfwZz1cZX147poWLotst44Sj7VUGenX8M5hspbWpumps",
+      "evidence_kind": "MOCK",
+      "identity": {
+        "wallet": "GfwZz1cZX147poWLotst44Sj7VUGenX8M5hspbWpumps",
+        "valid_pubkey": true,
+        "chain": "solana",
+        "private_key_present": false,
+        "custody": false,
+        "signing": false
+      },
+      "cohort": "INSUFFICIENT_HISTORY",
+      "performance": {
+        "realized_pnl_gross": 1.0,
+        "realized_pnl_after_cost": 0.8,
+        "unrealized_pnl": "UNKNOWN",
+        "win_rate": 1.0,
+        "avg_win": 0.8,
+        "avg_loss": "UNKNOWN",
+        "profit_factor": "UNKNOWN",
+        "sample_size": 1,
+        "closed_trades": 1,
+        "open_positions": 0,
+        "data_completeness": 1.0,
+        "largest_win_share_of_gross_wins": 1.0,
+        "max_drawdown": "UNKNOWN",
+        "return_consistency": "UNKNOWN",
+        "fees_complete": true,
+        "one_trade_domination": true
+      },
+      "flags": [],
+      "patterns": {
+        "observed": {
+          "entries_with_verified_pool_clock": 0,
+          "partial_exits": 0,
+          "multi_entry_mints": 1,
+          "airdrops": 0
+        },
+        "inferred": {
+          "strategy": "UNKNOWN",
+          "skill": "UNKNOWN"
+        },
+        "present_day_entry_mcap_or_liq_used": false,
+        "time_aligned_pool_entries": 0,
+        "closed_sample": 1
+      },
+      "closed": [
+        {
+          "signature": "sig-sh-s",
+          "mint": "HsprHxBRgiVaQdRf3TnKNuZZtaX9JUSPgMFdAkk6pump",
+          "qty": 1.0,
+          "proceeds_usd": 6.0,
+          "realized_gross_usd": 1.0,
+          "realized_after_cost_usd": 0.8,
+          "cost_basis_unknown": false,
+          "fees_unknown": false,
+          "partial": false,
+          "hops": 1,
+          "block_timestamp": "2026-11-11T22:04:11.071931+00:00",
+          "not_a_transfer": true
+        }
+      ],
+      "open": [],
+      "skipped": [],
+      "score": {
+        "performance_evidence": 0.8,
+        "sample_size": 1,
+        "trading_consistency": "INSUFFICIENT_HISTORY",
+        "risk_behavior": "HIGH_VARIANCE",
+        "cost_completeness": true,
+        "data_quality": 1.0,
+        "suspicious_activity_flags": [],
+        "confidence": 0.7,
+        "missing_evidence": [],
+        "classification_reasons": [
+          "INSUFFICIENT_HISTORY"
+        ],
+        "favorability_from_missing_data": false,
+        "profitability_probability": "UNKNOWN",
+        "not_production_opportunity_score": true,
+        "engine_kind": "rule-based research intelligence"
+      },
+      "not_genuine_profitable_trader": true,
+      "copy_trading": false
+    },
+    "ArskTMBHEadnbemcATw4zjipyXYkLksCtju3i41qpump": {
+      "wallet": "ArskTMBHEadnbemcATw4zjipyXYkLksCtju3i41qpump",
+      "evidence_kind": "MOCK",
+      "identity": {
+        "wallet": "ArskTMBHEadnbemcATw4zjipyXYkLksCtju3i41qpump",
+        "valid_pubkey": true,
+        "chain": "solana",
+        "private_key_present": false,
+        "custody": false,
+        "signing": false
+      },
+      "cohort": "INCOMPLETE_COST_BASIS",
+      "performance": {
+        "realized_pnl_gross": "UNKNOWN",
+        "realized_pnl_after_cost": "UNKNOWN",
+        "unrealized_pnl": "UNKNOWN",
+        "win_rate": "UNKNOWN",
+        "avg_win": "UNKNOWN",
+        "avg_loss": "UNKNOWN",
+        "profit_factor": "UNKNOWN",
+        "sample_size": 0,
+        "closed_trades": 1,
+        "open_positions": 1,
+        "data_completeness": 0.0,
+        "largest_win_share_of_gross_wins": "UNKNOWN",
+        "max_drawdown": "UNKNOWN",
+        "return_consistency": "UNKNOWN",
+        "fees_complete": false,
+        "one_trade_domination": false
+      },
+      "flags": [],
+      "patterns": {
+        "observed": {
+          "entries_with_verified_pool_clock": 0,
+          "partial_exits": 0,
+          "multi_entry_mints": 0,
+          "airdrops": 1
+        },
+        "inferred": {
+          "strategy": "UNKNOWN",
+          "skill": "UNKNOWN"
+        },
+        "present_day_entry_mcap_or_liq_used": false,
+        "time_aligned_pool_entries": 0,
+        "closed_sample": 1
+      },
+      "closed": [
+        {
+          "signature": "sig-air-sell",
+          "mint": "69PtxdxaN7DdAttdAqkXJt2goCwMnzWLdyG4FLeGpump",
+          "qty": 50.0,
+          "proceeds_usd": 40.0,
+          "realized_gross_usd": "UNKNOWN",
+          "realized_after_cost_usd": "UNKNOWN",
+          "cost_basis_unknown": true,
+          "fees_unknown": true,
+          "partial": false,
+          "hops": 1,
+          "block_timestamp": "2026-11-11T22:04:11.071931+00:00",
+          "not_a_transfer": true
+        }
+      ],
+      "open": [
+        {
+          "mint": "HsprHxBRgiVaQdRf3TnKNuZZtaX9JUSPgMFdAkk6pump",
+          "qty": 2.0,
+          "cost_basis_usd": "UNKNOWN",
+          "unrealized_pnl_usd": "UNKNOWN",
+          "mark_usd": "UNKNOWN"
+        }
+      ],
+      "skipped": [],
+      "score": {
+        "performance_evidence": "UNKNOWN",
+        "sample_size": 0,
+        "trading_consistency": "INCOMPLETE_COST_BASIS",
+        "risk_behavior": "UNKNOWN",
+        "cost_completeness": false,
+        "data_quality": 0,
+        "suspicious_activity_flags": [],
+        "confidence": "UNKNOWN",
+        "missing_evidence": [
+          "cost_basis",
+          "transaction_fees",
+          "mark_to_market_for_open_positions"
+        ],
+        "classification_reasons": [
+          "INCOMPLETE_COST_BASIS"
+        ],
+        "favorability_from_missing_data": false,
+        "profitability_probability": "UNKNOWN",
+        "not_production_opportunity_score": true,
+        "engine_kind": "rule-based research intelligence"
+      },
+      "not_genuine_profitable_trader": true,
+      "copy_trading": false
+    },
+    "GgWGT8DsacNd8uBANGB8nmHn5JpcHWBXwB8rBCXipump": {
+      "wallet": "GgWGT8DsacNd8uBANGB8nmHn5JpcHWBXwB8rBCXipump",
+      "evidence_kind": "MOCK",
+      "identity": {
+        "wallet": "GgWGT8DsacNd8uBANGB8nmHn5JpcHWBXwB8rBCXipump",
+        "valid_pubkey": true,
+        "chain": "solana",
+        "private_key_present": false,
+        "custody": false,
+        "signing": false
+      },
+      "cohort": "SUSPICIOUS_ACTIVITY",
+      "performance": {
+        "realized_pnl_gross": 0.1999999999999993,
+        "realized_pnl_after_cost": -7.216449660063518e-16,
+        "unrealized_pnl": "UNKNOWN",
+        "win_rate": 0.0,
+        "avg_win": "UNKNOWN",
+        "avg_loss": -7.216449660063518e-16,
+        "profit_factor": 0.0,
+        "sample_size": 1,
+        "closed_trades": 1,
+        "open_positions": 0,
+        "data_completeness": 1.0,
+        "largest_win_share_of_gross_wins": "UNKNOWN",
+        "max_drawdown": "UNKNOWN",
+        "return_consistency": "UNKNOWN",
+        "fees_complete": true,
+        "one_trade_domination": false
+      },
+      "flags": [
+        "developer_linked_wallet",
+        "possible_wash_trading",
+        "circular_trading",
+        "copy_wallet_cluster"
+      ],
+      "patterns": {
+        "observed": {
+          "entries_with_verified_pool_clock": 0,
+          "partial_exits": 0,
+          "multi_entry_mints": 1,
+          "airdrops": 0
+        },
+        "inferred": {
+          "strategy": "UNKNOWN",
+          "skill": "UNKNOWN"
+        },
+        "present_day_entry_mcap_or_liq_used": false,
+        "time_aligned_pool_entries": 0,
+        "closed_sample": 1
+      },
+      "closed": [
+        {
+          "signature": "sig-w2",
+          "mint": "HsprHxBRgiVaQdRf3TnKNuZZtaX9JUSPgMFdAkk6pump",
+          "qty": 1.0,
+          "proceeds_usd": 10.2,
+          "realized_gross_usd": 0.1999999999999993,
+          "realized_after_cost_usd": -7.216449660063518e-16,
+          "cost_basis_unknown": false,
+          "fees_unknown": false,
+          "partial": false,
+          "hops": 1,
+          "block_timestamp": "2026-11-10T22:04:47.071931+00:00",
+          "not_a_transfer": true
+        }
+      ],
+      "open": [],
+      "skipped": [
+        "duplicate",
+        "failed"
+      ],
+      "score": {
+        "performance_evidence": -7.216449660063518e-16,
+        "sample_size": 1,
+        "trading_consistency": "SUSPICIOUS_ACTIVITY",
+        "risk_behavior": "UNKNOWN",
+        "cost_completeness": true,
+        "data_quality": 1.0,
+        "suspicious_activity_flags": [
+          "developer_linked_wallet",
+          "possible_wash_trading",
+          "circular_trading",
+          "copy_wallet_cluster"
+        ],
+        "confidence": 0.4,
+        "missing_evidence": [],
+        "classification_reasons": [
+          "SUSPICIOUS_ACTIVITY"
+        ],
+        "favorability_from_missing_data": false,
+        "profitability_probability": "UNKNOWN",
+        "not_production_opportunity_score": true,
+        "engine_kind": "rule-based research intelligence"
+      },
+      "not_genuine_profitable_trader": true,
+      "copy_trading": false
+    },
+    "EtLCSRptSEr9kj8251rKyFPAQ7ryNkzqf41gWEAmpump": {
+      "wallet": "EtLCSRptSEr9kj8251rKyFPAQ7ryNkzqf41gWEAmpump",
+      "evidence_kind": "MOCK",
+      "identity": {
+        "wallet": "EtLCSRptSEr9kj8251rKyFPAQ7ryNkzqf41gWEAmpump",
+        "valid_pubkey": true,
+        "chain": "solana",
+        "private_key_present": false,
+        "custody": false,
+        "signing": false
+      },
+      "cohort": "INSUFFICIENT_HISTORY",
+      "performance": {
+        "realized_pnl_gross": "UNKNOWN",
+        "realized_pnl_after_cost": "UNKNOWN",
+        "unrealized_pnl": "UNKNOWN",
+        "win_rate": "UNKNOWN",
+        "avg_win": "UNKNOWN",
+        "avg_loss": "UNKNOWN",
+        "profit_factor": "UNKNOWN",
+        "sample_size": 0,
+        "closed_trades": 0,
+        "open_positions": 2,
+        "data_completeness": 0.0,
+        "largest_win_share_of_gross_wins": "UNKNOWN",
+        "max_drawdown": "UNKNOWN",
+        "return_consistency": "UNKNOWN",
+        "fees_complete": false,
+        "one_trade_domination": false
+      },
+      "flags": [],
+      "patterns": {
+        "observed": {
+          "entries_with_verified_pool_clock": 0,
+          "partial_exits": 0,
+          "multi_entry_mints": 2,
+          "airdrops": 0
+        },
+        "inferred": {
+          "strategy": "UNKNOWN",
+          "skill": "UNKNOWN"
+        },
+        "present_day_entry_mcap_or_liq_used": false,
+        "time_aligned_pool_entries": 0,
+        "closed_sample": 0
+      },
+      "closed": [],
+      "open": [
+        {
+          "mint": "HsprHxBRgiVaQdRf3TnKNuZZtaX9JUSPgMFdAkk6pump",
+          "qty": 5.0,
+          "cost_basis_usd": 15.0,
+          "unrealized_pnl_usd": "UNKNOWN",
+          "mark_usd": "UNKNOWN"
+        },
+        {
+          "mint": "69PtxdxaN7DdAttdAqkXJt2goCwMnzWLdyG4FLeGpump",
+          "qty": 2.0,
+          "cost_basis_usd": 6.0,
+          "unrealized_pnl_usd": "UNKNOWN",
+          "mark_usd": "UNKNOWN"
+        }
+      ],
+      "skipped": [],
+      "score": {
+        "performance_evidence": "UNKNOWN",
+        "sample_size": 0,
+        "trading_consistency": "INSUFFICIENT_HISTORY",
+        "risk_behavior": "UNKNOWN",
+        "cost_completeness": false,
+        "data_quality": 0,
+        "suspicious_activity_flags": [],
+        "confidence": "UNKNOWN",
+        "missing_evidence": [
+          "mark_to_market_for_open_positions"
+        ],
+        "classification_reasons": [
+          "INSUFFICIENT_HISTORY"
+        ],
+        "favorability_from_missing_data": false,
+        "profitability_probability": "UNKNOWN",
+        "not_production_opportunity_score": true,
+        "engine_kind": "rule-based research intelligence"
+      },
+      "not_genuine_profitable_trader": true,
+      "copy_trading": false
+    },
+    "TLKQyGNS7QCE18sMi1PFKUE3m6m9vZzL21xRG5tsoLc": {
+      "wallet": "TLKQyGNS7QCE18sMi1PFKUE3m6m9vZzL21xRG5tsoLc",
+      "evidence_kind": "MOCK",
+      "identity": {
+        "wallet": "TLKQyGNS7QCE18sMi1PFKUE3m6m9vZzL21xRG5tsoLc",
+        "valid_pubkey": true,
+        "chain": "solana",
+        "private_key_present": false,
+        "custody": false,
+        "signing": false
+      },
+      "cohort": "INSUFFICIENT_HISTORY",
+      "performance": {
+        "realized_pnl_gross": 2.0,
+        "realized_pnl_after_cost": "UNKNOWN",
+        "unrealized_pnl": "UNKNOWN",
+        "win_rate": "UNKNOWN",
+        "avg_win": "UNKNOWN",
+        "avg_loss": "UNKNOWN",
+        "profit_factor": "UNKNOWN",
+        "sample_size": 0,
+        "closed_trades": 3,
+        "open_positions": 0,
+        "data_completeness": 0.0,
+        "largest_win_share_of_gross_wins": "UNKNOWN",
+        "max_drawdown": "UNKNOWN",
+        "return_consistency": "UNKNOWN",
+        "fees_complete": false,
+        "one_trade_domination": false
+      },
+      "flags": [],
+      "patterns": {
+        "observed": {
+          "entries_with_verified_pool_clock": 0,
+          "partial_exits": 0,
+          "multi_entry_mints": 3,
+          "airdrops": 0
+        },
+        "inferred": {
+          "strategy": "UNKNOWN",
+          "skill": "UNKNOWN"
+        },
+        "present_day_entry_mcap_or_liq_used": false,
+        "time_aligned_pool_entries": 0,
+        "closed_sample": 3
+      },
+      "closed": [
+        {
+          "signature": "sig-nf-s",
+          "mint": "HsprHxBRgiVaQdRf3TnKNuZZtaX9JUSPgMFdAkk6pump",
+          "qty": 1.0,
+          "proceeds_usd": 12.0,
+          "realized_gross_usd": 2.0,
+          "realized_after_cost_usd": "UNKNOWN",
+          "cost_basis_unknown": false,
+          "fees_unknown": true,
+          "partial": false,
+          "hops": 1,
+          "block_timestamp": "2026-11-11T22:04:11.071931+00:00",
+          "not_a_transfer": true
+        },
+        {
+          "signature": "sig-nf-s2",
+          "mint": "69PtxdxaN7DdAttdAqkXJt2goCwMnzWLdyG4FLeGpump",
+          "qty": 1.0,
+          "proceeds_usd": 9.0,
+          "realized_gross_usd": -1.0,
+          "realized_after_cost_usd": "UNKNOWN",
+          "cost_basis_unknown": false,
+          "fees_unknown": true,
+          "partial": false,
+          "hops": 1,
+          "block_timestamp": "2026-11-13T22:04:11.071931+00:00",
+          "not_a_transfer": true
+        },
+        {
+          "signature": "sig-nf-s3",
+          "mint": "GxbBqYCNqZgbvz8kkUi7bDg75jmjYNdiZSMhSbvftfhm",
+          "qty": 1.0,
+          "proceeds_usd": 11.0,
+          "realized_gross_usd": 1.0,
+          "realized_after_cost_usd": "UNKNOWN",
+          "cost_basis_unknown": false,
+          "fees_unknown": true,
+          "partial": false,
+          "hops": 1,
+          "block_timestamp": "2026-11-15T22:04:11.071931+00:00",
+          "not_a_transfer": true
+        }
+      ],
+      "open": [],
+      "skipped": [],
+      "score": {
+        "performance_evidence": "UNKNOWN",
+        "sample_size": 0,
+        "trading_consistency": "INSUFFICIENT_HISTORY",
+        "risk_behavior": "UNKNOWN",
+        "cost_completeness": false,
+        "data_quality": 0,
+        "suspicious_activity_flags": [],
+        "confidence": "UNKNOWN",
+        "missing_evidence": [
+          "transaction_fees"
+        ],
+        "classification_reasons": [
+          "INSUFFICIENT_HISTORY"
+        ],
+        "favorability_from_missing_data": false,
+        "profitability_probability": "UNKNOWN",
+        "not_production_opportunity_score": true,
+        "engine_kind": "rule-based research intelligence"
+      },
+      "not_genuine_profitable_trader": true,
+      "copy_trading": false
+    }
+  },
+  "hunter_integration": {
+    "secondary_only": true,
+    "cannot_override": [
+      "missing_liquidity",
+      "security_blockers",
+      "unverified_identity",
+      "stale_data",
+      "missing_critical_evidence"
+    ],
+    "automatic_orders": false
+  },
+  "ml": {
+    "status": "PREPARED_NOT_TRAINED",
+    "insufficient_genuine_data": true,
+    "rule_based_is_not_trained_ai": true,
+    "splits": [
+      "time_based_train_validation",
+      "wallet_level_holdout",
+      "token_level_holdout"
+    ],
+    "leakage_prevention": [
+      "no future outcomes in features",
+      "no present-day mcap/liquidity as historical entry features",
+      "decision-time evidence freeze"
+    ],
+    "evaluation": [
+      "baseline_strategy_comparison",
+      "after_cost",
+      "out_of_sample"
+    ]
+  },
+  "trading_authorized": false,
+  "executable_quote": false,
+  "stage34_unspent": true,
+  "stage43_remaining_unspent": true,
+  "stage45_not_executed": true,
+  "local_urls": [
+    "http://127.0.0.1:5173/smart-trader",
+    "http://127.0.0.1:8000/api/v1/research/traders/status",
+    "http://127.0.0.1:8000/api/v1/research/traders",
+    "http://127.0.0.1:8000/api/v1/research/traders/patterns"
+  ]
+}

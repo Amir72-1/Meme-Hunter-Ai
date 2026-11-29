@@ -67,6 +67,11 @@ TOPIC_CATALOG: tuple[dict[str, object], ...] = (
         "category": "cryptocurrency",
         "keywords": ("solana", "bitcoin", "ethereum", "sec", "etf", "binance", "coinbase", "airdrop"),
     },
+    {
+        "name": "Emerging meme community",
+        "category": "emerging_meme_community",
+        "keywords": ("meme community", "community takeover", "cult coin", "ticker narrative", "new meme coin"),
+    },
 )
 
 _WORD = re.compile(r"[a-z0-9][a-z0-9+\-]{2,}")

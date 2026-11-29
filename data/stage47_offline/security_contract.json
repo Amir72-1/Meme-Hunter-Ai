@@ -1,0 +1,16 @@
+{
+  "revoked_authorities_are_not_safe": true,
+  "token_account_sample_is_not_safe": true,
+  "missing_concentration": "UNKNOWN",
+  "required_for_research_ready": [
+    "mint_revoked",
+    "freeze_revoked",
+    "verified_owner_concentration_distributed",
+    "token2022_parser_complete",
+    "no_trading_control_extension"
+  ],
+  "exclude_only": [
+    "verified_burn",
+    "verified_pool_vault"
+  ]
+}

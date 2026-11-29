@@ -1,0 +1,16 @@
+{
+  "stage": 47,
+  "version": "stage47-agent-v1",
+  "status": "UNUSED",
+  "dispatched": false,
+  "attempt_count": 0,
+  "budgets": {
+    "gecko": 150,
+    "solana_rpc": 40,
+    "news_rss": 240,
+    "social": 0
+  },
+  "live_http": false,
+  "known_cost": "UNKNOWN",
+  "calls": []
+}

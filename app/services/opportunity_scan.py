@@ -7,7 +7,7 @@ import logging
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta, timezone
 
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from app.config import Settings, get_settings
@@ -109,7 +109,7 @@ def scan_opportunities(
                 summary.low_opportunity += 1
             if result.narrative_match_count:
                 summary.tokens_with_narrative_matches += 1
-            if result.security_coverage == "CONFIRMED":
+            if result.security_coverage == "CONFIRMED_CURRENT":
                 summary.tokens_with_confirmed_security += 1
             if result.snapshot_count == 1:
                 summary.tokens_with_single_snapshot += 1
@@ -165,7 +165,7 @@ def assess_stored_token(session: Session, settings: Settings, token: Token) -> O
     risk = session.scalar(
         select(TokenRiskAssessment)
         .where(TokenRiskAssessment.token_id == token.id)
-        .order_by(TokenRiskAssessment.scanned_at.desc())
+        .order_by(TokenRiskAssessment.scanned_at.desc(), TokenRiskAssessment.id.desc())
         .limit(1)
     )
     liquidity = session.scalar(
@@ -175,6 +175,38 @@ def assess_stored_token(session: Session, settings: Settings, token: Token) -> O
         .limit(1)
     )
     return assess_opportunity(settings, token, snapshots, matches, risk, liquidity)
+
+
+def usable_snapshot_windows(
+    session: Session,
+    token_ids: list[int],
+    now: datetime | None = None,
+) -> dict[int, tuple[int, datetime | None, float | None]]:
+    """Count and latest usable snapshot per token. Excludes future recorded_at. No writes."""
+
+    if not token_ids:
+        return {}
+    now = now or datetime.now(timezone.utc)
+    ranked = (
+        select(
+            MarketSnapshot.token_id.label("token_id"),
+            MarketSnapshot.recorded_at.label("recorded_at"),
+            MarketSnapshot.liquidity_usd.label("liquidity_usd"),
+            func.count(MarketSnapshot.id).over(partition_by=MarketSnapshot.token_id).label("snap_count"),
+            func.row_number()
+            .over(
+                partition_by=MarketSnapshot.token_id,
+                order_by=(MarketSnapshot.recorded_at.desc(), MarketSnapshot.id.desc()),
+            )
+            .label("rn"),
+        )
+        .where(MarketSnapshot.token_id.in_(token_ids), MarketSnapshot.recorded_at <= now)
+        .subquery()
+    )
+    rows = session.execute(select(ranked).where(ranked.c.rn == 1)).all()
+    return {
+        int(row.token_id): (int(row.snap_count), row.recorded_at, row.liquidity_usd) for row in rows
+    }
 
 
 def load_usable_snapshots(session: Session, token_id: int, now: datetime | None = None) -> list[MarketSnapshot]:
@@ -232,7 +264,7 @@ def latest_opportunity(session: Session, token_id: int) -> OpportunityAssessment
     return session.scalar(
         select(OpportunityAssessment)
         .where(OpportunityAssessment.token_id == token_id)
-        .order_by(OpportunityAssessment.assessed_at.desc())
+        .order_by(OpportunityAssessment.assessed_at.desc(), OpportunityAssessment.id.desc())
         .limit(1)
     )
 

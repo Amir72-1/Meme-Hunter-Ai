@@ -1,0 +1,109 @@
+{
+  "stage": 47,
+  "version": "stage47-agent-v1",
+  "mode": "PAPER_ONLY",
+  "executed": false,
+  "scheduling_enabled": false,
+  "default_state": "STOPPED",
+  "startup_collection": false,
+  "providers": [
+    {
+      "name": "geckoterminal",
+      "method": "GET",
+      "endpoint": "https://api.geckoterminal.com/api/v2/networks/solana/new_pools",
+      "max_attempts": 150
+    },
+    {
+      "name": "geckoterminal",
+      "method": "GET",
+      "endpoint": "https://api.geckoterminal.com/api/v2/networks/solana/pools/multi/{addresses}",
+      "max_attempts_shared": 150
+    },
+    {
+      "name": "solana_rpc",
+      "method": "getAccountInfo",
+      "endpoint": "https://api.mainnet-beta.solana.com",
+      "max_attempts": 40,
+      "concurrency": 1
+    },
+    {
+      "name": "solana_rpc",
+      "method": "getTokenLargestAccounts",
+      "endpoint": "https://api.mainnet-beta.solana.com",
+      "max_attempts_shared": 40,
+      "concurrency": 1
+    },
+    {
+      "name": "rss",
+      "method": "GET",
+      "feeds": 9,
+      "max_attempts": 240
+    }
+  ],
+  "discovery_interval_seconds": 900,
+  "active_monitoring_cap": 5,
+  "queue_cap": 20,
+  "observation_offsets_seconds": [
+    300,
+    900,
+    3600
+  ],
+  "optional_offsets_seconds": [
+    21600,
+    86400
+  ],
+  "campaign_id": "stage47b-operational-worker",
+  "campaign_duration_seconds": 86400,
+  "expiration_persists_across_restart": true,
+  "missed_jobs": "MARK_MISSED_DO_NOT_REPLAY",
+  "rpc_spacing_seconds": 10.0,
+  "rpc_spacing_floor_seconds": 10.0,
+  "rss_feed_urls": [
+    "https://www.coindesk.com/arc/outboundfeeds/rss/",
+    "https://cointelegraph.com/rss",
+    "https://www.theverge.com/rss/ai-artificial-intelligence/index.xml",
+    "https://feeds.bbci.co.uk/news/technology/rss.xml",
+    "https://www.theverge.com/rss/games/index.xml",
+    "https://feeds.bbci.co.uk/news/world/rss.xml",
+    "https://feeds.bbci.co.uk/sport/rss.xml",
+    "https://people.com/entertainment/feed/",
+    "https://www.theverge.com/rss/index.xml"
+  ],
+  "min_free_disk_bytes": 2147483648,
+  "low_disk_action": "STOP_NEW_REQUESTS_PRESERVE_LEDGER",
+  "low_disk_report": "LOW_DISK_SPACE",
+  "evidence_auto_delete": false,
+  "retries": 0,
+  "interrupted_request": "FAIL_CLOSED",
+  "emergency_stop": "reject new reservations and disable scheduling",
+  "expires_when": "attempt budget or 24 hours, whichever comes first",
+  "dispatch": "AUTHORIZATION_GATED",
+  "authorization_phrase_in_manifest": false,
+  "selection": "priority score at discovery time plus a separate chronological cohort",
+  "future_outcomes_used_for_selection": false,
+  "feasibility": {
+    "discovery_interval_seconds": 900,
+    "discovery_gets_per_day": 96,
+    "gecko_max": 150,
+    "monitoring_reserve_gets": 54,
+    "fits_discovery_plus_core_followups": true,
+    "core_followup_cohorts": 18,
+    "pools_per_cohort": 5,
+    "hourly_replacement_for_24h_fits": false,
+    "longer_horizons_cohorts": 10,
+    "longer_horizons_fit_for_full_day": false,
+    "rpc_max": 40,
+    "rpc_concurrency": 1,
+    "rpc_pairs_if_no_failures": 20,
+    "news_rss_max": 240,
+    "news_feeds": 9,
+    "news_hourly_cycle_fits": true,
+    "social_max": 0,
+    "existing_candidates_reserved_before_new": true,
+    "monetary_cost": "UNKNOWN"
+  },
+  "known_cost": "UNKNOWN",
+  "orders_enabled": false,
+  "authorization_required": true,
+  "manifest_sha256": "86041fea1d5f89c10c1c77c101a4fa7516aed5bda6e2b2d7985d30d1053b75fa"
+}

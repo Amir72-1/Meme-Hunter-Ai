@@ -1,0 +1,121 @@
+{
+  "stage": "47D",
+  "campaign_id": "stage47d-provider-validation",
+  "mode": "PAPER_ONLY",
+  "executed": false,
+  "activated": false,
+  "duration_seconds": 600,
+  "provider_spacing_seconds": 10,
+  "follow_redirects": false,
+  "invalid_params_are_retried": false,
+  "failed_attempts_consume_budget": true,
+  "orders_enabled": false,
+  "execution_ready": false,
+  "known_cost": "UNKNOWN",
+  "authorization_phrase_in_manifest": false,
+  "token_2022_eligible": false,
+  "token_2022_reason": "Stage 47C getAccountInfo returned JSON-RPC -32602, so no stored response identifies a Token-2022 owner. A local fixture is not live coverage.",
+  "targets": {
+    "pool": "4K2Mx5mxQzuyiL3LHVb8iBTtH3FeYhUAf3ovQ6QxUTrM",
+    "mint": "5sPtvdmak8h3tTQPVXK7kt1rvjHknPTqafM9Qn3XN7cp",
+    "quote": "So11111111111111111111111111111111111111112",
+    "dex": "PumpSwap",
+    "token_name": "freg",
+    "token_symbol": "freg",
+    "source": "data/stage47c_offline/evidence/discover-0.json"
+  },
+  "requests": [
+    {
+      "provider": "solana_rpc",
+      "method": "POST",
+      "endpoint": "https://mainnet.helius-rpc.com",
+      "url_template": "https://mainnet.helius-rpc.com/?api-key={HELIUS_API_KEY}",
+      "api_key_in_body": false,
+      "rpc_method": "getAccountInfo",
+      "body": {
+        "jsonrpc": "2.0",
+        "id": 1,
+        "method": "getAccountInfo",
+        "params": [
+          "5sPtvdmak8h3tTQPVXK7kt1rvjHknPTqafM9Qn3XN7cp",
+          {
+            "encoding": "jsonParsed"
+          }
+        ]
+      },
+      "mint": "5sPtvdmak8h3tTQPVXK7kt1rvjHknPTqafM9Qn3XN7cp",
+      "pool_address_is_not_a_parameter": true
+    },
+    {
+      "provider": "solana_rpc",
+      "method": "POST",
+      "endpoint": "https://mainnet.helius-rpc.com",
+      "url_template": "https://mainnet.helius-rpc.com/?api-key={HELIUS_API_KEY}",
+      "api_key_in_body": false,
+      "rpc_method": "getTokenLargestAccounts",
+      "body": {
+        "jsonrpc": "2.0",
+        "id": 1,
+        "method": "getTokenLargestAccounts",
+        "params": [
+          "5sPtvdmak8h3tTQPVXK7kt1rvjHknPTqafM9Qn3XN7cp"
+        ]
+      },
+      "mint": "5sPtvdmak8h3tTQPVXK7kt1rvjHknPTqafM9Qn3XN7cp",
+      "pool_address_is_not_a_parameter": true
+    },
+    {
+      "provider": "news_rss",
+      "method": "GET",
+      "endpoint": "https://www.coindesk.com/arc/outboundfeeds/rss/",
+      "feed": "CoinDesk",
+      "follow_redirects": false,
+      "approved_endpoint_changed": false
+    },
+    {
+      "provider": "news_rss",
+      "method": "GET",
+      "endpoint": "https://cointelegraph.com/rss",
+      "feed": "Cointelegraph",
+      "follow_redirects": false,
+      "approved_endpoint_changed": false
+    },
+    {
+      "provider": "news_rss",
+      "method": "GET",
+      "endpoint": "https://feeds.bbci.co.uk/news/technology/rss.xml",
+      "feed": "BBC Technology",
+      "follow_redirects": false,
+      "approved_endpoint_changed": false
+    }
+  ],
+  "coindesk_approved_url": "https://www.coindesk.com/arc/outboundfeeds/rss/",
+  "budgets": {
+    "gecko": 0,
+    "solana_rpc": 2,
+    "news_rss": 3,
+    "social": 0,
+    "combined": 5
+  },
+  "limits": {
+    "max_evidence_chars": 200000,
+    "max_articles_per_feed": 80,
+    "get_token_largest_accounts_limit": 20,
+    "automatic_retry_on_invalid_params": false
+  },
+  "hypotheses": {
+    "sample_size": 10,
+    "statistically_significant": false,
+    "fitted_only_to_winner": false,
+    "execution_cost": "UNKNOWN",
+    "security": "UNKNOWN",
+    "orders_created": false,
+    "entry": "Do not enter at discovery. At +5 minutes, a candidate still needs reserve above its discovery reserve and above 100 USD. That early rule also matched pools that later collapsed, so it is not a 4K2M rule.",
+    "exit": "Leave the research set when reserve falls below half of discovery or below 100 USD. Do not wait for a +60 checkpoint to notice a collapse.",
+    "position_size": "No size while execution cost and mint security are UNKNOWN. Proposed order quantity is zero.",
+    "risk": "Missing security stays UNKNOWN and blocks execution. Invalid RPC parameters are failed attempts, not retries."
+  },
+  "min_free_disk_bytes": 2147483648,
+  "evidence_auto_delete": false,
+  "manifest_sha256": "f52e4f89d903e0d8a40d7e865b8dee25f1a8d31a2780b7ca8852aacda479b39b"
+}

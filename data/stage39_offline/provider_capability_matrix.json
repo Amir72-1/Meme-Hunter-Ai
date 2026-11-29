@@ -1,0 +1,85 @@
+{
+  "offline_only": true,
+  "external_requests": false,
+  "unknown_provider_pricing": "UNKNOWN",
+  "unknown_gecko_rate_limit": "UNKNOWN",
+  "sources": {
+    "dexscreener_token_pairs": {
+      "price_availability": true,
+      "liquidity_availability": true,
+      "timestamp_quality": "INGEST_CLOCK_ONLY",
+      "pair_identity_reliability": "mint list; must lock exact pairAddress",
+      "historical_coverage": "current snapshot, not a trade tape",
+      "request_efficiency": "one mint list can include extra pairs that must be rejected",
+      "known_limitations": "Stage 10 live HTTP 200 pair documents had timestamp_fields_present=[]. Parser candidates updatedAt/priceTimestamp/lastTradeTimestamp/timestamp were absent. HTTP 200 and retrieval time are not freshness.",
+      "cost_information": {
+        "provider_pricing": "UNKNOWN",
+        "local_client_profile_limit_per_minute": 60,
+        "local_client_pair_limit_per_minute": 300,
+        "note": "Local RateLimiter defaults are not a published DexScreener SLA."
+      },
+      "authoritative_observation_timestamp": false
+    },
+    "geckoterminal_trades": {
+      "price_availability": true,
+      "liquidity_availability": false,
+      "timestamp_quality": "PROVIDER_TIMESTAMPED",
+      "pair_identity_reliability": "pool path + relationship/orientation checks",
+      "historical_coverage": "recent trades page, not a full archive in local adapters",
+      "request_efficiency": "one GET per pool trades page",
+      "known_limitations": "inspect_latest_pool_trade requires parseable block_timestamp, rejects future and age>paper_max_quote_age_seconds. Stage 10 live trades were STALE_TRADE or NO_TRADES. Trades do not carry pool liquidity.",
+      "cost_information": {
+        "provider_pricing": "UNKNOWN",
+        "rate_limit": "UNKNOWN"
+      },
+      "authoritative_observation_timestamp": true,
+      "timestamp_field": "attributes.block_timestamp"
+    },
+    "geckoterminal_pool": {
+      "price_availability": false,
+      "liquidity_availability": true,
+      "timestamp_quality": "INGEST_CLOCK_ONLY",
+      "pair_identity_reliability": "pool address on path",
+      "historical_coverage": "current reserve_in_usd; pool_created_at is birth",
+      "request_efficiency": "additional GET beyond trades",
+      "known_limitations": "inspect_pool_liquidity records pool_created_at as pool birth and sets observed_at=None, freshness_basis=RETRIEVAL_UNPROVEN, reject UNPROVEN_LIQUIDITY_FRESHNESS. Reserve USD is not executable depth.",
+      "cost_information": {
+        "provider_pricing": "UNKNOWN",
+        "rate_limit": "UNKNOWN"
+      },
+      "authoritative_observation_timestamp": false
+    },
+    "solana_rpc_pool_reserves": {
+      "price_availability": false,
+      "liquidity_availability": true,
+      "timestamp_quality": "ONCHAIN_SLOT_VERIFIED",
+      "pair_identity_reliability": "decoded pool + vault mints vs tracked pair",
+      "historical_coverage": "slot snapshot, not a reserve time series in Stage 39",
+      "request_efficiency": "getMultipleAccounts + separate getBlockTime",
+      "known_limitations": "On-chain vault balances are pool reserves at one RPC context slot, not guaranteed executable depth. getBlockTime(slot) is approximate slot time, not the last account-update time. HTTP retrieval time is not a liquidity observation timestamp.",
+      "cost_information": {
+        "rpc_provider_pricing": "UNKNOWN",
+        "local_retry_policy_exists": true
+      },
+      "source_id": "solana_rpc_pumpswap_vaults",
+      "stage39_rpc_executed": false
+    },
+    "pumpswap_sdk_evidence": {
+      "price_availability": false,
+      "liquidity_availability": "virtual/on-chain reserves when decoded; UNKNOWN if accounts missing",
+      "timestamp_quality": "ONCHAIN_SLOT_VERIFIED",
+      "pair_identity_reliability": "program pool layout",
+      "historical_coverage": "not a market tape",
+      "request_efficiency": "no HTTP; RPC if separately authorized",
+      "known_limitations": "SDK/layout research is not an executable quote or live collection.",
+      "cost_information": {
+        "provider_pricing": "UNKNOWN"
+      },
+      "stage39_sdk_collection": false
+    }
+  },
+  "paper_cost_assumptions_unchanged": {
+    "paper_fee_bps": 30.0,
+    "paper_slippage_bps": 50.0
+  }
+}

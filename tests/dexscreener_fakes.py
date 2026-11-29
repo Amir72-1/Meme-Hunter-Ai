@@ -73,6 +73,7 @@ class ScriptedDex:
         self.top_boosts: list[Any] | httpx.Response = []
         self.tokens: list[Any] | httpx.Response = []
         self.token_pairs: dict[str, list[Any] | httpx.Response] = {}
+        self.pairs_by_address: dict[str, list[Any] | dict[str, Any] | httpx.Response] = {}
         self.calls: list[str] = []
         self._rate_limit_remaining = 0
 
@@ -96,9 +97,14 @@ class ScriptedDex:
         if "/token-pairs/v1/solana/" in path:
             address = path.rsplit("/", 1)[-1]
             return self._as_response(self.token_pairs.get(address, []))
+        if "/pairs/v1/solana/" in path:
+            address = path.rsplit("/", 1)[-1]
+            if address not in self.pairs_by_address:
+                return httpx.Response(404, json={"error": "not mocked"})
+            return self._as_response(self.pairs_by_address[address])
         return httpx.Response(404, json={"error": "not mocked"})
 
-    def _as_response(self, value: list[Any] | httpx.Response) -> httpx.Response:
+    def _as_response(self, value: list[Any] | dict[str, Any] | httpx.Response) -> httpx.Response:
         if isinstance(value, httpx.Response):
             return value
         return httpx.Response(200, json=value)

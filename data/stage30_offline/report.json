@@ -1,0 +1,180 @@
+{
+  "stage": 30,
+  "mode": "PAPER_ONLY",
+  "safety_preflight": {
+    "ok": true,
+    "failures": [],
+    "quote_age_seconds": 60.0,
+    "paper_fee_bps": 30.0,
+    "paper_slippage_bps": 50.0,
+    "scheduler_started_this_process": false,
+    "fastapi_lifespan_started": false,
+    "wallet_operations": false,
+    "live_solana_rpc": false,
+    "production_writes": false,
+    "env_modified": false,
+    "security_scan": false,
+    "note": "Stage 14 uses MockTransport only. SolanaRpcClient retries are not used."
+  },
+  "evidence_inventory": {
+    "total_tokens": 780,
+    "tokens_with_discovery_timestamp": 780,
+    "market_snapshots": 16629,
+    "snapshots_with_liquidity": 10427,
+    "snapshots_with_market_cap": 15912,
+    "opportunity_assessments": 31,
+    "security_assessments": 2,
+    "narrative_matches": 1,
+    "provider_quotes": 2,
+    "identity_rows": 0,
+    "note": "market_snapshots.recorded_at is ingest time, not a provider observation timestamp. paper_market_quotes.market_observed_at is provider time when freshness_basis=PROVIDER_TIMESTAMP.",
+    "available": true,
+    "missing_tables_counted_as_zero": true,
+    "tokens_with_sufficient_provider_history": "see evaluation.eligible_tokens"
+  },
+  "eligibility_rules": {
+    "discovery_timestamp_supported": true,
+    "pre_event_features_at_or_before_T": true,
+    "subsequent_provider_price_observations": true,
+    "pair_identity_consistent": true,
+    "liquidity_known_not_zero_filled": true,
+    "ingest_recorded_at_is_not_provider_time": true,
+    "no_future_scores": true,
+    "no_interpolation": true
+  },
+  "eligible_sample_sizes": {
+    "1h": 0,
+    "6h": 0,
+    "24h": 0,
+    "7d": 0
+  },
+  "horizon_results": {
+    "1h": {
+      "sample_count": 0,
+      "eligible_tokens": 0,
+      "status": "NOT_EVALUABLE",
+      "positive_outcomes": 0,
+      "negative_outcomes": 0,
+      "precision_at_high_opportunity": null,
+      "false_positive_rate": null,
+      "median_subsequent_return": null,
+      "max_observed_drawdown": null,
+      "metrics_evaluable": false,
+      "profitability_claimed": false,
+      "sharpe_calculated": false,
+      "trading_pnl_calculated": false
+    },
+    "6h": {
+      "sample_count": 0,
+      "eligible_tokens": 0,
+      "status": "NOT_EVALUABLE",
+      "positive_outcomes": 0,
+      "negative_outcomes": 0,
+      "precision_at_high_opportunity": null,
+      "false_positive_rate": null,
+      "median_subsequent_return": null,
+      "max_observed_drawdown": null,
+      "metrics_evaluable": false,
+      "profitability_claimed": false,
+      "sharpe_calculated": false,
+      "trading_pnl_calculated": false
+    },
+    "24h": {
+      "sample_count": 0,
+      "eligible_tokens": 0,
+      "status": "NOT_EVALUABLE",
+      "positive_outcomes": 0,
+      "negative_outcomes": 0,
+      "precision_at_high_opportunity": null,
+      "false_positive_rate": null,
+      "median_subsequent_return": null,
+      "max_observed_drawdown": null,
+      "metrics_evaluable": false,
+      "profitability_claimed": false,
+      "sharpe_calculated": false,
+      "trading_pnl_calculated": false
+    },
+    "7d": {
+      "sample_count": 0,
+      "eligible_tokens": 0,
+      "status": "NOT_EVALUABLE",
+      "positive_outcomes": 0,
+      "negative_outcomes": 0,
+      "precision_at_high_opportunity": null,
+      "false_positive_rate": null,
+      "median_subsequent_return": null,
+      "max_observed_drawdown": null,
+      "metrics_evaluable": false,
+      "profitability_claimed": false,
+      "sharpe_calculated": false,
+      "trading_pnl_calculated": false
+    }
+  },
+  "false_positives": [],
+  "missed_opportunities": [],
+  "data_quality_limitations": {
+    "total_tokens": 500,
+    "tokens_with_usable_historical_timestamps": 500,
+    "tokens_with_known_liquidity": 311,
+    "tokens_with_valid_pair_identity": 500,
+    "tokens_with_pre_event_scores": 30,
+    "tokens_with_usable_future_price_observations": 1,
+    "missing_liquidity_percentage": {
+      "value": 0.36589283107022924,
+      "numerator": 5012,
+      "denominator": 13698,
+      "unit": "snapshots"
+    },
+    "discovery_timestamp_coverage": {
+      "numerator": 500,
+      "denominator": 500,
+      "unit": "tokens"
+    },
+    "potential_survivorship_bias": "Catalog only contains tokens still stored; delisted or dropped tokens are unobserved.",
+    "potential_look_ahead_bias": "Mitigated by requiring assessed_at/scanned_at <= evaluation time and refusing ingest-as-provider substitution.",
+    "selection_bias": "Discovery filters and paper_min_liquidity_usd already constrained which tokens entered the catalog.",
+    "eligible_from_evaluation": 0,
+    "percent_eligible": {
+      "numerator": 0,
+      "denominator": 500,
+      "unit": "tokens"
+    },
+    "ingest_recorded_at_not_used_as_provider_time": true
+  },
+  "meaningful_predictive_performance_can_be_assessed": false,
+  "evaluation": {
+    "tokens_considered": 500,
+    "eligible_tokens": 0,
+    "ineligible_tokens": 500
+  },
+  "trading_authorized": false,
+  "executable_quote": false,
+  "orders_created": false,
+  "scores_recomputed": false,
+  "live_solana_rpc": false,
+  "external_request": false,
+  "catalog_before": {
+    "database_url_scheme": "sqlite",
+    "resolved_path": "C:\\Users\\user\\Desktop\\curs\\memeHUNTERaI\\meme-hunter-ai\\meme_hunter.db",
+    "filename": "meme_hunter.db",
+    "exists": true,
+    "size_bytes": 76046336,
+    "mtime_epoch": 1795207868.5419674,
+    "protected_catalog": true,
+    "ephemeral_test_database": false,
+    "note": "Relative sqlite URLs resolve against the process working directory."
+  },
+  "evaluated_at": "2026-11-22T21:38:56.667686+00:00",
+  "catalog_after": {
+    "database_url_scheme": "sqlite",
+    "resolved_path": "C:\\Users\\user\\Desktop\\curs\\memeHUNTERaI\\meme-hunter-ai\\meme_hunter.db",
+    "filename": "meme_hunter.db",
+    "exists": true,
+    "size_bytes": 76046336,
+    "mtime_epoch": 1795207868.5419674,
+    "protected_catalog": true,
+    "ephemeral_test_database": false,
+    "note": "Relative sqlite URLs resolve against the process working directory."
+  },
+  "catalog_unchanged": true
+}

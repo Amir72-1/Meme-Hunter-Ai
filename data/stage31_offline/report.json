@@ -1,0 +1,288 @@
+{
+  "stage": 31,
+  "mode": "PAPER_ONLY",
+  "safety_preflight": {
+    "ok": true,
+    "failures": [],
+    "quote_age_seconds": 60.0,
+    "paper_fee_bps": 30.0,
+    "paper_slippage_bps": 50.0,
+    "scheduler_started_this_process": false,
+    "fastapi_lifespan_started": false,
+    "wallet_operations": false,
+    "live_solana_rpc": false,
+    "production_writes": false,
+    "env_modified": false,
+    "security_scan": false,
+    "note": "Stage 14 uses MockTransport only. SolanaRpcClient retries are not used."
+  },
+  "existing_ingestion_paths": [
+    {
+      "path": "token_discovery.insert_snapshot",
+      "table": "market_snapshots",
+      "timestamp_fields": {
+        "recorded_at": "INGEST_CLOCK",
+        "NormalizedMarket.snapshot_at": "SCAN_OR_HTTP_COLLECTION"
+      },
+      "provider_observation": false,
+      "note": "Dex pairCreatedAt is pool birth, not observation time. HTTP response time is not observation time."
+    },
+    {
+      "path": "token_discovery.upsert_token",
+      "table": "tokens",
+      "timestamp_fields": {
+        "last_discovered_at": "SCAN_CLOCK",
+        "created_at": "INGEST_CLOCK"
+      },
+      "provider_observation": false,
+      "note": "Discovery records local scan time. Not a provider market timestamp."
+    },
+    {
+      "path": "paper_quote_service.persist_quote_row",
+      "table": "paper_market_quotes",
+      "timestamp_fields": {
+        "market_observed_at": "PROVIDER_TIMESTAMP_WHEN_PRESENT",
+        "retrieved_at": "HTTP_RETRIEVAL_NOT_OBSERVATION"
+      },
+      "provider_observation": true,
+      "note": "DexScreener updatedAt/priceTimestamp/lastTradeTimestamp/timestamp only. Missing stays NULL, freshness RETRIEVAL_UNPROVEN."
+    },
+    {
+      "path": "geckoterminal_quote.persist_gecko_quote",
+      "table": "paper_market_quotes",
+      "timestamp_fields": {
+        "market_observed_at": "GECKO_TRADE_block_timestamp",
+        "retrieved_at": "HTTP_RETRIEVAL_NOT_OBSERVATION",
+        "liquidity_observed_at": "USUALLY_UNPROVEN_POOL_RESERVE"
+      },
+      "provider_observation": true,
+      "note": "Trade block_timestamp is blockchain time. Pool reserve_in_usd is not a provider observation clock."
+    },
+    {
+      "path": "pumpswap_pair_identity.persist_pair_identity",
+      "table": "paper_pair_identity_evidence",
+      "timestamp_fields": {
+        "slot_observed_at": "SLOT_TIME_WHEN_PRESENT",
+        "verified_at": "LOCAL_VERIFICATION",
+        "ingested_at": "INGEST_CLOCK"
+      },
+      "provider_observation": true,
+      "note": "Historical identity rows are not current verification."
+    },
+    {
+      "path": "opportunity_scan._persist",
+      "table": "opportunity_assessments",
+      "timestamp_fields": {
+        "assessed_at": "LOCAL_SCORING_CLOCK",
+        "last_snapshot_at": "SNAPSHOT_INGEST_CLOCK"
+      },
+      "provider_observation": false,
+      "note": "Scores are computed at local assessed_at. Snapshot recorded_at is not provider time."
+    }
+  ],
+  "proposed_schema": {
+    "market_observations": {
+      "table": "stage31_market_observations",
+      "fields": [
+        "token_mint",
+        "pair_address",
+        "provider_name",
+        "provider_observation_time",
+        "provider_retrieved_at",
+        "ingested_at",
+        "observation_time_source",
+        "price_usd",
+        "liquidity_usd",
+        "market_cap_usd",
+        "volume_usd",
+        "raw_payload_reference",
+        "evidence_quality"
+      ],
+      "absent_provider_time": "NULL",
+      "never_backfill_from_recorded_at": true
+    },
+    "pair_identity_observations": {
+      "table": "stage31_pair_identity_observations",
+      "fields": [
+        "token_mint",
+        "pool_address",
+        "chain",
+        "dex",
+        "evidence_source",
+        "observation_timestamp",
+        "verification_status"
+      ],
+      "historical_not_current": true,
+      "is_current_verification_always": 0
+    },
+    "live_market_snapshots_columns_added": false
+  },
+  "isolated_migration": {
+    "migration_id": "stage31_trustworthy_market_observations",
+    "status": "CREATED",
+    "created_tables": [
+      "stage31_market_observations",
+      "stage31_pair_identity_observations"
+    ],
+    "table_existed": false,
+    "live_catalog_refused": false,
+    "historical_snapshots_rewritten": false,
+    "provider_timestamps_backfilled": false,
+    "note": "Additive isolated tables only. Live market_snapshots were not altered."
+  },
+  "provider_timestamp_support": {
+    "dexscreener": {
+      "observation_keys": [
+        "updatedAt",
+        "priceTimestamp",
+        "lastTradeTimestamp",
+        "timestamp"
+      ],
+      "not_observation": [
+        "pairCreatedAt",
+        "pool_created_at",
+        "createdAt",
+        "retrieved_at",
+        "recorded_at"
+      ],
+      "http_response_time": "provider_retrieved_at only",
+      "missing": "INGEST_CLOCK_ONLY"
+    },
+    "geckoterminal_trades": {
+      "observation_keys": [
+        "block_timestamp",
+        "block_time"
+      ],
+      "meaning": "blockchain time of the trade, not HTTP retrieval",
+      "pool_created_at": "not observation time"
+    },
+    "discovery_snapshots": {
+      "recorded_at": "ingest clock",
+      "strict_provider_clock_backtest": "excluded unless a genuine provider timestamp exists"
+    },
+    "providers_not_assumed_identical": true
+  },
+  "pair_identity_evidence_model": {
+    "table": "stage31_pair_identity_observations",
+    "historical_status": "HISTORICAL_OBSERVATION",
+    "is_current_verification": 0,
+    "promotion_forbidden": true
+  },
+  "data_quality_validation": {
+    "utc_normalization": true,
+    "missing_provider_time_is_null": true,
+    "http_time_is_not_observation_time": true,
+    "no_recorded_at_backfill": true,
+    "future_skew_seconds": 60.0
+  },
+  "coverage_live_catalog": {
+    "total_snapshots": 16629,
+    "provider_timestamped_snapshots": 2,
+    "ingest_clock_only_snapshots": 16629,
+    "tokens_with_multiple_valid_provider_observations": 1,
+    "known_liquidity_count": 10427,
+    "missing_liquidity_percentage": {
+      "value": 0.3729628961452883,
+      "numerator": 6202,
+      "denominator": 16629,
+      "unit": "snapshots"
+    },
+    "pair_identity_evidence_coverage": {
+      "numerator": 0,
+      "denominator": 780,
+      "unit": "tokens_in_catalog_vs_identity_rows"
+    },
+    "tokens_with_timestamped_pre_event_scores": 31,
+    "tokens_potentially_eligible_for_future_evaluation": 0,
+    "available": true,
+    "historical_snapshots_unaltered": true,
+    "stage30_eligible_not_manufactured": true,
+    "denominators_note": "provider_timestamped_snapshots counts paper_market_quotes with market_observed_at; market_snapshots remain ingest-clock-only.",
+    "total_tokens": 780
+  },
+  "coverage_isolated": {
+    "total_snapshots": 2,
+    "provider_timestamped_snapshots": 2,
+    "ingest_clock_only_snapshots": 0,
+    "tokens_with_multiple_valid_provider_observations": 1,
+    "known_liquidity_count": 2,
+    "missing_liquidity_percentage": {
+      "value": 0.0,
+      "numerator": 0,
+      "denominator": 2,
+      "unit": "isolated_observations"
+    },
+    "pair_identity_evidence_coverage": {
+      "numerator": 1,
+      "denominator": 1,
+      "unit": "isolated_identity_rows",
+      "current_verification_rows": 0
+    },
+    "tokens_potentially_eligible_for_future_evaluation": 1,
+    "historical_identity_promoted": false
+  },
+  "stage30_compatibility": {
+    "catalog_inventory": {
+      "total_tokens": 780,
+      "tokens_with_discovery_timestamp": 780,
+      "market_snapshots": 16629,
+      "snapshots_with_liquidity": 10427,
+      "snapshots_with_market_cap": 15912,
+      "opportunity_assessments": 31,
+      "security_assessments": 2,
+      "narrative_matches": 1,
+      "provider_quotes": 2,
+      "identity_rows": 0,
+      "note": "market_snapshots.recorded_at is ingest time, not a provider observation timestamp. paper_market_quotes.market_observed_at is provider time when freshness_basis=PROVIDER_TIMESTAMP.",
+      "available": true,
+      "missing_tables_counted_as_zero": true,
+      "tokens_with_sufficient_provider_history": "see evaluation.eligible_tokens"
+    },
+    "ingest_clock_snapshot_eligible": false,
+    "ingest_clock_reasons": [
+      "no_eligible_feature_snapshot",
+      "no_provider_price_observations"
+    ],
+    "historical_eligible_not_manufactured": true,
+    "existing_snapshots_unchanged": true,
+    "provider_time_not_backfilled": true
+  },
+  "fixture_summary": {
+    "persisted": 2,
+    "identity_rows": 1,
+    "mock_only": true
+  },
+  "live_catalog_migration_refused": true,
+  "isolated_database": "C:\\Users\\user\\Desktop\\curs\\memeHUNTERaI\\meme-hunter-ai\\data\\stage31_offline\\stage31.db",
+  "live_isolated_url_collision": false,
+  "trading_authorized": false,
+  "executable_quote": false,
+  "orders_created": false,
+  "scheduler_started": false,
+  "live_solana_rpc": false,
+  "external_request": false,
+  "catalog_before": {
+    "database_url_scheme": "sqlite",
+    "resolved_path": "C:\\Users\\user\\Desktop\\curs\\memeHUNTERaI\\meme-hunter-ai\\meme_hunter.db",
+    "filename": "meme_hunter.db",
+    "exists": true,
+    "size_bytes": 76046336,
+    "mtime_epoch": 1795207868.5419674,
+    "protected_catalog": true,
+    "ephemeral_test_database": false,
+    "note": "Relative sqlite URLs resolve against the process working directory."
+  },
+  "catalog_after": {
+    "database_url_scheme": "sqlite",
+    "resolved_path": "C:\\Users\\user\\Desktop\\curs\\memeHUNTERaI\\meme-hunter-ai\\meme_hunter.db",
+    "filename": "meme_hunter.db",
+    "exists": true,
+    "size_bytes": 76046336,
+    "mtime_epoch": 1795207868.5419674,
+    "protected_catalog": true,
+    "ephemeral_test_database": false,
+    "note": "Relative sqlite URLs resolve against the process working directory."
+  },
+  "catalog_unchanged": true,
+  "evaluated_at": "2026-11-22T21:54:03.666229+00:00"
+}

@@ -25,7 +25,7 @@ from app.data_protection import (
     remove_append_only_guards,
     sqlite_file_from_url,
 )
-from app.database import Base
+from app.database import Base, schema_creates_new_tables
 from app.models import DiscoveryScan, MarketSnapshot, Token
 from app.services.data_readiness import assemble_readiness
 from app.services.discovery_recovery import collection_continuity
@@ -111,6 +111,32 @@ def test_snapshot_insert_is_append_only(tmp_path: Path) -> None:
     assert len(snaps) == 2
     assert snaps[0].price_usd == 1.0
     assert snaps[1].price_usd == 1.1
+    session.close()
+    engine.dispose()
+
+
+def test_guards_skip_missing_pair_identity_table(tmp_path: Path) -> None:
+    """Live catalogs may lack paper_pair_identity_evidence; startup must not 500."""
+
+    path = tmp_path / "meme_hunter.db"
+    url = f"sqlite:///{path.as_posix()}"
+    engine = create_engine(url, future=True)
+    Token.__table__.create(engine)
+    MarketSnapshot.__table__.create(engine)
+    from sqlalchemy import inspect as sa_inspect
+
+    assert "paper_pair_identity_evidence" not in sa_inspect(engine).get_table_names()
+    assert install_append_only_guards(engine, url) is True
+    factory = sessionmaker(bind=engine, expire_on_commit=False)
+    session = factory()
+    market = _market("MintGuardSkip11111111111111111111111111111", NOW)
+    upsert_token(session, market)
+    insert_snapshot(session, market)
+    session.commit()
+    with pytest.raises(Exception, match="DESTRUCTIVE_OP_BLOCKED"):
+        session.execute(delete(MarketSnapshot))
+        session.commit()
+    session.rollback()
     session.close()
     engine.dispose()
 

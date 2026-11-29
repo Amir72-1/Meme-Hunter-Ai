@@ -1,0 +1,48 @@
+{
+  "providers": {
+    "pump_fun_new_tokens": {
+      "coverage": "UNSUPPORTED",
+      "reason": "Program id is local. No new-token list client is in the repository."
+    },
+    "pumpswap_new_pools": {
+      "coverage": "UNSUPPORTED",
+      "reason": "Program id and pool layout are local. No new-pool feed is implemented."
+    },
+    "raydium_new_pools": {
+      "coverage": "UNSUPPORTED",
+      "reason": "Program ids only. No Raydium new-pool client."
+    },
+    "meteora_new_pools": {
+      "coverage": "UNSUPPORTED",
+      "reason": "Program ids only. No Meteora new-pool client."
+    },
+    "geckoterminal_new_pools": {
+      "coverage": "UNSUPPORTED",
+      "reason": "Local adapters cover one known pool and its trades, not a new-pool index."
+    },
+    "geckoterminal_known_pool": {
+      "coverage": "VERIFIED_CLIENT",
+      "path": "https://api.geckoterminal.com/api/v2/networks/solana/pools/{pool}"
+    },
+    "dexscreener_recent_profiles": {
+      "coverage": "VERIFIED_CLIENT",
+      "path": "https://api.dexscreener.com/token-profiles/latest/v1",
+      "clock": "profile time, not token creation"
+    },
+    "dexscreener_boosts": {
+      "coverage": "VERIFIED_CLIENT",
+      "path": "https://api.dexscreener.com/token-boosts/latest/v1",
+      "means": "paid or promoted attention, not organic activity and not creation"
+    },
+    "dexscreener_token_batch": {
+      "coverage": "VERIFIED_CLIENT",
+      "path": "https://api.dexscreener.com/tokens/v1/solana/{mints}",
+      "means": "market fields for known mints"
+    }
+  },
+  "listing_classes": [
+    "CREATION_TIME_PRESENT",
+    "PROMOTED_OR_RECENTLY_LISTED",
+    "CREATION_TIME_UNKNOWN"
+  ]
+}

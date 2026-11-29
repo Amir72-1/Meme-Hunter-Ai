@@ -1,0 +1,69 @@
+{
+  "publisher": "pump-fun",
+  "organization_url": "https://github.com/pump-fun",
+  "repository": "https://github.com/pump-fun/pump-public-docs",
+  "default_branch": "main",
+  "pinned_commit": "bc35796152027d2744ca02066d305438e34b67e7",
+  "pinned_commit_date": "2026-11-20T21:31:00Z",
+  "idl_file_last_commit": "8cda1fa30ea658b20909d8aedf002047119388d2",
+  "release_tag": null,
+  "license": "UNDECLARED",
+  "copied_upstream_source": false,
+  "copy_skipped_reason": "GitHub license field is null; Stage 21 pins URLs and SHA-256 hashes instead of vendoring IDL or markdown.",
+  "targets_pumpswap_program_id": "pAMMBay6oceH9fJKBRHGP5D4bD4sWpmSwMn52FMfXEA",
+  "rejected_related_program": {
+    "name": "pump bonding curve",
+    "file": "idl/pump.json",
+    "program_id": "6EF8rrecthR5Dkzon8Nwu78hRvfCKubJ14M5uBEwF6P",
+    "reason": "UNRELATED_BONDING_CURVE_PROGRAM"
+  },
+  "files": [
+    {
+      "path": "idl/pump_amm.json",
+      "url": "https://raw.githubusercontent.com/pump-fun/pump-public-docs/bc35796152027d2744ca02066d305438e34b67e7/idl/pump_amm.json",
+      "sha256": "b7d8c57a4d9c4dd0109a9ab893052352333252d4eedced10ac091d4d66cab89b",
+      "bytes": 191835,
+      "program_id": "pAMMBay6oceH9fJKBRHGP5D4bD4sWpmSwMn52FMfXEA",
+      "idl_metadata_name": "pump_amm",
+      "idl_metadata_version": "0.1.0"
+    },
+    {
+      "path": "idl/pump.json",
+      "url": "https://raw.githubusercontent.com/pump-fun/pump-public-docs/bc35796152027d2744ca02066d305438e34b67e7/idl/pump.json",
+      "sha256": "7616681ea557975f9f623ac211080f22a93060781eaf4765b0a488d980997207",
+      "bytes": 328788,
+      "program_id": "6EF8rrecthR5Dkzon8Nwu78hRvfCKubJ14M5uBEwF6P",
+      "accepted": false
+    },
+    {
+      "path": "docs/PUMP_SWAP_README.md",
+      "url": "https://raw.githubusercontent.com/pump-fun/pump-public-docs/bc35796152027d2744ca02066d305438e34b67e7/docs/PUMP_SWAP_README.md",
+      "sha256": "58edc63278cf87ff464f8ff7efd55bed83f55045319e483454abd075c34956fa",
+      "bytes": 15523
+    },
+    {
+      "path": "docs/PUMP_SWAP_CREATOR_FEE_README.md",
+      "url": "https://raw.githubusercontent.com/pump-fun/pump-public-docs/bc35796152027d2744ca02066d305438e34b67e7/docs/PUMP_SWAP_CREATOR_FEE_README.md",
+      "sha256": "ac9e4390e602e7a48af27b867ea0cae13c4fa619fce3917e6d175ce99e27b961",
+      "bytes": 4725
+    },
+    {
+      "path": "docs/FEE_PROGRAM_README.md",
+      "url": "https://raw.githubusercontent.com/pump-fun/pump-public-docs/bc35796152027d2744ca02066d305438e34b67e7/docs/FEE_PROGRAM_README.md",
+      "sha256": "c03c0cc79970456f9af1a54283d56bf8f752667dd95511640f42a4fb743cd72d",
+      "bytes": 5043
+    },
+    {
+      "path": "docs/VIRTUAL_QUOTE_RESERVES_FEE_ADJUSTMENT.md",
+      "url": "https://raw.githubusercontent.com/pump-fun/pump-public-docs/bc35796152027d2744ca02066d305438e34b67e7/docs/VIRTUAL_QUOTE_RESERVES_FEE_ADJUSTMENT.md",
+      "sha256": "76fd3c72d644ee4ce2ba201279beb7e326f71f3954451874e44abfd16812901a",
+      "bytes": 4211
+    }
+  ],
+  "third_party_rejected": [
+    {
+      "name": "pump-swap-sdk crates.io layout notes",
+      "reason": "Not the pump-fun/pump-public-docs repository; not used as authority."
+    }
+  ]
+}

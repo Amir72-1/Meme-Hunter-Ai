@@ -1,0 +1,437 @@
+{
+  "stage": 24,
+  "mode": "PAPER_ONLY",
+  "safety_preflight": {
+    "ok": true,
+    "failures": [],
+    "quote_age_seconds": 60.0,
+    "paper_fee_bps": 30.0,
+    "paper_slippage_bps": 50.0,
+    "scheduler_started_this_process": false,
+    "fastapi_lifespan_started": false,
+    "wallet_operations": false,
+    "live_solana_rpc": false,
+    "production_writes": false,
+    "env_modified": false,
+    "security_scan": false,
+    "note": "Stage 14 uses MockTransport only. SolanaRpcClient retries are not used."
+  },
+  "stage23_preflight": {
+    "ok": true,
+    "status": "READY",
+    "blocked_reasons": [],
+    "live_rpc": false,
+    "live_http": false,
+    "pump_fee_program_id": "pfeeUxB6jkeY1Hxd7CsFCAjcbHA9rWtchMGdZ6VojVZ",
+    "fee_config_seeds": [
+      "fee_config",
+      "pAMMBay6oceH9fJKBRHGP5D4bD4sWpmSwMn52FMfXEA"
+    ],
+    "fee_config_pda": "5PHirr8joyTMp9JMm6nW7hNDVyEYdkzDqazxPD7RaTjx",
+    "fee_config_bump": 255,
+    "sdk_golden_fee_config": "5PHirr8joyTMp9JMm6nW7hNDVyEYdkzDqazxPD7RaTjx",
+    "pda_matches_sdk_golden": true,
+    "bonding_curve_fee_config_pda": "8Wf5TiAheLUqBrKXeYg2JtAFFMWtKdG2BSFgqUcPVwTt",
+    "global_config_pda": "ADyA8hdefvWN2dbGGWFotbzWxrAvLW83WG6QCVXvJKqw",
+    "discriminator_hex": "8f3492bbdb7b4c9b",
+    "sizes": {
+      "PRE_STABLE": 2512,
+      "POST_STABLE": 4073,
+      "POST_EXOTIC": 4097
+    },
+    "fixture_bytes": 4073,
+    "fixture_decoder_ok": true,
+    "fixture_discriminator_ok": true,
+    "fixture_error": null,
+    "fixture_revision": "POST_STABLE",
+    "account_list": [
+      "5E3dXLXGwmTDCokA51WYYaKttjFZBwqCoyUHBUi5gt2m",
+      "GH91CTk66aLp2eqcjMUFBmYCQzBonGSpFFoqbt7ZJVbv",
+      "3pcj98B9o7gWRKQs1bwnMYr2Cc3mnRhC4mFpEJMKweud",
+      "HsprHxBRgiVaQdRf3TnKNuZZtaX9JUSPgMFdAkk6pump",
+      "So11111111111111111111111111111111111111112",
+      "ADyA8hdefvWN2dbGGWFotbzWxrAvLW83WG6QCVXvJKqw",
+      "5PHirr8joyTMp9JMm6nW7hNDVyEYdkzDqazxPD7RaTjx"
+    ],
+    "account_roles": [
+      "pool",
+      "base_vault",
+      "quote_vault",
+      "base_mint",
+      "quote_mint",
+      "global_config",
+      "fee_config"
+    ],
+    "one_getMultipleAccounts": {
+      "encoding": "jsonParsed",
+      "commitment": "confirmed",
+      "returns_program_accounts_as_base64": true,
+      "returns_mints_and_vaults_as_jsonParsed": true,
+      "base_mint_supply": "jsonParsed mint.info.supply",
+      "base_mint_decimals": "jsonParsed mint.info.decimals",
+      "vault_amounts": "jsonParsed tokenAmount.amount",
+      "virtual_reserves": "Pool bytes in the same response",
+      "fee_config": "FeeConfig bytes in the same response"
+    },
+    "additional_config_accounts_required": false,
+    "extra_accounts": {
+      "sharing_config": "Not an input to computeFeesBps / feesForQuoteMint.",
+      "bonding_curve_fee_config": "8Wf5TiAheLUqBrKXeYg2JtAFFMWtKdG2BSFgqUcPVwTt",
+      "bonding_curve_fee_config_used_for_pumpswap": false
+    },
+    "fee_tier_algorithm": "Official SDK 2.1.0 computeFeesBps / feesForQuoteMint / calculateFeeTier",
+    "vault_addresses_source": "Tracked GATO pool identity; verified against Pool bytes in the new slot",
+    "executable_quote": false
+  },
+  "sdk_pin": {
+    "ok": true,
+    "pinned_version": "2.1.0",
+    "package": "@pump-fun/pump-swap-sdk"
+  },
+  "evidence": {
+    "status": "VALID",
+    "reject_reason": null,
+    "slot": 472647917,
+    "block_time": 1795373510,
+    "freshness_class": "STALE_HISTORICAL",
+    "snapshot_age_seconds": 490.0,
+    "fee_config_revision": "POST_EXOTIC",
+    "canonical_pump_pool": true,
+    "mint_supply": 984805921137948
+  },
+  "previews": [
+    {
+      "status": "HISTORICAL_ESTIMATE",
+      "reject_reason": null,
+      "executable_quote": false,
+      "automatic_recommendation": false,
+      "source": "Stage 23 historical RPC evidence",
+      "sdk_package": "@pump-fun/pump-swap-sdk",
+      "sdk_version": "2.1.0",
+      "evidence": "Official SDK reference",
+      "slot": 472647917,
+      "block_time": 1795373510,
+      "slot_observed_at": "2026-11-22T18:51:50+00:00",
+      "snapshot_age_seconds": 490.0,
+      "freshness_class": "STALE_HISTORICAL",
+      "freshness_warning": "Historical Stage 23 snapshot. Not a current executable market quote. Capture is older than the paper quote TTL; age is informational only.",
+      "not_a_current_market_quote": true,
+      "fee_config_revision": "POST_EXOTIC",
+      "canonical_pump_pool": true,
+      "quote_in_wsol": "0.01",
+      "estimated_base_out_ui": "322.055822",
+      "estimated_round_trip_quote_ui": "0.009851112",
+      "estimated_round_trip_factor": "0.9851112",
+      "estimated_round_trip_loss": "0.0148888",
+      "applicable_fee_tier": {
+        "index": 10,
+        "market_cap_quote_atoms": 30350828735090,
+        "threshold_lamports": 29470000000000,
+        "lp_fee_bps": 20,
+        "protocol_fee_bps": 5,
+        "creator_fee_bps": 50,
+        "global_config_not_used_for_tier": true
+      },
+      "fees": {
+        "lp_fee_buy_raw": 19852,
+        "protocol_fee_buy_raw": 4963,
+        "creator_fee_buy_raw": 49628,
+        "lp_fee_buy_ui": "0.000019852",
+        "protocol_fee_buy_ui": "0.000004963",
+        "creator_fee_buy_ui": "0.000049628",
+        "known_historical_pool_fees": true
+      },
+      "price_impact": {
+        "amm_price_impact": "0.000008718739675992637985071",
+        "reported_separately_from_fees": true,
+        "mid_effective_quote_per_base_raw": "0.03081909651804274845194670611"
+      },
+      "break_even": {
+        "minimum_gross_return_to_cover_modeled_round_trip": "0.015113826743620415644447043",
+        "covers": [
+          "known_historical_pool_fees",
+          "modeled_amm_price_impact"
+        ],
+        "does_not_cover": [
+          "unknown_network_fees",
+          "unknown_priority_fees",
+          "unknown_future_slippage"
+        ],
+        "modeled_profitability_is_not_guaranteed": true,
+        "automatic_buy_or_sell_recommendation": false
+      },
+      "unknown_costs": {
+        "network_fee": "UNKNOWN",
+        "priority_fee": "UNKNOWN",
+        "future_slippage": "UNKNOWN"
+      },
+      "used_production_simulator": false,
+      "used_vault_only_simulator": false,
+      "live_solana_rpc": false,
+      "buy_sell": false,
+      "pool_authority_pda": "8CW4bxSMm3gLCdWgW8qSqTbQkm3jQug4xe1nmmdoCUhY",
+      "global_config_address": "ADyA8hdefvWN2dbGGWFotbzWxrAvLW83WG6QCVXvJKqw",
+      "quote_vault": "3pcj98B9o7gWRKQs1bwnMYr2Cc3mnRhC4mFpEJMKweud",
+      "base_vault": "GH91CTk66aLp2eqcjMUFBmYCQzBonGSpFFoqbt7ZJVbv",
+      "pump_fee_program_id": "pfeeUxB6jkeY1Hxd7CsFCAjcbHA9rWtchMGdZ6VojVZ"
+    },
+    {
+      "status": "HISTORICAL_ESTIMATE",
+      "reject_reason": null,
+      "executable_quote": false,
+      "automatic_recommendation": false,
+      "source": "Stage 23 historical RPC evidence",
+      "sdk_package": "@pump-fun/pump-swap-sdk",
+      "sdk_version": "2.1.0",
+      "evidence": "Official SDK reference",
+      "slot": 472647917,
+      "block_time": 1795373510,
+      "slot_observed_at": "2026-11-22T18:51:50+00:00",
+      "snapshot_age_seconds": 490.0,
+      "freshness_class": "STALE_HISTORICAL",
+      "freshness_warning": "Historical Stage 23 snapshot. Not a current executable market quote. Capture is older than the paper quote TTL; age is informational only.",
+      "not_a_current_market_quote": true,
+      "fee_config_revision": "POST_EXOTIC",
+      "canonical_pump_pool": true,
+      "quote_in_wsol": "0.05",
+      "estimated_base_out_ui": "1610.223296",
+      "estimated_round_trip_quote_ui": "0.04925558",
+      "estimated_round_trip_factor": "0.9851116",
+      "estimated_round_trip_loss": "0.0148884",
+      "applicable_fee_tier": {
+        "index": 10,
+        "market_cap_quote_atoms": 30350828735090,
+        "threshold_lamports": 29470000000000,
+        "lp_fee_bps": 20,
+        "protocol_fee_bps": 5,
+        "creator_fee_bps": 50,
+        "global_config_not_used_for_tier": true
+      },
+      "fees": {
+        "lp_fee_buy_raw": 99256,
+        "protocol_fee_buy_raw": 24814,
+        "creator_fee_buy_raw": 248139,
+        "lp_fee_buy_ui": "0.000099256",
+        "protocol_fee_buy_ui": "0.000024814",
+        "creator_fee_buy_ui": "0.000248139",
+        "known_historical_pool_fees": true
+      },
+      "price_impact": {
+        "amm_price_impact": "0.000043582824000471341465657",
+        "reported_separately_from_fees": true,
+        "mid_effective_quote_per_base_raw": "0.03081909651804274845194670611"
+      },
+      "break_even": {
+        "minimum_gross_return_to_cover_modeled_round_trip": "0.015113414561355281980234524",
+        "covers": [
+          "known_historical_pool_fees",
+          "modeled_amm_price_impact"
+        ],
+        "does_not_cover": [
+          "unknown_network_fees",
+          "unknown_priority_fees",
+          "unknown_future_slippage"
+        ],
+        "modeled_profitability_is_not_guaranteed": true,
+        "automatic_buy_or_sell_recommendation": false
+      },
+      "unknown_costs": {
+        "network_fee": "UNKNOWN",
+        "priority_fee": "UNKNOWN",
+        "future_slippage": "UNKNOWN"
+      },
+      "used_production_simulator": false,
+      "used_vault_only_simulator": false,
+      "live_solana_rpc": false,
+      "buy_sell": false,
+      "pool_authority_pda": "8CW4bxSMm3gLCdWgW8qSqTbQkm3jQug4xe1nmmdoCUhY",
+      "global_config_address": "ADyA8hdefvWN2dbGGWFotbzWxrAvLW83WG6QCVXvJKqw",
+      "quote_vault": "3pcj98B9o7gWRKQs1bwnMYr2Cc3mnRhC4mFpEJMKweud",
+      "base_vault": "GH91CTk66aLp2eqcjMUFBmYCQzBonGSpFFoqbt7ZJVbv",
+      "pump_fee_program_id": "pfeeUxB6jkeY1Hxd7CsFCAjcbHA9rWtchMGdZ6VojVZ"
+    },
+    {
+      "status": "HISTORICAL_ESTIMATE",
+      "reject_reason": null,
+      "executable_quote": false,
+      "automatic_recommendation": false,
+      "source": "Stage 23 historical RPC evidence",
+      "sdk_package": "@pump-fun/pump-swap-sdk",
+      "sdk_version": "2.1.0",
+      "evidence": "Official SDK reference",
+      "slot": 472647917,
+      "block_time": 1795373510,
+      "slot_observed_at": "2026-11-22T18:51:50+00:00",
+      "snapshot_age_seconds": 490.0,
+      "freshness_class": "STALE_HISTORICAL",
+      "freshness_warning": "Historical Stage 23 snapshot. Not a current executable market quote. Capture is older than the paper quote TTL; age is informational only.",
+      "not_a_current_market_quote": true,
+      "fee_config_revision": "POST_EXOTIC",
+      "canonical_pump_pool": true,
+      "quote_in_wsol": "0.10",
+      "estimated_base_out_ui": "3220.306284",
+      "estimated_round_trip_quote_ui": "0.098511162",
+      "estimated_round_trip_factor": "0.98511162",
+      "estimated_round_trip_loss": "0.01488838",
+      "applicable_fee_tier": {
+        "index": 10,
+        "market_cap_quote_atoms": 30350828735090,
+        "threshold_lamports": 29470000000000,
+        "lp_fee_bps": 20,
+        "protocol_fee_bps": 5,
+        "creator_fee_bps": 50,
+        "global_config_not_used_for_tier": true
+      },
+      "fees": {
+        "lp_fee_buy_raw": 198512,
+        "protocol_fee_buy_raw": 49628,
+        "creator_fee_buy_raw": 496278,
+        "lp_fee_buy_ui": "0.000198512",
+        "protocol_fee_buy_ui": "0.000049628",
+        "creator_fee_buy_ui": "0.000496278",
+        "known_historical_pool_fees": true
+      },
+      "price_impact": {
+        "amm_price_impact": "0.000087164567491984098979407",
+        "reported_separately_from_fees": true,
+        "mid_effective_quote_per_base_raw": "0.03081909651804274845194670611"
+      },
+      "break_even": {
+        "minimum_gross_return_to_cover_modeled_round_trip": "0.015113393952250811943523720",
+        "covers": [
+          "known_historical_pool_fees",
+          "modeled_amm_price_impact"
+        ],
+        "does_not_cover": [
+          "unknown_network_fees",
+          "unknown_priority_fees",
+          "unknown_future_slippage"
+        ],
+        "modeled_profitability_is_not_guaranteed": true,
+        "automatic_buy_or_sell_recommendation": false
+      },
+      "unknown_costs": {
+        "network_fee": "UNKNOWN",
+        "priority_fee": "UNKNOWN",
+        "future_slippage": "UNKNOWN"
+      },
+      "used_production_simulator": false,
+      "used_vault_only_simulator": false,
+      "live_solana_rpc": false,
+      "buy_sell": false,
+      "pool_authority_pda": "8CW4bxSMm3gLCdWgW8qSqTbQkm3jQug4xe1nmmdoCUhY",
+      "global_config_address": "ADyA8hdefvWN2dbGGWFotbzWxrAvLW83WG6QCVXvJKqw",
+      "quote_vault": "3pcj98B9o7gWRKQs1bwnMYr2Cc3mnRhC4mFpEJMKweud",
+      "base_vault": "GH91CTk66aLp2eqcjMUFBmYCQzBonGSpFFoqbt7ZJVbv",
+      "pump_fee_program_id": "pfeeUxB6jkeY1Hxd7CsFCAjcbHA9rWtchMGdZ6VojVZ"
+    },
+    {
+      "status": "HISTORICAL_ESTIMATE",
+      "reject_reason": null,
+      "executable_quote": false,
+      "automatic_recommendation": false,
+      "source": "Stage 23 historical RPC evidence",
+      "sdk_package": "@pump-fun/pump-swap-sdk",
+      "sdk_version": "2.1.0",
+      "evidence": "Official SDK reference",
+      "slot": 472647917,
+      "block_time": 1795373510,
+      "slot_observed_at": "2026-11-22T18:51:50+00:00",
+      "snapshot_age_seconds": 490.0,
+      "freshness_class": "STALE_HISTORICAL",
+      "freshness_warning": "Historical Stage 23 snapshot. Not a current executable market quote. Capture is older than the paper quote TTL; age is informational only.",
+      "not_a_current_market_quote": true,
+      "fee_config_revision": "POST_EXOTIC",
+      "canonical_pump_pool": true,
+      "quote_in_wsol": "0.25",
+      "estimated_base_out_ui": "8049.713443",
+      "estimated_round_trip_quote_ui": "0.246277912",
+      "estimated_round_trip_factor": "0.985111648",
+      "estimated_round_trip_loss": "0.014888352",
+      "applicable_fee_tier": {
+        "index": 10,
+        "market_cap_quote_atoms": 30350828735090,
+        "threshold_lamports": 29470000000000,
+        "lp_fee_bps": 20,
+        "protocol_fee_bps": 5,
+        "creator_fee_bps": 50,
+        "global_config_not_used_for_tier": true
+      },
+      "fees": {
+        "lp_fee_buy_raw": 496278,
+        "protocol_fee_buy_raw": 124070,
+        "creator_fee_buy_raw": 1240695,
+        "lp_fee_buy_ui": "0.000496278",
+        "protocol_fee_buy_ui": "0.00012407",
+        "creator_fee_buy_ui": "0.001240695",
+        "known_historical_pool_fees": true
+      },
+      "price_impact": {
+        "amm_price_impact": "0.000217911120621027925250852",
+        "reported_separately_from_fees": true,
+        "mid_effective_quote_per_base_raw": "0.03081909651804274845194670611"
+      },
+      "break_even": {
+        "minimum_gross_return_to_cover_modeled_round_trip": "0.015113365099505959754929220",
+        "covers": [
+          "known_historical_pool_fees",
+          "modeled_amm_price_impact"
+        ],
+        "does_not_cover": [
+          "unknown_network_fees",
+          "unknown_priority_fees",
+          "unknown_future_slippage"
+        ],
+        "modeled_profitability_is_not_guaranteed": true,
+        "automatic_buy_or_sell_recommendation": false
+      },
+      "unknown_costs": {
+        "network_fee": "UNKNOWN",
+        "priority_fee": "UNKNOWN",
+        "future_slippage": "UNKNOWN"
+      },
+      "used_production_simulator": false,
+      "used_vault_only_simulator": false,
+      "live_solana_rpc": false,
+      "buy_sell": false,
+      "pool_authority_pda": "8CW4bxSMm3gLCdWgW8qSqTbQkm3jQug4xe1nmmdoCUhY",
+      "global_config_address": "ADyA8hdefvWN2dbGGWFotbzWxrAvLW83WG6QCVXvJKqw",
+      "quote_vault": "3pcj98B9o7gWRKQs1bwnMYr2Cc3mnRhC4mFpEJMKweud",
+      "base_vault": "GH91CTk66aLp2eqcjMUFBmYCQzBonGSpFFoqbt7ZJVbv",
+      "pump_fee_program_id": "pfeeUxB6jkeY1Hxd7CsFCAjcbHA9rWtchMGdZ6VojVZ"
+    }
+  ],
+  "executable_quote": false,
+  "live_solana_rpc": false,
+  "scheduler": false,
+  "buy_sell": false,
+  "production_writes": false,
+  "paper_auto_entry_enabled": false,
+  "paper_auto_exit_enabled": false,
+  "paper_fee_bps_unchanged": 30.0,
+  "paper_slippage_bps_unchanged": 50.0,
+  "used_production_simulator": false,
+  "catalog_before": {
+    "database_url_scheme": "sqlite",
+    "resolved_path": "C:\\Users\\user\\Desktop\\curs\\memeHUNTERaI\\meme-hunter-ai\\meme_hunter.db",
+    "filename": "meme_hunter.db",
+    "exists": true,
+    "size_bytes": 76046336,
+    "mtime_epoch": 1795207868.5419674,
+    "protected_catalog": true,
+    "ephemeral_test_database": false,
+    "note": "Relative sqlite URLs resolve against the process working directory."
+  },
+  "catalog_after": {
+    "database_url_scheme": "sqlite",
+    "resolved_path": "C:\\Users\\user\\Desktop\\curs\\memeHUNTERaI\\meme-hunter-ai\\meme_hunter.db",
+    "filename": "meme_hunter.db",
+    "exists": true,
+    "size_bytes": 76046336,
+    "mtime_epoch": 1795207868.5419674,
+    "protected_catalog": true,
+    "ephemeral_test_database": false,
+    "note": "Relative sqlite URLs resolve against the process working directory."
+  },
+  "catalog_unchanged": true
+}

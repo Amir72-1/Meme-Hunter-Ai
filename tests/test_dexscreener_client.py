@@ -56,6 +56,20 @@ def test_solana_only_filtering() -> None:
     assert set(discovered) == {TOKEN_A, TOKEN_B}
 
 
+def test_pairs_by_address_mocked() -> None:
+    script = ScriptedDex()
+    pair = pair_payload(TOKEN_A, pairAddress="PairLock111111111111111111111111111111111")
+    script.pairs_by_address[pair["pairAddress"]] = [pair]
+
+    async def body() -> None:
+        async with script.client() as client:
+            items = await client.get_pairs_by_address(pair["pairAddress"])
+        assert items[0]["pairAddress"] == pair["pairAddress"]
+        assert any(path.startswith("/pairs/v1/solana/") for path in script.calls)
+
+    run(body())
+
+
 def test_market_pair_parsing_and_missing_fields() -> None:
     full = pair_payload(TOKEN_A)
     sparse = {"chainId": "solana", "baseToken": {"address": TOKEN_A}, "quoteToken": {}}

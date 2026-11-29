@@ -1,0 +1,117 @@
+{
+  "stage": 46,
+  "version": "stage46-gecko-v2",
+  "replaces_manifest": "collection_campaign_manifest.json",
+  "original_manifest_dispatched": false,
+  "original_manifest_reused": false,
+  "status": "AWAITING_LIVE_AUTHORIZATION",
+  "executed": false,
+  "dispatched": false,
+  "mode": "PAPER_ONLY",
+  "trading_authorized": false,
+  "duration": "60 minutes from the discovery retrieval",
+  "selection_rule": "Valid pool and base mint, pool_created_at present, quote is WSOL or USDC, not the studied GATO pool. Sort by pool_created_at then pool address. Take 5. Do not sort by price.",
+  "rejected_candidates_retained": true,
+  "known_cost": "UNKNOWN",
+  "live_endpoint_verified": false,
+  "documentation_status": "DOCUMENTED_NOT_LIVE_VERIFIED",
+  "do_not_spend_stage34_or_stage43_or_stage45_or_stage46_v1": true,
+  "requests": [
+    {
+      "id": "G1",
+      "offset_seconds": 0,
+      "method": "GET",
+      "url": "https://api.geckoterminal.com/api/v2/networks/solana/new_pools?include=base_token,quote_token,dex&page=1",
+      "limit": 1,
+      "known_cost": "UNKNOWN",
+      "evidence": "up to 20 new pool records"
+    },
+    {
+      "id": "S1",
+      "offset_seconds": 0,
+      "method": "RPC",
+      "name": "getAccountInfo",
+      "encoding": "jsonParsed",
+      "targets": "selected base mints",
+      "limit": 5,
+      "known_cost": "UNKNOWN",
+      "evidence": "mint authority, freeze authority, token program"
+    },
+    {
+      "id": "S2",
+      "offset_seconds": 0,
+      "method": "RPC",
+      "name": "getTokenLargestAccounts",
+      "targets": "selected base mints",
+      "limit": 5,
+      "known_cost": "UNKNOWN",
+      "evidence": "holder concentration; missing stays not safe"
+    },
+    {
+      "id": "G2",
+      "offset_seconds": 300,
+      "method": "GET",
+      "url": "https://api.geckoterminal.com/api/v2/networks/solana/pools/multi/{selected_pool_addresses}?include=base_token,quote_token,dex",
+      "limit": 1,
+      "known_cost": "UNKNOWN",
+      "evidence": "same pools at 5 minutes"
+    },
+    {
+      "id": "G3",
+      "offset_seconds": 900,
+      "method": "GET",
+      "url": "https://api.geckoterminal.com/api/v2/networks/solana/pools/multi/{selected_pool_addresses}?include=base_token,quote_token,dex",
+      "limit": 1,
+      "known_cost": "UNKNOWN",
+      "evidence": "same pools at 15 minutes"
+    },
+    {
+      "id": "G4",
+      "offset_seconds": 3600,
+      "method": "GET",
+      "url": "https://api.geckoterminal.com/api/v2/networks/solana/pools/multi/{selected_pool_addresses}?include=base_token,quote_token,dex",
+      "limit": 1,
+      "known_cost": "UNKNOWN",
+      "evidence": "same pools at 60 minutes"
+    }
+  ],
+  "max_requests": 14,
+  "gecko_requests": 4,
+  "rpc_requests": 10,
+  "decisions": [
+    "WAIT",
+    "MONITOR",
+    "REJECT",
+    "REQUEST_MORE_EVIDENCE",
+    "PAPER_ENTRY_CANDIDATE"
+  ],
+  "default_decision": "WAIT",
+  "required_operator_authorization": "CONFIRM_STAGE46_GECKO_NEW_POOL_RESEARCH_PILOT",
+  "spec_phrase_is_not_authorization": true,
+  "provider": {
+    "new_pools": {
+      "method": "GET",
+      "url": "https://api.geckoterminal.com/api/v2/networks/solana/new_pools?include=base_token,quote_token,dex&page=1",
+      "coverage": "DOCUMENTED_NOT_LIVE_VERIFIED",
+      "live_endpoint_verified": false,
+      "documented_page_size": 20,
+      "documented_scope": "pools created within the past 48 hours, per CoinGecko reference for the same path"
+    },
+    "multi_pools": {
+      "method": "GET",
+      "url": "https://api.geckoterminal.com/api/v2/networks/solana/pools/multi/{addresses}?include=base_token,quote_token,dex",
+      "coverage": "DOCUMENTED_NOT_LIVE_VERIFIED",
+      "live_endpoint_verified": false,
+      "campaign_batch_size": 5
+    },
+    "cache_seconds": 60,
+    "cache_note": "Public docs index says listed endpoints are cached for 1 minute. A repeated call inside that minute is not a new observation.",
+    "monetary_cost": "UNKNOWN",
+    "documentation_sources": [
+      "https://api.geckoterminal.com/docs/index.html",
+      "https://docs.coingecko.com/reference/latest-pools-network",
+      "https://docs.coingecko.com/reference/pools-addresses"
+    ]
+  },
+  "manifest_sha256": "be4fd63208e44f17a9df7612158034596f922f358eebaa3c995889e4cba060ab"
+}

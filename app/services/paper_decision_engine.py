@@ -30,7 +30,7 @@ from app.services.market_data_quality import (
     SUSPICIOUS,
     analyze_token_snapshots,
 )
-from app.services.opportunity_scan import assessment_is_stale, latest_opportunity
+from app.services.opportunity_scan import assess_stored_token, assessment_is_stale, latest_opportunity
 from app.services.opportunity_scoring import HIGH_OPPORTUNITY, LOW_CONFIDENCE, SCORED, classify_opportunity
 from app.services.paper_money import ZERO, money, money_text, quantity
 from app.services.paper_quote_service import (
@@ -39,7 +39,8 @@ from app.services.paper_quote_service import (
     STATUS_PROVIDER_UNAVAILABLE,
     paper_quote_is_executable,
 )
-from app.services.paper_quotes import QuoteRejected, load_executable_quote
+from app.services.paper_quotes import QuoteRejected, enforce_pair_lock, load_executable_quote
+from app.services.pumpswap_pair_identity import PairIdentityError, require_current_pair_identity
 from app.services.paper_trading import (
     _daily_realized_loss,
     _open_positions,
@@ -48,6 +49,7 @@ from app.services.paper_trading import (
     record_decision,
 )
 from app.services.risk_scoring import classify_measurements
+from app.services.security_freshness import evaluate_security_freshness
 from app.timeutil import as_utc, utc_now
 
 BUY_CANDIDATE = "BUY_CANDIDATE"
@@ -57,6 +59,15 @@ DECISION_TYPE = "OPPORTUNITY_EVALUATE"
 HARD_QUOTE_REJECTS = {
     "PAIR_MISMATCH",
     "PAIR_CHANGED",
+    "PAIR_LOCK_MISMATCH",
+    "MISSING_TRACKED_PAIR",
+    "WRONG_CHAIN",
+    "CATALOG_ONLY_PAIR_IDENTITY",
+    "IDENTITY_NOT_CONFIGURED",
+    "MISSING_PAIR_IDENTITY",
+    "PAIR_IDENTITY_UNVERIFIED",
+    "PAIR_IDENTITY_INVALIDATED",
+    "PAIR_IDENTITY_MISMATCH",
     "SUSPICIOUS_DISCONTINUITY",
     "INVALID_PRICE",
     "INSUFFICIENT_LIQUIDITY",
@@ -203,6 +214,32 @@ def _opportunity_gate(
             ),
             row,
         )
+    security = _latest_security(session, token.id)
+    freshness = evaluate_security_freshness(security, settings, now)
+    if freshness.stale:
+        live = assess_stored_token(session, settings, token)
+        if live.status != SCORED or live.ranking_label != HIGH_OPPORTUNITY:
+            code = (
+                "OPPORTUNITY_LOW_CONFIDENCE"
+                if live.status == LOW_CONFIDENCE
+                else "NOT_HIGH_OPPORTUNITY"
+                if live.status == SCORED
+                else "OPPORTUNITY_INSUFFICIENT"
+            )
+            return (
+                _gate(
+                    "opportunity",
+                    WAIT,
+                    code,
+                    (
+                        f"Stored ranking {row.ranking_label} ({row.status}) is historical. "
+                        f"Current security-freshness overlay is {live.status}/{live.ranking_label} "
+                        f"with completeness {live.data_completeness:.2f} and confidence {live.confidence:.2f}. "
+                        "Historical HIGH_OPPORTUNITY does not override the current assessment."
+                    ),
+                ),
+                row,
+            )
     status, label = classify_opportunity(
         settings,
         positive_opportunity_score=row.positive_opportunity_score,
@@ -258,9 +295,13 @@ def _opportunity_gate(
 def _security_gate(
     row: TokenRiskAssessment | None,
     settings: Settings,
+    now: datetime | None = None,
 ) -> GateResult:
     if row is None:
         return _gate("security", WAIT, "MISSING_SECURITY", "No stored security assessment.")
+    freshness = evaluate_security_freshness(row, settings, now or utc_now())
+    if freshness.stale:
+        return _gate("security", WAIT, "SECURITY_STALE", freshness.detail)
     classified = classify_measurements(
         settings,
         completeness=row.completeness,
@@ -362,6 +403,14 @@ def _quote_gate(
                 stored.reject_reason,
                 stored.notes or stored.reject_reason,
             )
+        if stored.status == STATUS_ACCEPTED:
+            try:
+                enforce_pair_lock(stored, token)
+                require_current_pair_identity(session, token)
+            except QuoteRejected as exc:
+                return _gate("quote", REJECT, exc.reason, exc.message)
+            except PairIdentityError as exc:
+                return _gate("quote", REJECT, exc.reason, exc.message)
         if stored.reject_reason in {"MISSING_PRICE", "MISSING_LIQUIDITY"}:
             return _gate(
                 "quote",
@@ -376,14 +425,14 @@ def _quote_gate(
                 "UNPROVEN_QUOTE_FRESHNESS",
                 "Retrieval time does not prove the underlying market price is fresh.",
             )
-        if stored.status == STATUS_ACCEPTED and not paper_quote_is_executable(stored, settings, now=now):
+        if stored.status == STATUS_ACCEPTED and not paper_quote_is_executable(stored, settings, now=now, token=token):
             return _gate(
                 "quote",
                 WAIT,
                 "STALE_QUOTE",
                 "Proven quote timestamp is older than the 60-second paper freshness limit.",
             )
-        if stored.status == STATUS_ACCEPTED and paper_quote_is_executable(stored, settings, now=now):
+        if stored.status == STATUS_ACCEPTED and paper_quote_is_executable(stored, settings, now=now, token=token):
             return _gate(
                 "quote",
                 "PASS",
@@ -485,7 +534,7 @@ def evaluate_token(
     opp_gate, opportunity = _opportunity_gate(session, token, settings, now)
     gates = [
         opp_gate,
-        _security_gate(security, settings),
+        _security_gate(security, settings, now),
         _quality_gate(token, snapshots, settings, now),
         _quote_gate(session, token, settings, now, stored_quote),
         _portfolio_gate(session, settings, portfolio, token, now),

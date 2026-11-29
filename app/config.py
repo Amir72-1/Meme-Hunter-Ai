@@ -98,6 +98,7 @@ class Settings(BaseSettings):
     security_min_confidence: float = 0.50
     security_high_risk_threshold: float = 60
     security_rescan_seconds: int = 300
+    security_freshness_hours: float = Field(default=6.0, gt=0, le=168)
     security_scan_limit: int = 25
     creator_scan_limit: int = Field(default=5, ge=1, le=25)
     risk_weight_authorities: float = 0.20

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import logging
+import os
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 
@@ -28,6 +29,7 @@ from app.api.tokens import router as tokens_router
 from app.api.paper import router as paper_router
 from app.api.paper_auto_entry import router as paper_auto_entry_router
 from app.api.paper_auto_exit import router as paper_auto_exit_router
+from app.api.research import router as research_router
 from app.config import get_settings
 from app.database import get_session_factory, init_db
 from app.services.discovery_scheduler import get_scheduler
@@ -35,6 +37,16 @@ from app.services.paper_entry_scheduler import get_entry_scheduler
 from app.services.paper_exit_scheduler import get_exit_scheduler
 
 logger = logging.getLogger("meme_hunter")
+
+
+def audit_readonly_enabled() -> bool:
+    return os.environ.get("MHA_AUDIT_READONLY", "").strip().lower() in {"1", "true", "yes"}
+
+
+def assert_readonly_database(database_url: str) -> None:
+    lowered = database_url.lower()
+    if not lowered.startswith("sqlite") or "mode=ro" not in lowered or "uri=true" not in lowered:
+        raise RuntimeError("MHA_AUDIT_READONLY requires a SQLite URI opened with mode=ro&uri=true.")
 
 
 def configure_logging() -> None:
@@ -58,6 +70,26 @@ async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
             "PAPER_AUTO_TRADING is true, but live or unsupervised trading is not implemented. "
             "Paper auto-entry is controlled by PAPER_AUTO_ENTRY_ENABLED (default false)."
         )
+
+    if audit_readonly_enabled():
+        assert_readonly_database(settings.database_url)
+        if (
+            settings.paper_auto_trading
+            or settings.paper_auto_entry_enabled
+            or settings.paper_auto_exit_enabled
+            or settings.auto_discovery_enabled
+        ):
+            raise RuntimeError("Audit mode refuses scanners, schedulers, and automatic paper trading.")
+        logger.info(
+            "Read-only audit startup: skipping init_db, backups, portfolio seeding, and schedulers"
+        )
+        try:
+            yield
+        finally:
+            from app.services.rpc_session import shutdown_shared_rpc_session
+
+            await shutdown_shared_rpc_session()
+        return
 
     init_db()
     from app.services.paper_trading import ensure_default_portfolio
@@ -97,6 +129,7 @@ async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
 def create_app() -> FastAPI:
     configure_logging()
     settings = get_settings()
+    readonly_audit = audit_readonly_enabled()
     application = FastAPI(
         title=settings.app_name,
         version=settings.app_version,
@@ -105,6 +138,9 @@ def create_app() -> FastAPI:
             "No live wallets or private keys."
         ),
         lifespan=lifespan,
+        docs_url=None if readonly_audit else "/docs",
+        redoc_url=None if readonly_audit else "/redoc",
+        openapi_url=None if readonly_audit else "/openapi.json",
     )
     application.include_router(system_router)
     application.include_router(scheduler_router)
@@ -123,6 +159,7 @@ def create_app() -> FastAPI:
     application.include_router(paper_router)
     application.include_router(paper_auto_entry_router)
     application.include_router(paper_auto_exit_router)
+    application.include_router(research_router)
 
     @application.exception_handler(Exception)
     async def unhandled_exception_handler(_request, exc: Exception) -> JSONResponse:

@@ -1,0 +1,1154 @@
+{
+  "stage": 42,
+  "mode": "PAPER_ONLY",
+  "offline": true,
+  "live_http_executed": false,
+  "engine_kind": "rule-based research intelligence",
+  "llm_configured": false,
+  "rule_version": "stage42-rule-v1",
+  "stage41_verification": {
+    "requested_identities": [
+      "3MTRCXmasCTTp1qrvFVE1apSfKYqnGJQ3biw7wRLfdZM",
+      "Egixshu1ZCTsZdGfpCpAVKrWxJydAh98pGfa6vVSpump",
+      "3Uw2Qj29qDr5YmCS8pdaBmYaLPc69y9XQD7LxEVEpump",
+      "GfwZz1cZX147poWLotst44Sj7VUGenX8M5hspbWpumps",
+      "ArskTMBHEadnbemcATw4zjipyXYkLksCtju3i41qpump",
+      "GgWGT8DsacNd8uBANGB8nmHn5JpcHWBXwB8rBCXipump",
+      "EtLCSRptSEr9kj8251rKyFPAQ7ryNkzqf41gWEAmpump",
+      "TLKQyGNS7QCE18sMi1PFKUE3m6m9vZzL21xRG5tsoLc",
+      "69PtxdxaN7DdAttdAqkXJt2goCwMnzWLdyG4FLeGpump",
+      "GxbBqYCNqZgbvz8kkUi7bDg75jmjYNdiZSMhSbvftfhm"
+    ],
+    "requested_count": 10,
+    "observed_mints": [
+      "GgWGT8DsacNd8uBANGB8nmHn5JpcHWBXwB8rBCXipump",
+      "TLKQyGNS7QCE18sMi1PFKUE3m6m9vZzL21xRG5tsoLc",
+      "69PtxdxaN7DdAttdAqkXJt2goCwMnzWLdyG4FLeGpump",
+      "GxbBqYCNqZgbvz8kkUi7bDg75jmjYNdiZSMhSbvftfhm"
+    ],
+    "absent_not_classified_dead_or_fraud": true,
+    "coverage": {
+      "tokens_requested": 10,
+      "tokens_observed": 4,
+      "tokens_absent": 6,
+      "market_observation_coverage_pct": 40.0,
+      "liquidity_coverage_pct": 0.0,
+      "provider_timestamp_coverage_pct": 0.0,
+      "classification": "INGEST_CLOCK_ONLY",
+      "accepted_pair_locked_observations": 4
+    },
+    "matches_required": true,
+    "stage41_ledger": {
+      "status": "RECORDED",
+      "attempt_count": 1,
+      "max_attempts": 1,
+      "exhausted": true
+    },
+    "stage37": {
+      "present": true,
+      "path": "C:\\Users\\user\\Desktop\\curs\\memeHUNTERaI\\meme-hunter-ai\\data\\stage37_offline\\request_ledger.json",
+      "status": "RECORDED",
+      "attempt_count": 1,
+      "max_attempts": 2,
+      "remaining": null
+    },
+    "stage38": {
+      "present": true,
+      "path": "C:\\Users\\user\\Desktop\\curs\\memeHUNTERaI\\meme-hunter-ai\\data\\stage38_offline\\request_ledger.json",
+      "status": "RECORDED",
+      "attempt_count": 1,
+      "max_attempts": 1,
+      "remaining": null
+    },
+    "stage40_liquidity": {
+      "reserve_in_usd": 120822.7631,
+      "classification": "INGEST_CLOCK_ONLY",
+      "not_joined_to_stage37_38_trades": true
+    },
+    "stage34_remaining_unspent": true,
+    "stage34": {
+      "present": true,
+      "attempt_count": 1,
+      "max_attempts": 2,
+      "remaining": 1,
+      "remaining_unspent": true,
+      "path": "C:\\Users\\user\\Desktop\\curs\\memeHUNTERaI\\meme-hunter-ai\\data\\stage34_offline\\request_ledger.json"
+    },
+    "live_http_repeated": false,
+    "report_research_coverage": {
+      "tokens_selected": 10,
+      "tokens_observed": 4,
+      "request_budget_usage": "1/1",
+      "provider_timestamp_coverage": 0,
+      "liquidity_availability": "0/10 known",
+      "research_candidates": 0,
+      "missing_evidence": true,
+      "wired_to_production_api": false,
+      "proposed_endpoint": {
+        "method": "GET",
+        "path": "/api/v1/research/coverage",
+        "query": {
+          "stage": 41,
+          "source": "isolated"
+        },
+        "implemented": false,
+        "exposed": false,
+        "requires_approval": true,
+        "read_only": true,
+        "note": "Would read data/stage41_offline only. Not mixed into production Data Coverage."
+      },
+      "mock_displayed_as_live": false
+    }
+  },
+  "safety_preflight": {
+    "ok": true,
+    "failures": [],
+    "quote_age_seconds": 60.0,
+    "paper_fee_bps": 30.0,
+    "paper_slippage_bps": 50.0,
+    "scheduler_started_this_process": false,
+    "fastapi_lifespan_started": false,
+    "wallet_operations": false,
+    "live_solana_rpc": false,
+    "production_writes": false,
+    "env_modified": false,
+    "security_scan": false,
+    "note": "Stage 14 uses MockTransport only. SolanaRpcClient retries are not used."
+  },
+  "catalog_protection": {
+    "database_url_scheme": "sqlite",
+    "resolved_path": "C:\\Users\\user\\Desktop\\curs\\memeHUNTERaI\\meme-hunter-ai\\meme_hunter.db",
+    "filename": "meme_hunter.db",
+    "exists": true,
+    "size_bytes": 76046336,
+    "mtime_epoch": 1795629376.0390868,
+    "protected_catalog": true,
+    "ephemeral_test_database": false,
+    "note": "Relative sqlite URLs resolve against the process working directory."
+  },
+  "gato": {
+    "mint": "HsprHxBRgiVaQdRf3TnKNuZZtaX9JUSPgMFdAkk6pump",
+    "pool": "5E3dXLXGwmTDCokA51WYYaKttjFZBwqCoyUHBUi5gt2m",
+    "history_not_rewritten": true
+  },
+  "classifications_used": [
+    "ALREADY_EXTENDED",
+    "EARLY_MARKET_ACTIVITY",
+    "INSUFFICIENT_DATA",
+    "SECURITY_BLOCKED",
+    "STALE_DATA"
+  ],
+  "genuine_classifications": {
+    "3MTRCXmasCTTp1qrvFVE1apSfKYqnGJQ3biw7wRLfdZM": "INSUFFICIENT_DATA",
+    "Egixshu1ZCTsZdGfpCpAVKrWxJydAh98pGfa6vVSpump": "INSUFFICIENT_DATA",
+    "3Uw2Qj29qDr5YmCS8pdaBmYaLPc69y9XQD7LxEVEpump": "INSUFFICIENT_DATA",
+    "GfwZz1cZX147poWLotst44Sj7VUGenX8M5hspbWpumps": "INSUFFICIENT_DATA",
+    "ArskTMBHEadnbemcATw4zjipyXYkLksCtju3i41qpump": "INSUFFICIENT_DATA",
+    "GgWGT8DsacNd8uBANGB8nmHn5JpcHWBXwB8rBCXipump": "STALE_DATA",
+    "EtLCSRptSEr9kj8251rKyFPAQ7ryNkzqf41gWEAmpump": "INSUFFICIENT_DATA",
+    "TLKQyGNS7QCE18sMi1PFKUE3m6m9vZzL21xRG5tsoLc": "STALE_DATA",
+    "69PtxdxaN7DdAttdAqkXJt2goCwMnzWLdyG4FLeGpump": "STALE_DATA",
+    "GxbBqYCNqZgbvz8kkUi7bDg75jmjYNdiZSMhSbvftfhm": "STALE_DATA"
+  },
+  "mock_classifications": {
+    "MockFreshToken11111111111111111111111111111": "EARLY_MARKET_ACTIVITY",
+    "MockRumorToken11111111111111111111111111111": "INSUFFICIENT_DATA",
+    "MockExtendedToken11111111111111111111111111": "ALREADY_EXTENDED",
+    "MockBlockedToken111111111111111111111111111": "SECURITY_BLOCKED",
+    "MockWrongPoolToken1111111111111111111111111": "INSUFFICIENT_DATA"
+  },
+  "exceptional_genuine_count": 0,
+  "explainability_examples": [
+    {
+      "why_discovered": "Stage 41 catalog research pilot (stale catalog selection, not fresh launch discovery)",
+      "why_narrative_may_be_relevant": "no narrative evidence",
+      "supporting_evidence": [],
+      "contradicting_evidence": [
+        "pair identity not confirmed",
+        "token/pool clocks are not early"
+      ],
+      "missing_critical_fields": [
+        "security",
+        "liquidity_usd",
+        "volume_acceleration",
+        "provider_timestamp",
+        "confirmed_pool_identity",
+        "token_age",
+        "narrative"
+      ],
+      "security_concerns": [
+        "security evidence missing"
+      ],
+      "additional_observations_required": [
+        "provider_timestamp",
+        "liquidity_usd",
+        "security",
+        "confirmed_pool_identity"
+      ],
+      "observed_facts": {
+        "mint": "3MTRCXmasCTTp1qrvFVE1apSfKYqnGJQ3biw7wRLfdZM",
+        "pool": "EpptGwt8HMRPdmHAMyvqsn9KmakdWiBnASzTFJ8SGrM3",
+        "evidence_kind": "GENUINE_PROVIDER",
+        "market_cap_usd": "UNKNOWN",
+        "liquidity_usd": "UNKNOWN",
+        "volume_acceleration": "UNKNOWN",
+        "price_momentum": "UNKNOWN",
+        "price_change_24h": "UNKNOWN",
+        "pair_identity_ok": false,
+        "provider_timestamp_quality": "MISSING",
+        "token_creation_time": "UNKNOWN",
+        "pool_creation_time": "UNKNOWN",
+        "mha_discovery_time": "2026-11-15 10:11:37.865290",
+        "token_age_hours": "UNKNOWN",
+        "pool_age_hours": 316.2206019211111,
+        "security": "UNKNOWN"
+      },
+      "derived_features": {
+        "volume_accelerating": "UNKNOWN",
+        "fresh_pool": false,
+        "fresh_token": false,
+        "prior_extension_evidence": false
+      },
+      "model_inferences": {
+        "absent_not_dead_or_fraud": true,
+        "absent_not_worthless_without_evidence": true,
+        "exceptional_research_setup": false
+      },
+      "engine_kind": "rule-based research intelligence",
+      "rule_version": "stage42-rule-v1",
+      "not_a_trading_signal": true,
+      "mint": "3MTRCXmasCTTp1qrvFVE1apSfKYqnGJQ3biw7wRLfdZM",
+      "classification": "INSUFFICIENT_DATA",
+      "evidence_kind": "GENUINE_PROVIDER"
+    },
+    {
+      "why_discovered": "mocked newly launched token fixture",
+      "why_narrative_may_be_relevant": "name_overlap_only_not_affiliation",
+      "supporting_evidence": [
+        "liquidity observed",
+        "volume acceleration > 1",
+        "corroborated official-category narrative (affiliation still unproven)"
+      ],
+      "contradicting_evidence": [],
+      "missing_critical_fields": [],
+      "security_concerns": [
+        "no blocking flags in provided security evidence"
+      ],
+      "additional_observations_required": [
+        "none listed"
+      ],
+      "observed_facts": {
+        "mint": "MockFreshToken11111111111111111111111111111",
+        "pool": "MockFreshPool11111111111111111111111111111",
+        "evidence_kind": "MOCK",
+        "market_cap_usd": 85000,
+        "liquidity_usd": 42000,
+        "volume_acceleration": 1.8,
+        "price_momentum": 0.12,
+        "price_change_24h": 0.12,
+        "pair_identity_ok": true,
+        "provider_timestamp_quality": "INGEST_CLOCK_ONLY",
+        "token_creation_time": "2026-11-29T19:04:08.433260+00:00",
+        "pool_creation_time": "2026-11-29T20:04:08.433260+00:00",
+        "mha_discovery_time": "2026-11-29T22:04:08.433260+00:00",
+        "token_age_hours": 3,
+        "pool_age_hours": 2,
+        "security": {
+          "mint_authority": "revoked",
+          "freeze_authority": "revoked",
+          "holder_concentration": 0.18,
+          "developer_activity": "UNKNOWN",
+          "liquidity_risks": "unknown_lock",
+          "manipulation_indicators": false,
+          "completeness": 0.6,
+          "confidence": 0.55,
+          "blocking": false
+        },
+        "narrative": {
+          "id": "mock-official-tech",
+          "kind": "official_announcement",
+          "credibility": "fixture_official",
+          "corroboration": true,
+          "relevance": "name_overlap_only_not_affiliation"
+        }
+      },
+      "derived_features": {
+        "volume_accelerating": true,
+        "fresh_pool": true,
+        "fresh_token": true,
+        "prior_extension_evidence": false
+      },
+      "model_inferences": {
+        "low_mcap_observed": true,
+        "low_mcap_is_not_early_opportunity": true,
+        "token_mention_not_official_affiliation": true,
+        "exceptional_research_setup": false
+      },
+      "engine_kind": "rule-based research intelligence",
+      "rule_version": "stage42-rule-v1",
+      "not_a_trading_signal": true,
+      "mint": "MockFreshToken11111111111111111111111111111",
+      "classification": "EARLY_MARKET_ACTIVITY",
+      "evidence_kind": "MOCK"
+    }
+  ],
+  "dashboard_coverage": {
+    "tokens_requested": 10,
+    "tokens_observed": 4,
+    "tokens_absent": 6,
+    "known_liquidity": 0,
+    "provider_timestamps": 0,
+    "market_observation_coverage_pct": 40.0,
+    "liquidity_coverage_pct": 0.0,
+    "provider_timestamp_coverage_pct": 0.0,
+    "request_budget_usage": "1/1 Stage 41 exhausted; Stage 42 used 0",
+    "research_candidates": 0,
+    "missing_evidence": "liquidity, provider timestamps, security for all 10 Stage 41 identities",
+    "genuine_provider_observations": 4,
+    "evidence_kind": "genuine",
+    "isolated": true,
+    "mocked_displayed_as_live": false,
+    "historical_vs_current_vs_mock": {
+      "historical_research": "Stage 34-41 isolated ledgers and reports",
+      "current_market_data": "not collected in Stage 42",
+      "mocked_fixtures": "labeled MOCK, not live opportunities"
+    }
+  },
+  "api_candidates": [
+    {
+      "mint": "3MTRCXmasCTTp1qrvFVE1apSfKYqnGJQ3biw7wRLfdZM",
+      "pool": "EpptGwt8HMRPdmHAMyvqsn9KmakdWiBnASzTFJ8SGrM3",
+      "evidence_kind": "GENUINE_PROVIDER",
+      "classification": "INSUFFICIENT_DATA",
+      "classification_reasons": {
+        "supporting": [],
+        "contradicting": [
+          "pair identity not confirmed",
+          "token/pool clocks are not early"
+        ]
+      },
+      "missing_evidence": [
+        "security",
+        "liquidity_usd",
+        "volume_acceleration",
+        "provider_timestamp",
+        "confirmed_pool_identity",
+        "token_age",
+        "narrative"
+      ],
+      "explain": {
+        "why_discovered": "Stage 41 catalog research pilot (stale catalog selection, not fresh launch discovery)",
+        "why_narrative_may_be_relevant": "no narrative evidence",
+        "supporting_evidence": [],
+        "contradicting_evidence": [
+          "pair identity not confirmed",
+          "token/pool clocks are not early"
+        ],
+        "missing_critical_fields": [
+          "security",
+          "liquidity_usd",
+          "volume_acceleration",
+          "provider_timestamp",
+          "confirmed_pool_identity",
+          "token_age",
+          "narrative"
+        ],
+        "security_concerns": [
+          "security evidence missing"
+        ],
+        "additional_observations_required": [
+          "provider_timestamp",
+          "liquidity_usd",
+          "security",
+          "confirmed_pool_identity"
+        ]
+      },
+      "data_freshness": "MISSING",
+      "not_a_live_opportunity": true,
+      "mocked": false,
+      "exceptional_qualified": false
+    },
+    {
+      "mint": "Egixshu1ZCTsZdGfpCpAVKrWxJydAh98pGfa6vVSpump",
+      "pool": "6bDRk5H9crEaSbMA6pibYvr5L3vzmQowLFRbrJAspb3E",
+      "evidence_kind": "GENUINE_PROVIDER",
+      "classification": "INSUFFICIENT_DATA",
+      "classification_reasons": {
+        "supporting": [],
+        "contradicting": [
+          "pair identity not confirmed",
+          "token/pool clocks are not early"
+        ]
+      },
+      "missing_evidence": [
+        "security",
+        "liquidity_usd",
+        "volume_acceleration",
+        "provider_timestamp",
+        "confirmed_pool_identity",
+        "token_age",
+        "narrative"
+      ],
+      "explain": {
+        "why_discovered": "Stage 41 catalog research pilot (stale catalog selection, not fresh launch discovery)",
+        "why_narrative_may_be_relevant": "no narrative evidence",
+        "supporting_evidence": [],
+        "contradicting_evidence": [
+          "pair identity not confirmed",
+          "token/pool clocks are not early"
+        ],
+        "missing_critical_fields": [
+          "security",
+          "liquidity_usd",
+          "volume_acceleration",
+          "provider_timestamp",
+          "confirmed_pool_identity",
+          "token_age",
+          "narrative"
+        ],
+        "security_concerns": [
+          "security evidence missing"
+        ],
+        "additional_observations_required": [
+          "provider_timestamp",
+          "liquidity_usd",
+          "security",
+          "confirmed_pool_identity"
+        ]
+      },
+      "data_freshness": "MISSING",
+      "not_a_live_opportunity": true,
+      "mocked": false,
+      "exceptional_qualified": false
+    },
+    {
+      "mint": "3Uw2Qj29qDr5YmCS8pdaBmYaLPc69y9XQD7LxEVEpump",
+      "pool": "GFxQW2tbLfgwL5CV5eqzpXr3DBgu6VYkyJq8oADstk4v",
+      "evidence_kind": "GENUINE_PROVIDER",
+      "classification": "INSUFFICIENT_DATA",
+      "classification_reasons": {
+        "supporting": [],
+        "contradicting": [
+          "pair identity not confirmed",
+          "token/pool clocks are not early"
+        ]
+      },
+      "missing_evidence": [
+        "security",
+        "liquidity_usd",
+        "volume_acceleration",
+        "provider_timestamp",
+        "confirmed_pool_identity",
+        "token_age",
+        "narrative"
+      ],
+      "explain": {
+        "why_discovered": "Stage 41 catalog research pilot (stale catalog selection, not fresh launch discovery)",
+        "why_narrative_may_be_relevant": "no narrative evidence",
+        "supporting_evidence": [],
+        "contradicting_evidence": [
+          "pair identity not confirmed",
+          "token/pool clocks are not early"
+        ],
+        "missing_critical_fields": [
+          "security",
+          "liquidity_usd",
+          "volume_acceleration",
+          "provider_timestamp",
+          "confirmed_pool_identity",
+          "token_age",
+          "narrative"
+        ],
+        "security_concerns": [
+          "security evidence missing"
+        ],
+        "additional_observations_required": [
+          "provider_timestamp",
+          "liquidity_usd",
+          "security",
+          "confirmed_pool_identity"
+        ]
+      },
+      "data_freshness": "MISSING",
+      "not_a_live_opportunity": true,
+      "mocked": false,
+      "exceptional_qualified": false
+    },
+    {
+      "mint": "GfwZz1cZX147poWLotst44Sj7VUGenX8M5hspbWpumps",
+      "pool": "61eghuKHDFfKVCEPGyWUUGrKmkNuJmrV7gW1MK8W54Hh",
+      "evidence_kind": "GENUINE_PROVIDER",
+      "classification": "INSUFFICIENT_DATA",
+      "classification_reasons": {
+        "supporting": [],
+        "contradicting": [
+          "pair identity not confirmed",
+          "token/pool clocks are not early"
+        ]
+      },
+      "missing_evidence": [
+        "security",
+        "liquidity_usd",
+        "volume_acceleration",
+        "provider_timestamp",
+        "confirmed_pool_identity",
+        "token_age",
+        "narrative"
+      ],
+      "explain": {
+        "why_discovered": "Stage 41 catalog research pilot (stale catalog selection, not fresh launch discovery)",
+        "why_narrative_may_be_relevant": "no narrative evidence",
+        "supporting_evidence": [],
+        "contradicting_evidence": [
+          "pair identity not confirmed",
+          "token/pool clocks are not early"
+        ],
+        "missing_critical_fields": [
+          "security",
+          "liquidity_usd",
+          "volume_acceleration",
+          "provider_timestamp",
+          "confirmed_pool_identity",
+          "token_age",
+          "narrative"
+        ],
+        "security_concerns": [
+          "security evidence missing"
+        ],
+        "additional_observations_required": [
+          "provider_timestamp",
+          "liquidity_usd",
+          "security",
+          "confirmed_pool_identity"
+        ]
+      },
+      "data_freshness": "MISSING",
+      "not_a_live_opportunity": true,
+      "mocked": false,
+      "exceptional_qualified": false
+    },
+    {
+      "mint": "ArskTMBHEadnbemcATw4zjipyXYkLksCtju3i41qpump",
+      "pool": "FXnmwqC7yneBGWM1LxtYYiZ87sWAdN3tygGXY3nKtvzs",
+      "evidence_kind": "GENUINE_PROVIDER",
+      "classification": "INSUFFICIENT_DATA",
+      "classification_reasons": {
+        "supporting": [],
+        "contradicting": [
+          "pair identity not confirmed",
+          "token/pool clocks are not early"
+        ]
+      },
+      "missing_evidence": [
+        "security",
+        "liquidity_usd",
+        "volume_acceleration",
+        "provider_timestamp",
+        "confirmed_pool_identity",
+        "token_age",
+        "narrative"
+      ],
+      "explain": {
+        "why_discovered": "Stage 41 catalog research pilot (stale catalog selection, not fresh launch discovery)",
+        "why_narrative_may_be_relevant": "no narrative evidence",
+        "supporting_evidence": [],
+        "contradicting_evidence": [
+          "pair identity not confirmed",
+          "token/pool clocks are not early"
+        ],
+        "missing_critical_fields": [
+          "security",
+          "liquidity_usd",
+          "volume_acceleration",
+          "provider_timestamp",
+          "confirmed_pool_identity",
+          "token_age",
+          "narrative"
+        ],
+        "security_concerns": [
+          "security evidence missing"
+        ],
+        "additional_observations_required": [
+          "provider_timestamp",
+          "liquidity_usd",
+          "security",
+          "confirmed_pool_identity"
+        ]
+      },
+      "data_freshness": "MISSING",
+      "not_a_live_opportunity": true,
+      "mocked": false,
+      "exceptional_qualified": false
+    },
+    {
+      "mint": "GgWGT8DsacNd8uBANGB8nmHn5JpcHWBXwB8rBCXipump",
+      "pool": "Gkhu1yqDtk6868iqP8AhA6AobTBeGW6NWwUbYDsioCu5",
+      "evidence_kind": "GENUINE_PROVIDER",
+      "classification": "STALE_DATA",
+      "classification_reasons": {
+        "supporting": [],
+        "contradicting": [
+          "token/pool clocks are not early",
+          "stale clocks plus missing critical fields"
+        ]
+      },
+      "missing_evidence": [
+        "security",
+        "liquidity_usd",
+        "volume_acceleration",
+        "token_age",
+        "narrative"
+      ],
+      "explain": {
+        "why_discovered": "Stage 41 catalog research pilot (stale catalog selection, not fresh launch discovery)",
+        "why_narrative_may_be_relevant": "no narrative evidence",
+        "supporting_evidence": [],
+        "contradicting_evidence": [
+          "token/pool clocks are not early",
+          "stale clocks plus missing critical fields"
+        ],
+        "missing_critical_fields": [
+          "security",
+          "liquidity_usd",
+          "volume_acceleration",
+          "token_age",
+          "narrative"
+        ],
+        "security_concerns": [
+          "security evidence missing"
+        ],
+        "additional_observations_required": [
+          "liquidity_usd",
+          "security"
+        ]
+      },
+      "data_freshness": "INGEST_CLOCK_ONLY",
+      "not_a_live_opportunity": true,
+      "mocked": false,
+      "exceptional_qualified": false
+    },
+    {
+      "mint": "EtLCSRptSEr9kj8251rKyFPAQ7ryNkzqf41gWEAmpump",
+      "pool": "HpjFUdGhRbkgoce3Htch8mtWigToZiAuStR4ZRDvp8sj",
+      "evidence_kind": "GENUINE_PROVIDER",
+      "classification": "INSUFFICIENT_DATA",
+      "classification_reasons": {
+        "supporting": [],
+        "contradicting": [
+          "pair identity not confirmed",
+          "token/pool clocks are not early"
+        ]
+      },
+      "missing_evidence": [
+        "security",
+        "liquidity_usd",
+        "volume_acceleration",
+        "provider_timestamp",
+        "confirmed_pool_identity",
+        "token_age",
+        "narrative"
+      ],
+      "explain": {
+        "why_discovered": "Stage 41 catalog research pilot (stale catalog selection, not fresh launch discovery)",
+        "why_narrative_may_be_relevant": "no narrative evidence",
+        "supporting_evidence": [],
+        "contradicting_evidence": [
+          "pair identity not confirmed",
+          "token/pool clocks are not early"
+        ],
+        "missing_critical_fields": [
+          "security",
+          "liquidity_usd",
+          "volume_acceleration",
+          "provider_timestamp",
+          "confirmed_pool_identity",
+          "token_age",
+          "narrative"
+        ],
+        "security_concerns": [
+          "security evidence missing"
+        ],
+        "additional_observations_required": [
+          "provider_timestamp",
+          "liquidity_usd",
+          "security",
+          "confirmed_pool_identity"
+        ]
+      },
+      "data_freshness": "MISSING",
+      "not_a_live_opportunity": true,
+      "mocked": false,
+      "exceptional_qualified": false
+    },
+    {
+      "mint": "TLKQyGNS7QCE18sMi1PFKUE3m6m9vZzL21xRG5tsoLc",
+      "pool": "6QeivnSckumfvp9BEeTyZXeKsatqZYczcC4Ye9CofGH1",
+      "evidence_kind": "GENUINE_PROVIDER",
+      "classification": "STALE_DATA",
+      "classification_reasons": {
+        "supporting": [],
+        "contradicting": [
+          "token/pool clocks are not early",
+          "stale clocks plus missing critical fields"
+        ]
+      },
+      "missing_evidence": [
+        "security",
+        "liquidity_usd",
+        "volume_acceleration",
+        "token_age",
+        "narrative"
+      ],
+      "explain": {
+        "why_discovered": "Stage 41 catalog research pilot (stale catalog selection, not fresh launch discovery)",
+        "why_narrative_may_be_relevant": "no narrative evidence",
+        "supporting_evidence": [],
+        "contradicting_evidence": [
+          "token/pool clocks are not early",
+          "stale clocks plus missing critical fields"
+        ],
+        "missing_critical_fields": [
+          "security",
+          "liquidity_usd",
+          "volume_acceleration",
+          "token_age",
+          "narrative"
+        ],
+        "security_concerns": [
+          "security evidence missing"
+        ],
+        "additional_observations_required": [
+          "liquidity_usd",
+          "security"
+        ]
+      },
+      "data_freshness": "INGEST_CLOCK_ONLY",
+      "not_a_live_opportunity": true,
+      "mocked": false,
+      "exceptional_qualified": false
+    },
+    {
+      "mint": "69PtxdxaN7DdAttdAqkXJt2goCwMnzWLdyG4FLeGpump",
+      "pool": "Df82ygaa6Tn4vNJ3sX49d9PrTXZgXzQoiozE6rnR64mT",
+      "evidence_kind": "GENUINE_PROVIDER",
+      "classification": "STALE_DATA",
+      "classification_reasons": {
+        "supporting": [],
+        "contradicting": [
+          "token/pool clocks are not early",
+          "stale clocks plus missing critical fields"
+        ]
+      },
+      "missing_evidence": [
+        "security",
+        "liquidity_usd",
+        "volume_acceleration",
+        "token_age",
+        "narrative"
+      ],
+      "explain": {
+        "why_discovered": "Stage 41 catalog research pilot (stale catalog selection, not fresh launch discovery)",
+        "why_narrative_may_be_relevant": "no narrative evidence",
+        "supporting_evidence": [],
+        "contradicting_evidence": [
+          "token/pool clocks are not early",
+          "stale clocks plus missing critical fields"
+        ],
+        "missing_critical_fields": [
+          "security",
+          "liquidity_usd",
+          "volume_acceleration",
+          "token_age",
+          "narrative"
+        ],
+        "security_concerns": [
+          "security evidence missing"
+        ],
+        "additional_observations_required": [
+          "liquidity_usd",
+          "security"
+        ]
+      },
+      "data_freshness": "INGEST_CLOCK_ONLY",
+      "not_a_live_opportunity": true,
+      "mocked": false,
+      "exceptional_qualified": false
+    },
+    {
+      "mint": "GxbBqYCNqZgbvz8kkUi7bDg75jmjYNdiZSMhSbvftfhm",
+      "pool": "5vacAcDsWvZaoRVpNE5yL6mEeiivSymQCnCWnfeiB1kM",
+      "evidence_kind": "GENUINE_PROVIDER",
+      "classification": "STALE_DATA",
+      "classification_reasons": {
+        "supporting": [],
+        "contradicting": [
+          "token/pool clocks are not early",
+          "stale clocks plus missing critical fields"
+        ]
+      },
+      "missing_evidence": [
+        "security",
+        "liquidity_usd",
+        "volume_acceleration",
+        "token_age",
+        "narrative"
+      ],
+      "explain": {
+        "why_discovered": "Stage 41 catalog research pilot (stale catalog selection, not fresh launch discovery)",
+        "why_narrative_may_be_relevant": "no narrative evidence",
+        "supporting_evidence": [],
+        "contradicting_evidence": [
+          "token/pool clocks are not early",
+          "stale clocks plus missing critical fields"
+        ],
+        "missing_critical_fields": [
+          "security",
+          "liquidity_usd",
+          "volume_acceleration",
+          "token_age",
+          "narrative"
+        ],
+        "security_concerns": [
+          "security evidence missing"
+        ],
+        "additional_observations_required": [
+          "liquidity_usd",
+          "security"
+        ]
+      },
+      "data_freshness": "INGEST_CLOCK_ONLY",
+      "not_a_live_opportunity": true,
+      "mocked": false,
+      "exceptional_qualified": false
+    },
+    {
+      "mint": "MockFreshToken11111111111111111111111111111",
+      "pool": "MockFreshPool11111111111111111111111111111",
+      "evidence_kind": "MOCK",
+      "classification": "EARLY_MARKET_ACTIVITY",
+      "classification_reasons": {
+        "supporting": [
+          "liquidity observed",
+          "volume acceleration > 1",
+          "corroborated official-category narrative (affiliation still unproven)"
+        ],
+        "contradicting": []
+      },
+      "missing_evidence": [],
+      "explain": {
+        "why_discovered": "mocked newly launched token fixture",
+        "why_narrative_may_be_relevant": "name_overlap_only_not_affiliation",
+        "supporting_evidence": [
+          "liquidity observed",
+          "volume acceleration > 1",
+          "corroborated official-category narrative (affiliation still unproven)"
+        ],
+        "contradicting_evidence": [],
+        "missing_critical_fields": [],
+        "security_concerns": [
+          "no blocking flags in provided security evidence"
+        ],
+        "additional_observations_required": [
+          "none listed"
+        ]
+      },
+      "data_freshness": "INGEST_CLOCK_ONLY",
+      "not_a_live_opportunity": true,
+      "mocked": true,
+      "exceptional_qualified": false
+    },
+    {
+      "mint": "MockRumorToken11111111111111111111111111111",
+      "pool": "MockRumorPool11111111111111111111111111111",
+      "evidence_kind": "MOCK",
+      "classification": "INSUFFICIENT_DATA",
+      "classification_reasons": {
+        "supporting": [],
+        "contradicting": [
+          "token/pool clocks are not early",
+          "narrative is rumor/unverified, not official affiliation"
+        ]
+      },
+      "missing_evidence": [
+        "security",
+        "liquidity_usd",
+        "volume_acceleration",
+        "provider_timestamp",
+        "token_age",
+        "pool_age"
+      ],
+      "explain": {
+        "why_discovered": "mocked celebrity-name ticker fixture",
+        "why_narrative_may_be_relevant": "speculative_association",
+        "supporting_evidence": [],
+        "contradicting_evidence": [
+          "token/pool clocks are not early",
+          "narrative is rumor/unverified, not official affiliation"
+        ],
+        "missing_critical_fields": [
+          "security",
+          "liquidity_usd",
+          "volume_acceleration",
+          "provider_timestamp",
+          "token_age",
+          "pool_age"
+        ],
+        "security_concerns": [
+          "security evidence missing"
+        ],
+        "additional_observations_required": [
+          "provider_timestamp",
+          "liquidity_usd",
+          "security"
+        ]
+      },
+      "data_freshness": "MISSING",
+      "not_a_live_opportunity": true,
+      "mocked": true,
+      "exceptional_qualified": false
+    },
+    {
+      "mint": "MockExtendedToken11111111111111111111111111",
+      "pool": "MockExtendedPool11111111111111111111111111",
+      "evidence_kind": "MOCK",
+      "classification": "ALREADY_EXTENDED",
+      "classification_reasons": {
+        "supporting": [
+          "liquidity observed",
+          "sufficient prior movement: |24h change|>=50% and pool age>=7d"
+        ],
+        "contradicting": [
+          "token/pool clocks are not early"
+        ]
+      },
+      "missing_evidence": [
+        "narrative"
+      ],
+      "explain": {
+        "why_discovered": "mocked already-moved market fixture",
+        "why_narrative_may_be_relevant": "no narrative evidence",
+        "supporting_evidence": [
+          "liquidity observed",
+          "sufficient prior movement: |24h change|>=50% and pool age>=7d"
+        ],
+        "contradicting_evidence": [
+          "token/pool clocks are not early"
+        ],
+        "missing_critical_fields": [
+          "narrative"
+        ],
+        "security_concerns": [
+          "no blocking flags in provided security evidence"
+        ],
+        "additional_observations_required": [
+          "none listed"
+        ]
+      },
+      "data_freshness": "INGEST_CLOCK_ONLY",
+      "not_a_live_opportunity": true,
+      "mocked": true,
+      "exceptional_qualified": false
+    },
+    {
+      "mint": "MockBlockedToken111111111111111111111111111",
+      "pool": "MockBlockedPool111111111111111111111111111",
+      "evidence_kind": "MOCK",
+      "classification": "SECURITY_BLOCKED",
+      "classification_reasons": {
+        "supporting": [
+          "liquidity observed",
+          "volume acceleration > 1"
+        ],
+        "contradicting": []
+      },
+      "missing_evidence": [
+        "narrative"
+      ],
+      "explain": {
+        "why_discovered": "mocked freeze-authority fixture",
+        "why_narrative_may_be_relevant": "no narrative evidence",
+        "supporting_evidence": [
+          "liquidity observed",
+          "volume acceleration > 1"
+        ],
+        "contradicting_evidence": [],
+        "missing_critical_fields": [
+          "narrative"
+        ],
+        "security_concerns": [
+          "mint/freeze active, concentration, manipulation flags"
+        ],
+        "additional_observations_required": [
+          "none listed"
+        ]
+      },
+      "data_freshness": "INGEST_CLOCK_ONLY",
+      "not_a_live_opportunity": true,
+      "mocked": true,
+      "exceptional_qualified": false
+    },
+    {
+      "mint": "MockWrongPoolToken1111111111111111111111111",
+      "pool": "WrongPool111111111111111111111111111111111",
+      "evidence_kind": "MOCK",
+      "classification": "INSUFFICIENT_DATA",
+      "classification_reasons": {
+        "supporting": [
+          "liquidity observed",
+          "volume acceleration > 1"
+        ],
+        "contradicting": [
+          "pair identity not confirmed"
+        ]
+      },
+      "missing_evidence": [
+        "security",
+        "confirmed_pool_identity",
+        "pool_age",
+        "narrative"
+      ],
+      "explain": {
+        "why_discovered": "mocked mismatched pool identity",
+        "why_narrative_may_be_relevant": "no narrative evidence",
+        "supporting_evidence": [
+          "liquidity observed",
+          "volume acceleration > 1"
+        ],
+        "contradicting_evidence": [
+          "pair identity not confirmed"
+        ],
+        "missing_critical_fields": [
+          "security",
+          "confirmed_pool_identity",
+          "pool_age",
+          "narrative"
+        ],
+        "security_concerns": [
+          "security evidence missing"
+        ],
+        "additional_observations_required": [
+          "security",
+          "confirmed_pool_identity"
+        ]
+      },
+      "data_freshness": "INVALID",
+      "not_a_live_opportunity": true,
+      "mocked": true,
+      "exceptional_qualified": false
+    }
+  ],
+  "api_narratives": [
+    {
+      "id": "mock-official-tech",
+      "evidence_kind": "MOCK",
+      "narrative_category": "major_technology_announcements",
+      "original_source": "fixture://official-blog/example-not-live",
+      "publication_timestamp": "2026-11-29T20:04:08.433260+00:00",
+      "retrieval_timestamp": "2026-11-29T22:04:08.433260+00:00",
+      "relevant_entities": [
+        "Example Labs"
+      ],
+      "source_credibility": "fixture_official",
+      "independent_corroboration": true,
+      "token_relevance": "name_overlap_only_not_affiliation",
+      "evidence_freshness": "2h",
+      "uncertainty": "affiliation_unproven",
+      "announcement_kind": "official_announcement",
+      "not_live": true
+    },
+    {
+      "id": "mock-celebrity-rumor",
+      "evidence_kind": "MOCK",
+      "narrative_category": "celebrity_announcements",
+      "original_source": "fixture://anonymous-forum",
+      "publication_timestamp": "2026-11-29T21:04:08.433260+00:00",
+      "retrieval_timestamp": "2026-11-29T22:04:08.433260+00:00",
+      "relevant_entities": [
+        "Unnamed Celebrity"
+      ],
+      "source_credibility": "unverified",
+      "independent_corroboration": false,
+      "token_relevance": "speculative_association",
+      "evidence_freshness": "1h",
+      "uncertainty": "possible_impersonation_or_rumor",
+      "announcement_kind": "rumor",
+      "not_live": true
+    }
+  ],
+  "api_status": {
+    "stage": 42,
+    "mode": "PAPER_ONLY",
+    "engine_kind": "rule-based research intelligence",
+    "llm_configured": false,
+    "rule_version": "stage42-rule-v1",
+    "live_http": false,
+    "rpc": false,
+    "scheduler": false,
+    "collection_triggered": false,
+    "trading_authorized": false,
+    "executable_quote": false,
+    "production_db_writes": false,
+    "forward_evaluation": "NOT_EVALUATED",
+    "horizons": [
+      "15m",
+      "1h",
+      "6h",
+      "24h",
+      "7d"
+    ],
+    "qualified_exceptional_genuine": 0,
+    "zero_qualified_is_valid": true,
+    "paper_only": true,
+    "stop_after_stage42": true,
+    "stage43_not_executed": true
+  },
+  "forward_evaluation": {
+    "records": 15,
+    "append_only": true,
+    "horizons": [
+      "15m",
+      "1h",
+      "6h",
+      "24h",
+      "7d"
+    ],
+    "outcomes_calculated": false,
+    "look_ahead_bias": false,
+    "survivorship_bias_filter": "decision-time cohort preserved; later-listed tokens not backfilled"
+  },
+  "smart_trader_intelligence": {
+    "status": "PREPARED_NOT_COLLECTED",
+    "copy_trading_activated": false,
+    "wallet_histories_collected": false,
+    "future_fields": [
+      "public_wallet_trading_history",
+      "entry_timing",
+      "exit_timing",
+      "position_sizing",
+      "realized_after_cost_returns",
+      "consistency",
+      "losing_trades",
+      "risk_adjusted_performance"
+    ],
+    "learning_goal": "generalizable patterns from successful and unsuccessful traders",
+    "not_activated_in_stage42": true
+  },
+  "trading_authorized": false,
+  "executable_quote": false,
+  "production_scoring_thresholds_modified": false,
+  "env_modified": false,
+  "stage43_not_executed": true,
+  "endpoints": {
+    "coverage": "GET /api/v1/research/coverage",
+    "candidates": "GET /api/v1/research/candidates",
+    "status": "GET /api/v1/research/status",
+    "read_only": true,
+    "collection_trigger": false
+  },
+  "local_urls": [
+    "http://127.0.0.1:5173/opportunities",
+    "http://127.0.0.1:8000/api/v1/research/coverage",
+    "http://127.0.0.1:8000/api/v1/research/candidates",
+    "http://127.0.0.1:8000/api/v1/research/status"
+  ]
+}

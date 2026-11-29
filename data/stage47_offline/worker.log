@@ -1,0 +1,22 @@
+armed expires=2026-11-28T21:40:37.570368+00:00
+Traceback (most recent call last):
+  File "C:\Users\user\Desktop\curs\memeHUNTERaI\meme-hunter-ai\tools\stage47_worker.py", line 12, in <module>
+    from app.services.stage47_continuous_agent import campaign_manifest, isolated_stage47_dir
+ModuleNotFoundError: No module named 'app'
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "C:\Users\user\Desktop\curs\memeHUNTERaI\meme-hunter-ai\tools\stage47_worker.py", line 109, in <module>
+    raise SystemExit(main())
+                     ^^^^^^
+  File "C:\Users\user\Desktop\curs\memeHUNTERaI\meme-hunter-ai\tools\stage47_worker.py", line 98, in main
+    worker.serve(
+  File "C:\Users\user\Desktop\curs\memeHUNTERaI\meme-hunter-ai\app\services\stage47_worker.py", line 350, in serve
+    progressed = self._run_due(now)
+                 ^^^^^^^^^^^^^^^^^^
+  File "C:\Users\user\Desktop\curs\memeHUNTERaI\meme-hunter-ai\app\services\stage47_worker.py", line 465, in _run_due
+    self._news(hour, news_due, now)
+  File "C:\Users\user\Desktop\curs\memeHUNTERaI\meme-hunter-ai\app\services\stage47_worker.py", line 632, in _news
+    item = dict(article)
+           ^^^^^^^^^^^^^
+ValueError: dictionary update sequence element #0 has length 1; 2 is required

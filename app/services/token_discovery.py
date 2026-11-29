@@ -299,7 +299,11 @@ def upsert_token(session: Session, market: NormalizedMarket) -> Token:
 
 
 def insert_snapshot(session: Session, market: NormalizedMarket) -> MarketSnapshot:
-    """Append a new observation. Never updates or deletes prior snapshots."""
+    """Append a new observation. Never updates or deletes prior snapshots.
+
+    `recorded_at` is local ingest time. Provider observation time is not stored on
+    `market_snapshots` and is never backfilled from this clock.
+    """
     token = session.scalar(select(Token).where(Token.token_address == market.token_address))
     if token is None:
         raise RuntimeError(f"Token {market.token_address} must be upserted before snapshot insert")

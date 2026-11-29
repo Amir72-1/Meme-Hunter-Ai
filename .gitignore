@@ -34,9 +34,16 @@ htmlcov/
 # Packaging / build
 build/
 dist/
+frontend/node_modules/
+tools/browser_runner/node_modules/
+frontend/dist/
 *.egg-info/
 .eggs/
 *.egg
+
+# Local public-preview artifacts
+data/preview_audit/
+data/chatgpt_review/
 
 # Tools and OS
 .idea/

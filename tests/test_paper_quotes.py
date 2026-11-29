@@ -19,6 +19,8 @@ from app.models import (
     PaperAutoEntryCycle,
     PaperAutoExitAttempt,
     PaperAutoExitCycle,
+    PaperCombinedEvidence,
+    PaperPairIdentityEvidence,
     PaperMarketQuote,
     PaperOpportunityDecision,
     PaperOrder,
@@ -31,6 +33,7 @@ from app.models import (
 from app.services.paper_quote_service import refresh_paper_quote, reset_quote_coordinator
 from app.services.paper_quotes import QuoteRejected, load_executable_quote
 from app.services.paper_trading import simulate_manual_order
+from app.services.pumpswap_pair_identity import seed_verified_pair_identity
 from app.timeutil import utc_now
 from tests.dexscreener_fakes import pair_payload, run
 
@@ -53,6 +56,8 @@ def _wipe(session) -> None:
     session.execute(delete(PaperPosition))
     session.execute(delete(PaperPortfolio))
     session.execute(delete(PaperMarketQuote))
+    session.execute(delete(PaperCombinedEvidence))
+    session.execute(delete(PaperPairIdentityEvidence))
     session.execute(delete(OpportunityAssessment))
     session.execute(delete(MarketSnapshot))
     session.execute(delete(Token))
@@ -60,7 +65,7 @@ def _wipe(session) -> None:
     reset_quote_coordinator()
 
 
-def _token(session, pair: str | None = PAIR_A) -> Token:
+def _token(session, pair: str | None = PAIR_A, *, identity: bool = True) -> Token:
     row = Token(
         token_address=MINT,
         symbol="GATO",
@@ -72,6 +77,9 @@ def _token(session, pair: str | None = PAIR_A) -> Token:
     session.add(row)
     session.commit()
     session.refresh(row)
+    if identity and pair:
+        seed_verified_pair_identity(session, row)
+        session.refresh(row)
     return row
 
 
@@ -330,6 +338,82 @@ def test_paper_simulator_uses_on_demand_quote(monkeypatch) -> None:
         assert order.paper_quote_id == row.id
         assert order.quote_snapshot_id is None
         assert float(order.observed_price_usd) == 1.25
+    finally:
+        session.close()
+
+
+def test_future_provider_timestamp_is_not_executable() -> None:
+    session = get_session_factory()()
+    try:
+        _wipe(session)
+        token = _token(session)
+        scripted = _Scripted()
+        future_ms = int((datetime.now(timezone.utc) + timedelta(seconds=45)).timestamp() * 1000)
+        scripted.token_pairs[MINT] = [_pair(updatedAt=future_ms)]
+        row = _refresh(session, scripted)
+        assert row.status == "ACCEPTED"
+        try:
+            load_executable_quote(session, token, get_settings())
+            raise AssertionError("future timestamp must not execute")
+        except QuoteRejected as exc:
+            assert exc.reason == "INVALID_TIMESTAMP"
+    finally:
+        session.close()
+
+
+def test_fresh_discovery_snapshot_is_not_executable() -> None:
+    session = get_session_factory()()
+    try:
+        _wipe(session)
+        token = _token(session)
+        snap = MarketSnapshot(
+            token_id=token.id,
+            price_usd=1.25,
+            liquidity_usd=25000,
+            pair_address=PAIR_A,
+            recorded_at=utc_now() - timedelta(seconds=2),
+            discovery_source="scheduled_discovery",
+        )
+        session.add(snap)
+        session.commit()
+        try:
+            load_executable_quote(session, token, get_settings())
+            raise AssertionError("snapshot recorded_at must not execute")
+        except QuoteRejected as exc:
+            assert exc.reason == "MISSING_QUOTE"
+        session.refresh(snap)
+        assert snap.price_usd == 1.25
+        assert session.scalar(select(func.count()).select_from(PaperOrder)) == 0
+    finally:
+        session.close()
+
+
+def test_unproven_quote_not_rescued_by_snapshot() -> None:
+    session = get_session_factory()()
+    try:
+        _wipe(session)
+        token = _token(session)
+        session.add(
+            MarketSnapshot(
+                token_id=token.id,
+                price_usd=1.25,
+                liquidity_usd=25000,
+                recorded_at=utc_now() - timedelta(seconds=1),
+                discovery_source="scheduled_discovery",
+            )
+        )
+        session.commit()
+        scripted = _Scripted()
+        payload = _pair()
+        del payload["updatedAt"]
+        scripted.token_pairs[MINT] = [payload]
+        row = _refresh(session, scripted)
+        assert row.freshness_basis == "RETRIEVAL_UNPROVEN"
+        try:
+            load_executable_quote(session, token, get_settings())
+            raise AssertionError("unproven must not execute via snapshot")
+        except QuoteRejected as exc:
+            assert exc.reason == "UNPROVEN_QUOTE_FRESHNESS"
     finally:
         session.close()
 

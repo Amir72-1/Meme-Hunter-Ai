@@ -1,0 +1,395 @@
+{
+  "stage": 39,
+  "mode": "PAPER_ONLY",
+  "offline_only": true,
+  "live_http": false,
+  "live_solana_rpc": false,
+  "scheduler_started": false,
+  "trading_authorized": false,
+  "executable_quote": false,
+  "orders_created": false,
+  "wallet_operations": false,
+  "stage34_remaining_get_spent": false,
+  "safety_preflight": {
+    "ok": true,
+    "failures": [],
+    "quote_age_seconds": 60.0,
+    "paper_fee_bps": 30.0,
+    "paper_slippage_bps": 50.0,
+    "scheduler_started_this_process": false,
+    "fastapi_lifespan_started": false,
+    "wallet_operations": false,
+    "live_solana_rpc": false,
+    "production_writes": false,
+    "env_modified": false,
+    "security_scan": false,
+    "note": "Stage 14 uses MockTransport only. SolanaRpcClient retries are not used."
+  },
+  "prior_evidence": {
+    "stage34": {
+      "authorization_status": "AUTHORIZED_DISPATCHED",
+      "approval_supplied": true,
+      "live_http_executed": true,
+      "attempt_count": 1,
+      "max_attempts": 2,
+      "remaining_unspent": true,
+      "observation_time_source": "INGEST_CLOCK_ONLY",
+      "liquidity_usd": 149200.85,
+      "note": "INGEST_CLOCK_ONLY DexScreener liquidity is not attached to Gecko trades."
+    },
+    "stage35": {
+      "report_present": true,
+      "live_http": false
+    },
+    "stage36": {
+      "contract_present": true,
+      "offline": true
+    },
+    "stage37": {
+      "present": true,
+      "path": "C:\\Users\\user\\Desktop\\curs\\memeHUNTERaI\\meme-hunter-ai\\data\\stage37_offline\\request_ledger.json",
+      "status": "RECORDED",
+      "attempt_count": 1,
+      "max_attempts": 2,
+      "http_status": 200,
+      "url": "https://api.geckoterminal.com/api/v2/networks/solana/pools/5E3dXLXGwmTDCokA51WYYaKttjFZBwqCoyUHBUi5gt2m/trades",
+      "trade_id": "solana_472966838_3ymwDFYuxVSJY2cfS2MmnqJ6dZTsu2PepxoGX1No9togdvB8HiLaEACuBtojpzujmBkc9pJgf9JuaFoQgup5HqRv_210_1795442229",
+      "tx_hash": "3ymwDFYuxVSJY2cfS2MmnqJ6dZTsu2PepxoGX1No9togdvB8HiLaEACuBtojpzujmBkc9pJgf9JuaFoQgup5HqRv",
+      "block_timestamp": "2026-11-23T13:55:15Z",
+      "kind": "buy",
+      "from_token_address": "So11111111111111111111111111111111111111112",
+      "to_token_address": "HsprHxBRgiVaQdRf3TnKNuZZtaX9JUSPgMFdAkk6pump",
+      "price_to_in_usd": "0.0018409155390548996719194815369437221154939543524629738140121718",
+      "payload_omitted_from_report": true,
+      "current_report_authorization_status": "AWAITING_LIVE_AUTHORIZATION",
+      "official_confirmation_supplied": false,
+      "preserved_timestamp_ok": true,
+      "classification": "PROVIDER_TIMESTAMPED",
+      "pool": "5E3dXLXGwmTDCokA51WYYaKttjFZBwqCoyUHBUi5gt2m",
+      "mint": "HsprHxBRgiVaQdRf3TnKNuZZtaX9JUSPgMFdAkk6pump",
+      "not_repeated": true,
+      "not_backdated_to_official_confirmation": true
+    },
+    "stage38": {
+      "present": true,
+      "path": "C:\\Users\\user\\Desktop\\curs\\memeHUNTERaI\\meme-hunter-ai\\data\\stage38_offline\\request_ledger.json",
+      "status": "RECORDED",
+      "attempt_count": 1,
+      "max_attempts": 1,
+      "http_status": 200,
+      "url": "https://api.geckoterminal.com/api/v2/networks/solana/pools/5E3dXLXGwmTDCokA51WYYaKttjFZBwqCoyUHBUi5gt2m/trades",
+      "trade_id": "solana_473061739_2ZC9AkSE2sV6N35h1Fb3kDvtcJEArnE6mcZRTvGEgJ1bkX3L6MhTUiVzSWcQetYMVaDk3CNXUpUie977BSP9FtKL_50_1795462519",
+      "tx_hash": "2ZC9AkSE2sV6N35h1Fb3kDvtcJEArnE6mcZRTvGEgJ1bkX3L6MhTUiVzSWcQetYMVaDk3CNXUpUie977BSP9FtKL",
+      "block_timestamp": "2026-11-23T19:35:16Z",
+      "kind": "buy",
+      "from_token_address": "So11111111111111111111111111111111111111112",
+      "to_token_address": "HsprHxBRgiVaQdRf3TnKNuZZtaX9JUSPgMFdAkk6pump",
+      "price_to_in_usd": "0.00188752718912791945403215214263760258695915852385671661471899921",
+      "payload_omitted_from_report": true,
+      "current_report_authorization_status": "AWAITING_LIVE_AUTHORIZATION",
+      "official_confirmation_supplied": false,
+      "preserved_timestamp_ok": true,
+      "classification": "PROVIDER_TIMESTAMPED",
+      "strictly_newer_than_stage37": true,
+      "pool": "5E3dXLXGwmTDCokA51WYYaKttjFZBwqCoyUHBUi5gt2m",
+      "mint": "HsprHxBRgiVaQdRf3TnKNuZZtaX9JUSPgMFdAkk6pump",
+      "not_repeated": true,
+      "not_backdated_to_official_confirmation": true
+    },
+    "two_gecko_prints_necessary_condition": true,
+    "sufficient_for_strategy_backtest": false,
+    "stage34_remaining_get_spent": false,
+    "live_http_this_stage": false
+  },
+  "liquidity_framework": {
+    "stage": 39,
+    "mode": "PAPER_ONLY",
+    "offline": true,
+    "classifications": {
+      "PROVIDER_TIMESTAMPED": "Parseable genuine source observation time with liquidity present. Retrieval is stored separately.",
+      "ONCHAIN_SLOT_VERIFIED": "Reserves tied to a verified RPC slot / getBlockTime(slot). HTTP time is not the clock.",
+      "INGEST_CLOCK_ONLY": "Liquidity present but only retrieval/ingest clocks. Not a provider market clock.",
+      "MISSING": "liquidity_usd is NULL. Never coerce to 0.",
+      "INVALID": "Identity mismatch, future timestamp, retrieval used as observation time, or unusable liquidity value."
+    },
+    "fields": [
+      "token_mint",
+      "chain",
+      "pool_address",
+      "liquidity_usd",
+      "base_reserve",
+      "quote_reserve",
+      "provider",
+      "source_observation_time",
+      "retrieved_at",
+      "ingested_at",
+      "timestamp_provenance",
+      "identity_validation",
+      "data_quality",
+      "missing_data_reasons"
+    ],
+    "zero_policy": "Explicit observed zero (empty pool) is ZERO_RESERVE_EXPLICIT. Missing stays NULL.",
+    "alignment": {
+      "require_same_chain_mint_pool": true,
+      "proposed_tolerance_seconds": 60.0,
+      "production_paper_max_quote_age_seconds_unchanged": true,
+      "no_silent_dex_to_gecko_join": true,
+      "no_assume_liquidity_persists": true,
+      "no_future_data_leakage": true
+    },
+    "mock_vs_genuine": [
+      "MOCK",
+      "GENUINE_PROVIDER",
+      "MOCK_TRANSPORT"
+    ]
+  },
+  "gato_trade_liquidity": {
+    "token_mint": "HsprHxBRgiVaQdRf3TnKNuZZtaX9JUSPgMFdAkk6pump",
+    "chain": "solana",
+    "pool_address": "5E3dXLXGwmTDCokA51WYYaKttjFZBwqCoyUHBUi5gt2m",
+    "liquidity_usd": null,
+    "base_reserve": null,
+    "quote_reserve": null,
+    "provider": "geckoterminal",
+    "source_observation_time": null,
+    "retrieved_at": "2026-11-24 17:47:35.002374+00:00",
+    "ingested_at": "2026-11-24 17:47:35.002374+00:00",
+    "timestamp_provenance": "MISSING",
+    "identity_ok": true,
+    "data_quality": "MISSING",
+    "missing_reasons": [
+      "missing_liquidity"
+    ],
+    "evidence_kind": "GENUINE_PROVIDER",
+    "classification": "MISSING",
+    "zero_explicitly_observed": false,
+    "never_zero_filled_missing": true
+  },
+  "alignment_rules": {
+    "require_same_chain_mint_pool": true,
+    "proposed_tolerance_seconds": 60.0,
+    "production_paper_max_quote_age_seconds_unchanged": true,
+    "no_silent_dex_to_gecko_join": true,
+    "no_assume_liquidity_persists": true,
+    "no_future_data_leakage": true
+  },
+  "provider_capability_matrix_summary": {
+    "dexscreener_token_pairs": {
+      "timestamp_quality": "INGEST_CLOCK_ONLY",
+      "liquidity_availability": true,
+      "price_availability": true
+    },
+    "geckoterminal_trades": {
+      "timestamp_quality": "PROVIDER_TIMESTAMPED",
+      "liquidity_availability": false,
+      "price_availability": true
+    },
+    "geckoterminal_pool": {
+      "timestamp_quality": "INGEST_CLOCK_ONLY",
+      "liquidity_availability": true,
+      "price_availability": false
+    },
+    "solana_rpc_pool_reserves": {
+      "timestamp_quality": "ONCHAIN_SLOT_VERIFIED",
+      "liquidity_availability": true,
+      "price_availability": false
+    },
+    "pumpswap_sdk_evidence": {
+      "timestamp_quality": "ONCHAIN_SLOT_VERIFIED",
+      "liquidity_availability": "virtual/on-chain reserves when decoded; UNKNOWN if accounts missing",
+      "price_availability": false
+    }
+  },
+  "simulations": {
+    "workloads": {
+      "10": {
+        "universe": 10,
+        "request_count": 9,
+        "duplicate_suppressed": 1,
+        "budget_exhausted": false,
+        "missing_critical_in_universe": 2,
+        "collection_coverage": 0.9,
+        "not_actual_provider_performance": true
+      },
+      "100": {
+        "universe": 100,
+        "request_count": 96,
+        "duplicate_suppressed": 4,
+        "budget_exhausted": false,
+        "missing_critical_in_universe": 20,
+        "collection_coverage": 0.96,
+        "not_actual_provider_performance": true
+      },
+      "500": {
+        "universe": 500,
+        "request_count": 399,
+        "duplicate_suppressed": 1,
+        "budget_exhausted": true,
+        "missing_critical_in_universe": 100,
+        "collection_coverage": 0.798,
+        "not_actual_provider_performance": true
+      }
+    },
+    "mocked_fixtures_only": true,
+    "not_actual_provider_performance": true
+  },
+  "request_budget": {
+    "requests_per_minute": 10,
+    "requests_per_hour": 120,
+    "requests_per_day": 500,
+    "max_concurrent_requests": 1,
+    "per_provider": {
+      "geckoterminal": 200,
+      "dexscreener": 200,
+      "solana_rpc": 0
+    },
+    "activated": false,
+    "scheduler_started": false,
+    "note": "Configurable future limits. Stage 39 does not collect live."
+  },
+  "features": {
+    "features": {
+      "token_age": {
+        "missing_policy": "UNKNOWN",
+        "lookahead_bias_prevented": true,
+        "requires_provider_or_onchain_clock_for_strict_use": true,
+        "scoring_thresholds_modified": false,
+        "predictive_performance_claimed": false
+      },
+      "price_momentum": {
+        "missing_policy": "UNKNOWN",
+        "lookahead_bias_prevented": true,
+        "requires_provider_or_onchain_clock_for_strict_use": true,
+        "scoring_thresholds_modified": false,
+        "predictive_performance_claimed": false
+      },
+      "volume_acceleration": {
+        "missing_policy": "UNKNOWN",
+        "lookahead_bias_prevented": true,
+        "requires_provider_or_onchain_clock_for_strict_use": true,
+        "scoring_thresholds_modified": false,
+        "predictive_performance_claimed": false
+      },
+      "liquidity_growth": {
+        "missing_policy": "UNKNOWN",
+        "lookahead_bias_prevented": true,
+        "requires_provider_or_onchain_clock_for_strict_use": true,
+        "scoring_thresholds_modified": false,
+        "predictive_performance_claimed": false
+      },
+      "market_cap_changes": {
+        "missing_policy": "UNKNOWN",
+        "lookahead_bias_prevented": true,
+        "requires_provider_or_onchain_clock_for_strict_use": true,
+        "scoring_thresholds_modified": false,
+        "predictive_performance_claimed": false
+      },
+      "narrative_relevance": {
+        "missing_policy": "UNKNOWN",
+        "lookahead_bias_prevented": true,
+        "requires_provider_or_onchain_clock_for_strict_use": false,
+        "scoring_thresholds_modified": false,
+        "predictive_performance_claimed": false
+      },
+      "security_confidence": {
+        "missing_policy": "UNKNOWN",
+        "lookahead_bias_prevented": true,
+        "requires_provider_or_onchain_clock_for_strict_use": false,
+        "scoring_thresholds_modified": false,
+        "predictive_performance_claimed": false
+      },
+      "holder_concentration": {
+        "missing_policy": "UNKNOWN",
+        "lookahead_bias_prevented": true,
+        "requires_provider_or_onchain_clock_for_strict_use": false,
+        "scoring_thresholds_modified": false,
+        "predictive_performance_claimed": false
+      },
+      "trading_activity": {
+        "missing_policy": "UNKNOWN",
+        "lookahead_bias_prevented": true,
+        "requires_provider_or_onchain_clock_for_strict_use": true,
+        "scoring_thresholds_modified": false,
+        "predictive_performance_claimed": false
+      }
+    },
+    "note": "Contracts only. No opportunity score changes. UNKNOWN when evidence is missing."
+  },
+  "sti": {
+    "activated": false,
+    "wallet_histories_collected": false,
+    "future_requirements": [
+      "historical_entries_and_exits",
+      "realized_returns_after_costs",
+      "holding_duration",
+      "position_sizing",
+      "winning_and_losing_trades",
+      "risk_adjusted_performance",
+      "survivorship_bias_controls",
+      "insider_and_manipulation_risk_flags"
+    ],
+    "learning_goal": "Generalizable patterns, not blind copy-trading of public wallets.",
+    "paper_only": true
+  },
+  "research_eligibility": {
+    "provider_timestamped_count": 2,
+    "necessary_two_provider_timestamped": true,
+    "sufficient_for_strategy_backtest": false,
+    "stage30_eligible": false,
+    "stage30_reasons": [
+      "discovery_timestamp_unsupported",
+      "missing_liquidity",
+      "no_eligible_feature_snapshot"
+    ],
+    "invented_returns": false,
+    "note": "At least two PROVIDER_TIMESTAMPED observations are necessary but not sufficient for valid strategy backtesting.",
+    "liquidity_known_on_gecko_trades": false
+  },
+  "proposed_stage40_authorization": {
+    "phrase": "CONFIRM_STAGE40_BOUNDED_OFFLINE_AUTHORIZED_RESEARCH_COLLECTION",
+    "mode": "PAPER_ONLY",
+    "requires_exact_phrase": true,
+    "max_http_get": 1,
+    "providers_allowed": [
+      "geckoterminal_pool_or_trades_TBD_by_stage40_spec"
+    ],
+    "isolated_ledger": true,
+    "reserve_before_dispatch": true,
+    "no_retries": true,
+    "no_redirects": true,
+    "no_stage34_leftover_spend": true,
+    "no_scheduler": true,
+    "no_trading": true,
+    "executable_quote": false,
+    "inspect_existing_before_repeat": true
+  },
+  "isolated_database": "C:\\Users\\user\\Desktop\\curs\\memeHUNTERaI\\meme-hunter-ai\\data\\stage39_offline\\stage39.db",
+  "catalog_before": {
+    "database_url_scheme": "sqlite",
+    "resolved_path": "C:\\Users\\user\\Desktop\\curs\\memeHUNTERaI\\meme-hunter-ai\\meme_hunter.db",
+    "filename": "meme_hunter.db",
+    "exists": true,
+    "size_bytes": 76046336,
+    "mtime_epoch": 1795207868.5419674,
+    "protected_catalog": true,
+    "ephemeral_test_database": false,
+    "note": "Relative sqlite URLs resolve against the process working directory."
+  },
+  "catalog_after": {
+    "database_url_scheme": "sqlite",
+    "resolved_path": "C:\\Users\\user\\Desktop\\curs\\memeHUNTERaI\\meme-hunter-ai\\meme_hunter.db",
+    "filename": "meme_hunter.db",
+    "exists": true,
+    "size_bytes": 76046336,
+    "mtime_epoch": 1795207868.5419674,
+    "protected_catalog": true,
+    "ephemeral_test_database": false,
+    "note": "Relative sqlite URLs resolve against the process working directory."
+  },
+  "catalog_unchanged": true,
+  "evaluated_at": "2026-11-24T17:47:35.038326+00:00",
+  "tests": {
+    "targeted_stage39": "11 passed",
+    "full_backend": "893 passed, 2 warnings"
+  }
+}

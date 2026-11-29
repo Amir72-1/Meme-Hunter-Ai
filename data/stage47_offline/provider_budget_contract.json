@@ -1,0 +1,36 @@
+{
+  "budgets": {
+    "gecko": 150,
+    "solana_rpc": 40,
+    "news_rss": 240,
+    "social": 0
+  },
+  "feasibility": {
+    "discovery_interval_seconds": 900,
+    "discovery_gets_per_day": 96,
+    "gecko_max": 150,
+    "monitoring_reserve_gets": 54,
+    "fits_discovery_plus_core_followups": true,
+    "core_followup_cohorts": 18,
+    "pools_per_cohort": 5,
+    "hourly_replacement_for_24h_fits": false,
+    "longer_horizons_cohorts": 10,
+    "longer_horizons_fit_for_full_day": false,
+    "rpc_max": 40,
+    "rpc_concurrency": 1,
+    "rpc_pairs_if_no_failures": 20,
+    "news_rss_max": 240,
+    "news_feeds": 9,
+    "news_hourly_cycle_fits": true,
+    "social_max": 0,
+    "existing_candidates_reserved_before_new": true,
+    "monetary_cost": "UNKNOWN"
+  },
+  "retries": 0,
+  "spacing_seconds": {
+    "solana_rpc": 10.0,
+    "floor_seconds": 10.0
+  },
+  "provider_cooldown": true,
+  "method_cooldown": true
+}

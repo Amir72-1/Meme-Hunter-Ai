@@ -1,0 +1,519 @@
+{
+  "genuine": [
+    {
+      "mint": "4verpMLB17iV7k1jsnRo8o2AuZfPcBZRvReYKxpzpump",
+      "pool": "2j8YkVR2BNzQH9DGYwMypT7kc34EAPcKtuqadDNSHkeo",
+      "discovery_source": "token-profiles/latest",
+      "promotional_status": "PROFILE_LISTING",
+      "classification": "ALREADY_EXTENDED",
+      "liquidity_usd": "UNKNOWN",
+      "market_cap_usd": 9041.47,
+      "price_usd": 9.041e-06,
+      "pool_age_hours": 182.478947165,
+      "missing": [
+        "security",
+        "liquidity_usd",
+        "volume_acceleration",
+        "token_age"
+      ]
+    },
+    {
+      "mint": "FF5V2c6MTrboTxh8ep8sNgmXsgji2wn6FfH7Cxvkpump",
+      "pool": "3zjxf2KfN8PWdvZxGet33AW3r8Tnih5eKdwk3GBrdgMr",
+      "discovery_source": "token-profiles/latest",
+      "promotional_status": "PROFILE_LISTING",
+      "classification": "ALREADY_EXTENDED",
+      "liquidity_usd": 45419.67,
+      "market_cap_usd": 392129,
+      "price_usd": 0.0003921,
+      "pool_age_hours": 0.21672494277777776,
+      "missing": [
+        "security",
+        "volume_acceleration",
+        "token_age"
+      ]
+    },
+    {
+      "mint": "8CdSTJqX6GUKsRW2xNQ5Wc2kraGrmHxRZiV5MJEBpump",
+      "pool": "8GrWuxuKhUvr8jtd1Acuv2LpR2rHhtdaSFLuJ8RpHre7",
+      "discovery_source": "token-profiles/latest",
+      "promotional_status": "PROFILE_LISTING",
+      "classification": "ALREADY_EXTENDED",
+      "liquidity_usd": "UNKNOWN",
+      "market_cap_usd": 12557.98,
+      "price_usd": 1.255e-05,
+      "pool_age_hours": 24.26755827611111,
+      "missing": [
+        "security",
+        "liquidity_usd",
+        "volume_acceleration",
+        "token_age",
+        "narrative"
+      ]
+    },
+    {
+      "mint": "Bzggd8dRziynnqYcu7dRN98XJdGUnDEsbSNNCkd7pump",
+      "pool": "DhhHryfpMjiAq747FCmGDZC3W6yxTWfvBNWFmpNq9gJP",
+      "discovery_source": "token-profiles/latest",
+      "promotional_status": "PROFILE_LISTING",
+      "classification": "ALREADY_EXTENDED",
+      "liquidity_usd": "UNKNOWN",
+      "market_cap_usd": 6844.74,
+      "price_usd": 6.844e-06,
+      "pool_age_hours": 0.1625582761111111,
+      "missing": [
+        "security",
+        "liquidity_usd",
+        "volume_acceleration",
+        "token_age",
+        "narrative"
+      ]
+    },
+    {
+      "mint": "3oGd3qtgYHN1zqVGWhRSC7Gvqd1z6WbJpujQaB21pump",
+      "pool": "3cayjiaTzW6UTcJ58vwFa9gw6oKQpX5g5xQJKYnt5g7b",
+      "discovery_source": "token-profiles/latest",
+      "promotional_status": "PROFILE_LISTING",
+      "classification": "INSUFFICIENT_DATA",
+      "liquidity_usd": 2468.06,
+      "market_cap_usd": 2499,
+      "price_usd": 2.499e-06,
+      "pool_age_hours": 0.20450272055555554,
+      "missing": [
+        "security",
+        "volume_acceleration",
+        "token_age",
+        "narrative"
+      ]
+    },
+    {
+      "mint": "HDGHdVUHfbHdqiEeWqV9hPXN1d2un13E9EpJFwdLpump",
+      "pool": "AbrkYDBQVu9Laxs81DrMXEQT7x53S4N6KCh4sYoBT6TN",
+      "discovery_source": "token-profiles/latest",
+      "promotional_status": "PROFILE_LISTING",
+      "classification": "ALREADY_EXTENDED",
+      "liquidity_usd": "UNKNOWN",
+      "market_cap_usd": 10680.46,
+      "price_usd": 1.068e-05,
+      "pool_age_hours": 0.502836053888889,
+      "missing": [
+        "security",
+        "liquidity_usd",
+        "volume_acceleration",
+        "token_age",
+        "narrative"
+      ]
+    },
+    {
+      "mint": "6TAEsBQuHki4C6ynUmWARpjJ1xmKshrqv7Qh1FHwpump",
+      "pool": "G11p4NEUFu15qNJyF8dfjx1oirovFmLgB7648kN3yYRt",
+      "discovery_source": "token-profiles/latest",
+      "promotional_status": "PROFILE_LISTING",
+      "classification": "INSUFFICIENT_DATA",
+      "liquidity_usd": 6950.69,
+      "market_cap_usd": 12561,
+      "price_usd": 1.257e-05,
+      "pool_age_hours": 0.6333916094444444,
+      "missing": [
+        "security",
+        "volume_acceleration",
+        "token_age",
+        "narrative"
+      ]
+    },
+    {
+      "mint": "9TKbd3VFaMSXsEAicD9JVQWpWwAoLi4fSgWmZL2cpump",
+      "pool": "AirCDeU4yL6hjuina65mtWAKzmex7STKZSiNMYZhzKt2",
+      "discovery_source": "token-profiles/latest",
+      "promotional_status": "PROFILE_LISTING",
+      "classification": "INSUFFICIENT_DATA",
+      "liquidity_usd": 7933.94,
+      "market_cap_usd": 14442,
+      "price_usd": 1.444e-05,
+      "pool_age_hours": 0.4481138316666667,
+      "missing": [
+        "security",
+        "volume_acceleration",
+        "token_age",
+        "narrative"
+      ]
+    },
+    {
+      "mint": "5RBADXvDkgz22wF9gzS7BMEFNyvCYqbkomXWjy4pump",
+      "pool": "DfT3RugNEemHLGYB95SLYeWfAoZzBdoqsGCFjLvW8mNe",
+      "discovery_source": "token-profiles/latest",
+      "promotional_status": "PROFILE_LISTING",
+      "classification": "ALREADY_EXTENDED",
+      "liquidity_usd": 26291.46,
+      "market_cap_usd": 143571,
+      "price_usd": 0.0001435,
+      "pool_age_hours": 0.7992249427777778,
+      "missing": [
+        "security",
+        "volume_acceleration",
+        "token_age",
+        "narrative"
+      ]
+    },
+    {
+      "mint": "437T35ficBfJK9N8GH4gWbiHb86AsRJRkQjARd7Ppump",
+      "pool": "33QPvkvid4v8ZoiXVaRukVoU5hEiAHnwGy632wgnzEFi",
+      "discovery_source": "token-profiles/latest",
+      "promotional_status": "PROFILE_LISTING",
+      "classification": "ALREADY_EXTENDED",
+      "liquidity_usd": 25904.22,
+      "market_cap_usd": 145572,
+      "price_usd": 0.0001456,
+      "pool_age_hours": 0.9100582761111111,
+      "missing": [
+        "security",
+        "volume_acceleration",
+        "token_age"
+      ]
+    },
+    {
+      "mint": "HDcF2kBhCpKy5QgwRqSoY32aCCPxKjMsSrhQmNDypump",
+      "pool": "8VLpmKJtxsLEGuiFHqA7NXqgpnWQzCDUi8wUNReaXFHs",
+      "discovery_source": "token-profiles/latest",
+      "promotional_status": "PROFILE_LISTING",
+      "classification": "INSUFFICIENT_DATA",
+      "liquidity_usd": 3301.88,
+      "market_cap_usd": 4179,
+      "price_usd": 4.179e-06,
+      "pool_age_hours": 0.49561383166666667,
+      "missing": [
+        "security",
+        "volume_acceleration",
+        "token_age",
+        "narrative"
+      ]
+    },
+    {
+      "mint": "67eH4F62kKZ45wfgWMRuu8GNCFP9kN6uFcNvJWBgpump",
+      "pool": "6qda8uppFAA1ZLFnRSKzdw5zUGcCr4ebDpjd5DgqJh1d",
+      "discovery_source": "token-profiles/latest",
+      "promotional_status": "LISTED_AND_BOOSTED",
+      "classification": "INSUFFICIENT_DATA",
+      "liquidity_usd": 7398.73,
+      "market_cap_usd": 13315,
+      "price_usd": 1.333e-05,
+      "pool_age_hours": 1.158947165,
+      "missing": [
+        "security",
+        "volume_acceleration",
+        "token_age",
+        "narrative"
+      ]
+    },
+    {
+      "mint": "93UA32Baowc1gbAoM35CG9Lj5Cw2Pz6T3VfhK63Kpump",
+      "pool": "3DzyeWYyPzQNfFvhcZomWipQ2Kqa7WNupwifUM1YfTab",
+      "discovery_source": "token-profiles/latest",
+      "promotional_status": "PROFILE_LISTING",
+      "classification": "INSUFFICIENT_DATA",
+      "liquidity_usd": 17666.65,
+      "market_cap_usd": 42832,
+      "price_usd": 4.287e-05,
+      "pool_age_hours": 0.10672494277777778,
+      "missing": [
+        "security",
+        "volume_acceleration",
+        "token_age"
+      ]
+    },
+    {
+      "mint": "AA4zZX98SLsM4e3e6FbnnW2eiv2AqzYA5VoDkK6ppump",
+      "pool": "EeyG6yPsbHoTghCSiKFjeyf1po6V6k9nZScrJgUUG2Lv",
+      "discovery_source": "token-profiles/latest",
+      "promotional_status": "PROFILE_LISTING",
+      "classification": "ALREADY_EXTENDED",
+      "liquidity_usd": "UNKNOWN",
+      "market_cap_usd": 7412.51,
+      "price_usd": 7.412e-06,
+      "pool_age_hours": 0.7942249427777778,
+      "missing": [
+        "security",
+        "liquidity_usd",
+        "volume_acceleration",
+        "token_age",
+        "narrative"
+      ]
+    },
+    {
+      "mint": "6F2FyeyphDn62TFkXXpisUCohotPArgiM1kVXsPNpump",
+      "pool": "67bjjwXcDx5qDe9EG7hXCjLb8L58QNYxeVxJ4qfDqdgm",
+      "discovery_source": "token-profiles/latest",
+      "promotional_status": "PROFILE_LISTING",
+      "classification": "ALREADY_EXTENDED",
+      "liquidity_usd": 31557.98,
+      "market_cap_usd": 207637,
+      "price_usd": 0.0002076,
+      "pool_age_hours": 1.1781138316666668,
+      "missing": [
+        "security",
+        "volume_acceleration",
+        "token_age",
+        "narrative"
+      ]
+    },
+    {
+      "mint": "BDkYXdHCZZQTNn6LqFDS2WrKhD2rZmuQioqTW1wupump",
+      "pool": "8avXTA9Gpxs6UJ1L12C3XXA59ZDJtdxxfV2Hc6cN1onX",
+      "discovery_source": "token-profiles/latest",
+      "promotional_status": "PROFILE_LISTING",
+      "classification": "INSUFFICIENT_DATA",
+      "liquidity_usd": 1345.59,
+      "market_cap_usd": 1302,
+      "price_usd": 1.302e-06,
+      "pool_age_hours": 1.406724942777778,
+      "missing": [
+        "security",
+        "volume_acceleration",
+        "token_age"
+      ]
+    },
+    {
+      "mint": "HdPxFDUaKBwMtTWseuYJp4NQCCBqULjn2JhhddGhpump",
+      "pool": "6Wzv9ngdrh7cw9eCyqKFqMTqFLWFBnMr6dv4ytij8M1d",
+      "discovery_source": "token-profiles/latest",
+      "promotional_status": "PROFILE_LISTING",
+      "classification": "INSUFFICIENT_DATA",
+      "liquidity_usd": 1623.38,
+      "market_cap_usd": 1591,
+      "price_usd": 1.59e-06,
+      "pool_age_hours": 1.0381138316666667,
+      "missing": [
+        "security",
+        "volume_acceleration",
+        "token_age"
+      ]
+    },
+    {
+      "mint": "safetyBnHUESf5hbcWGXTvmjnpW99aH3REK9aiXXvTi",
+      "pool": "Csyp9DKLGVJ77aCdkGpdjaXCE49WdB9KFGTNcSj9ihNy",
+      "discovery_source": "token-profiles/latest",
+      "promotional_status": "PROFILE_LISTING",
+      "classification": "INSUFFICIENT_DATA",
+      "liquidity_usd": "UNKNOWN",
+      "market_cap_usd": "UNKNOWN",
+      "price_usd": "UNKNOWN",
+      "pool_age_hours": 1.7358916094444445,
+      "missing": [
+        "security",
+        "liquidity_usd",
+        "volume_acceleration",
+        "token_age",
+        "narrative"
+      ]
+    },
+    {
+      "mint": "HkjQAQjNegsyNct8nbLqcYdGT7SEZLhbqmBiM5eUpump",
+      "pool": "6Rkx9F9pTuUkN5apjTD2RGUdq3xVmaxZWTHck2Tf2nmE",
+      "discovery_source": "token-profiles/latest",
+      "promotional_status": "PROFILE_LISTING",
+      "classification": "INSUFFICIENT_DATA",
+      "liquidity_usd": 1567.4,
+      "market_cap_usd": 1554,
+      "price_usd": 1.556e-06,
+      "pool_age_hours": 1.148947165,
+      "missing": [
+        "security",
+        "volume_acceleration",
+        "token_age",
+        "narrative"
+      ]
+    },
+    {
+      "mint": "BvnzzK6CBRkUz1EwhxVU1nSNYyNRmVovcz2jRg9Rpump",
+      "pool": "CXqfm3MKHHv3a1XiYZZZQ9QRLWf3Chm7KvohoQ4mQtq4",
+      "discovery_source": "token-profiles/latest",
+      "promotional_status": "PROFILE_LISTING",
+      "classification": "INSUFFICIENT_DATA",
+      "liquidity_usd": 13482.72,
+      "market_cap_usd": 40999,
+      "price_usd": 4.1e-05,
+      "pool_age_hours": 1.1395027205555557,
+      "missing": [
+        "security",
+        "volume_acceleration",
+        "token_age",
+        "narrative"
+      ]
+    },
+    {
+      "mint": "AGazYig7A8Co6ZapAPterBRLitdiP6AAaWiPH8jWLend",
+      "pool": "Gkn3NWwF8prNKeS7rqknQsmoZhDfCADKvxGN2a63jrWC",
+      "discovery_source": "token-profiles/latest",
+      "promotional_status": "PROFILE_LISTING",
+      "classification": "ALREADY_EXTENDED",
+      "liquidity_usd": 52438.08,
+      "market_cap_usd": 526223,
+      "price_usd": 0.0005262,
+      "pool_age_hours": 1.3647804983333334,
+      "missing": [
+        "security",
+        "volume_acceleration",
+        "token_age"
+      ]
+    },
+    {
+      "mint": "ymZJTsB2cTgUAR4awaHkASjfCk65wBBSDBEYtpRpump",
+      "pool": "BrS4bJhGck8qTHPb5efM2zHPGSbnss72VWuTt8J2euuC",
+      "discovery_source": "token-profiles/latest",
+      "promotional_status": "PROFILE_LISTING",
+      "classification": "INSUFFICIENT_DATA",
+      "liquidity_usd": "UNKNOWN",
+      "market_cap_usd": 3171.91,
+      "price_usd": 3.171e-06,
+      "pool_age_hours": 1.6000582761111113,
+      "missing": [
+        "security",
+        "liquidity_usd",
+        "volume_acceleration",
+        "token_age",
+        "narrative"
+      ]
+    },
+    {
+      "mint": "FrkmQGuoeZecEv5QxQV1zAHJwVJbGChPsC5GeLiqpump",
+      "pool": "5QGbqKKoenJgptLwPKswDZYLACuafgwQHt3ea71XEKCC",
+      "discovery_source": "token-profiles/latest",
+      "promotional_status": "PROFILE_LISTING",
+      "classification": "INSUFFICIENT_DATA",
+      "liquidity_usd": 1449.47,
+      "market_cap_usd": 1397,
+      "price_usd": 1.398e-06,
+      "pool_age_hours": 1.5925582761111112,
+      "missing": [
+        "security",
+        "volume_acceleration",
+        "token_age",
+        "narrative"
+      ]
+    },
+    {
+      "mint": "61yRgMu5pehhsgoH5HLheYGVVgFnvVPxyWuw8oUqp4So",
+      "pool": "Gx5Ce9VBUmwct1iBKv65LDH9QJHjoWVEyyg6ZWvitvPA",
+      "discovery_source": "token-profiles/latest",
+      "promotional_status": "PROFILE_LISTING",
+      "classification": "INSUFFICIENT_DATA",
+      "liquidity_usd": "UNKNOWN",
+      "market_cap_usd": "UNKNOWN",
+      "price_usd": "UNKNOWN",
+      "pool_age_hours": 1.376724942777778,
+      "missing": [
+        "security",
+        "liquidity_usd",
+        "volume_acceleration",
+        "token_age",
+        "narrative"
+      ]
+    },
+    {
+      "mint": "EC1K3jCNYhv2RN5496KU2h3L2h58qYopYQeg9uNBpump",
+      "pool": "3KQfZrF97pZrhbKQZuuSNKNDSrFZqbbVfKT9sNHuP65P",
+      "discovery_source": "token-profiles/latest",
+      "promotional_status": "PROFILE_LISTING",
+      "classification": "INSUFFICIENT_DATA",
+      "liquidity_usd": 1699.81,
+      "market_cap_usd": 1737,
+      "price_usd": 1.738e-06,
+      "pool_age_hours": 1.6506138316666668,
+      "missing": [
+        "security",
+        "volume_acceleration",
+        "token_age",
+        "narrative"
+      ]
+    },
+    {
+      "mint": "B64kgaRQhDMAD8Mf7fMUfKkHqHx6WicibHeTtS5wpump",
+      "pool": "5cXZ3Csn6ig5gmdLFNvERqXZz3z7zbkGBzD6mrPXZR95",
+      "discovery_source": "token-profiles/latest",
+      "promotional_status": "PROFILE_LISTING",
+      "classification": "ALREADY_EXTENDED",
+      "liquidity_usd": "UNKNOWN",
+      "market_cap_usd": 8327.12,
+      "price_usd": 8.327e-06,
+      "pool_age_hours": 1.8314471650000002,
+      "missing": [
+        "security",
+        "liquidity_usd",
+        "volume_acceleration",
+        "token_age"
+      ]
+    },
+    {
+      "mint": "3r5wGR4wvk3wsbQ1XXXsUFk9V6RQEzif7YFLAVH1pump",
+      "pool": "FyX1aXyxc718xA7aYL1bka91nDUNWnknPeaFz7u1VZP8",
+      "discovery_source": "token-profiles/latest",
+      "promotional_status": "PROFILE_LISTING",
+      "classification": "INSUFFICIENT_DATA",
+      "liquidity_usd": 1793.63,
+      "market_cap_usd": 1854,
+      "price_usd": 1.854e-06,
+      "pool_age_hours": 1.1458916094444445,
+      "missing": [
+        "security",
+        "volume_acceleration",
+        "token_age",
+        "narrative"
+      ]
+    },
+    {
+      "mint": "DTLJXMxGdD1tMhKXurxbS7aqX3j79YkCkGQsQu5Zpump",
+      "pool": "3M5RxcJxGgN7P8u3AfZh1z2HLe2QqptqFcEDyGYLAana",
+      "discovery_source": "token-boosts/latest",
+      "promotional_status": "PAID_BOOST",
+      "classification": "STALE_DATA",
+      "liquidity_usd": "UNKNOWN",
+      "market_cap_usd": 13224.56,
+      "price_usd": 1.322e-05,
+      "pool_age_hours": 30.65505827611111,
+      "missing": [
+        "security",
+        "liquidity_usd",
+        "volume_acceleration",
+        "token_age",
+        "narrative"
+      ]
+    },
+    {
+      "mint": "4UMErmfmKzDCVmHrwBUbnDnbQnVKVYAcT7X5AdTkpump",
+      "pool": "BhyH1hCM1pUsCJBV5nASSWiX8p7xmtN4D7HPCVs63vbp",
+      "discovery_source": "token-boosts/latest",
+      "promotional_status": "PAID_BOOST",
+      "classification": "INSUFFICIENT_DATA",
+      "liquidity_usd": 9675.49,
+      "market_cap_usd": 21816,
+      "price_usd": 2.239e-05,
+      "pool_age_hours": 13.808391609444445,
+      "missing": [
+        "security",
+        "volume_acceleration",
+        "token_age",
+        "narrative"
+      ]
+    },
+    {
+      "mint": "3ed2mfy668wn2R6NumGaUgx26Hb4KYeDi5rzTB2ypump",
+      "pool": "JEGF5iH8XFqFJBGX56pv4bjttuP2uiDb25TmjNzbu7nX",
+      "discovery_source": "token-boosts/latest",
+      "promotional_status": "PAID_BOOST",
+      "classification": "STALE_DATA",
+      "liquidity_usd": 4189.6839,
+      "market_cap_usd": 7225.42,
+      "price_usd": 7.225e-06,
+      "pool_age_hours": 398.7311693872222,
+      "missing": [
+        "security",
+        "volume_acceleration",
+        "token_age",
+        "narrative"
+      ]
+    }
+  ],
+  "mock": [],
+  "count": 30,
+  "live_collection": true
+}

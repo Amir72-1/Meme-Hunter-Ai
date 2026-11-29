@@ -3,15 +3,17 @@
 from __future__ import annotations
 
 import logging
+import os
 from collections.abc import Generator
 from datetime import datetime, timezone
 
-from sqlalchemy import DateTime, create_engine, inspect, text
+from sqlalchemy import DateTime, create_engine, event, inspect, text
 from sqlalchemy.engine import Engine
 from sqlalchemy.orm import DeclarativeBase, Session, sessionmaker
 from sqlalchemy.types import TypeDecorator
 
 from app.config import get_settings
+from app.data_protection import is_protected_catalog
 
 logger = logging.getLogger("meme_hunter.database")
 
@@ -58,7 +60,19 @@ def _engine_kwargs(database_url: str) -> dict[str, object]:
 
 def create_db_engine(database_url: str | None = None) -> Engine:
     url = database_url or get_settings().database_url
-    return create_engine(url, **_engine_kwargs(url))
+    engine = create_engine(url, **_engine_kwargs(url))
+    if os.environ.get("MHA_AUDIT_READONLY", "").strip().lower() in {"1", "true", "yes"}:
+        lowered = url.lower()
+        if "mode=ro" not in lowered or "uri=true" not in lowered:
+            raise RuntimeError("MHA_AUDIT_READONLY requires a SQLite URI opened with mode=ro&uri=true.")
+
+        @event.listens_for(engine, "connect")
+        def _force_query_only(dbapi_connection, _connection_record) -> None:
+            cursor = dbapi_connection.cursor()
+            cursor.execute("PRAGMA query_only=ON")
+            cursor.close()
+
+    return engine
 
 
 def get_engine() -> Engine:
@@ -194,6 +208,15 @@ _METAPLEX_CREATOR_COLUMNS: dict[str, str] = {
 _PAPER_ORDER_COLUMNS: dict[str, str] = {
     "paper_quote_id": "INTEGER",
 }
+_PAPER_QUOTE_COLUMNS: dict[str, str] = {
+    "liquidity_source": "VARCHAR(64)",
+    "liquidity_observed_at": "DATETIME",
+    "liquidity_freshness_basis": "VARCHAR(32)",
+    "price_source": "VARCHAR(64)",
+    "tx_signature": "VARCHAR(128)",
+    "block_number": "INTEGER",
+    "trade_id": "VARCHAR(256)",
+}
 _PAPER_LOCK_COLUMNS: dict[str, str] = {
     "cycle_kind": "VARCHAR(16)",
 }
@@ -210,6 +233,8 @@ _SAFE_INDEXES: tuple[tuple[str, str, str], ...] = (
     ("ix_tokens_pair_created_at", "tokens", "pair_created_at"),
     ("ix_news_items_normalized_title", "news_items", "normalized_title"),
     ("ix_news_items_category", "news_items", "category"),
+    ("ix_paper_combined_evidence_mint", "paper_combined_evidence", "mint_address"),
+    ("ix_paper_pair_identity_mint", "paper_pair_identity_evidence", "mint_address"),
 )
 
 
@@ -226,12 +251,27 @@ def _add_missing_columns(table: str, columns: dict[str, str]) -> None:
             logger.info("Added column %s.%s", table, name)
 
 
+def schema_creates_new_tables(database_url: str | None = None) -> bool:
+    """Protected production catalogs must not grow new tables on uvicorn --reload."""
+
+    url = database_url or get_settings().database_url
+    return not is_protected_catalog(url)
+
+
 def migrate_schema() -> None:
-    """Create new tables and add missing columns. Does not drop data."""
+    """Create new tables on test/dev copies. Protected catalogs stay additive-only."""
     from app import models  # noqa: F401
     from app.data_protection import install_append_only_guards
 
-    Base.metadata.create_all(bind=get_engine())
+    settings = get_settings()
+    if schema_creates_new_tables(settings.database_url):
+        Base.metadata.create_all(bind=get_engine())
+    else:
+        logger.warning(
+            "Protected catalog %s: skipping create_all so process reload cannot add tables. "
+            "paper_pair_identity_evidence requires the explicit pair-identity migration.",
+            settings.database_url,
+        )
     _add_missing_columns("tokens", _TOKEN_COLUMNS)
     _add_missing_columns("market_snapshots", _SNAPSHOT_COLUMNS)
     _add_missing_columns("narratives", _NARRATIVE_COLUMNS)
@@ -245,13 +285,17 @@ def migrate_schema() -> None:
     _add_missing_columns("metaplex_creator_observations", _METAPLEX_CREATOR_COLUMNS)
     _add_missing_columns("paper_orders", _PAPER_ORDER_COLUMNS)
     _add_missing_columns("paper_auto_entry_locks", _PAPER_LOCK_COLUMNS)
+    _add_missing_columns("paper_market_quotes", _PAPER_QUOTE_COLUMNS)
+    inspector = inspect(get_engine())
+    existing_tables = set(inspector.get_table_names())
     with get_engine().begin() as connection:
         for index_name, table, column in _SAFE_INDEXES:
+            if table not in existing_tables:
+                continue
             connection.execute(
                 text(f"CREATE INDEX IF NOT EXISTS {index_name} ON {table} ({column})")
             )
     logger.info("Database schema migrated")
-    settings = get_settings()
     install_append_only_guards(get_engine(), settings.database_url)
 
 

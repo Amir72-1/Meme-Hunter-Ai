@@ -1,0 +1,12 @@
+{
+  "directions": [
+    "BUY",
+    "SELL",
+    "TRANSFER_IN",
+    "TRANSFER_OUT",
+    "AIRDROP",
+    "FAILED_TRANSACTION",
+    "UNKNOWN"
+  ],
+  "usd_without_evidence": "UNKNOWN"
+}

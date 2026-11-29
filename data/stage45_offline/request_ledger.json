@@ -1,0 +1,149 @@
+{
+  "stage": 45,
+  "status": "RECORDED",
+  "dispatched": true,
+  "attempt_count": 6,
+  "max_attempts": 6,
+  "manifest_sha256": "620421065cc21a80189ebb1de141562e2141ac56c2a59a7ece9707ba67757e83",
+  "wallet_selected": "7iVCXQn4u6tiTEfNVqbWSEsRdEi69E9oYsSMiepuECwi",
+  "endpoint": "https://api.mainnet-beta.solana.com",
+  "requests": [
+    {
+      "id": "S1",
+      "method": "RPC",
+      "name": "getSignaturesForAddress",
+      "limit": 20,
+      "commitment": "confirmed",
+      "pagination": "single page; before cursor not used in this bound",
+      "known_cost": "UNKNOWN"
+    },
+    {
+      "id": "S2",
+      "method": "RPC",
+      "name": "getTransaction",
+      "encoding": "jsonParsed",
+      "max": 5,
+      "maxSupportedTransactionVersion": 0,
+      "commitment": "confirmed",
+      "known_cost": "UNKNOWN"
+    }
+  ],
+  "live_rpc": true,
+  "known_cost": "UNKNOWN",
+  "calls": [
+    {
+      "id": "S1",
+      "method": "getSignaturesForAddress",
+      "params": [
+        "7iVCXQn4u6tiTEfNVqbWSEsRdEi69E9oYsSMiepuECwi",
+        {
+          "limit": 20,
+          "commitment": "confirmed"
+        }
+      ],
+      "endpoint": "https://api.mainnet-beta.solana.com",
+      "status": "RECORDED",
+      "reserved_at": "2026-11-26T15:57:07.178502+00:00",
+      "http_status": 200,
+      "ok": true,
+      "error": null,
+      "recorded_at": "2026-11-26T15:57:10.452791+00:00"
+    },
+    {
+      "id": "S2-1",
+      "method": "getTransaction",
+      "params": [
+        "5ZcQraqqnE2dDiCjpbkFV3zmvdVzTK4pAqQShwL2nHDJ1DhDxDqAK2CF4tWWBLGErZPekBLZh4cfbcLkpXZidqTt",
+        {
+          "encoding": "jsonParsed",
+          "maxSupportedTransactionVersion": 0,
+          "commitment": "confirmed"
+        }
+      ],
+      "endpoint": "https://api.mainnet-beta.solana.com",
+      "status": "RECORDED",
+      "reserved_at": "2026-11-26T15:57:10.466747+00:00",
+      "http_status": 200,
+      "ok": true,
+      "error": null,
+      "recorded_at": "2026-11-26T15:57:11.938066+00:00"
+    },
+    {
+      "id": "S2-2",
+      "method": "getTransaction",
+      "params": [
+        "64Uer1XJFAZhUjgxmXPJ7nzDFhVbuVLYkuuR8FhYeBpkWzHjcXs3FiCXXLoPQfxvUMjUfuPbxvGpuuAqdxcwmGvF",
+        {
+          "encoding": "jsonParsed",
+          "maxSupportedTransactionVersion": 0,
+          "commitment": "confirmed"
+        }
+      ],
+      "endpoint": "https://api.mainnet-beta.solana.com",
+      "status": "RECORDED",
+      "reserved_at": "2026-11-26T15:57:11.947294+00:00",
+      "http_status": 200,
+      "ok": true,
+      "error": null,
+      "recorded_at": "2026-11-26T15:57:13.153431+00:00"
+    },
+    {
+      "id": "S2-3",
+      "method": "getTransaction",
+      "params": [
+        "k1xAYYJxyAyW8w2rjz8poGBkFx2hhq5f82f5RLBbyT2579hHAEB2rdi7BAPuUU8qYLW2SoYaRSjo6tTsAMoRfFd",
+        {
+          "encoding": "jsonParsed",
+          "maxSupportedTransactionVersion": 0,
+          "commitment": "confirmed"
+        }
+      ],
+      "endpoint": "https://api.mainnet-beta.solana.com",
+      "status": "RECORDED",
+      "reserved_at": "2026-11-26T15:57:13.164125+00:00",
+      "http_status": 200,
+      "ok": true,
+      "error": null,
+      "recorded_at": "2026-11-26T15:57:15.111995+00:00"
+    },
+    {
+      "id": "S2-4",
+      "method": "getTransaction",
+      "params": [
+        "5X8ReLT3VdpAwz8xQyJQoY5WybjjrzAXQwhUjKPBGc5ujD1bDndBqxeHvg3RpJLhJGLHPghL5sSsLoF3mQ9HJgzy",
+        {
+          "encoding": "jsonParsed",
+          "maxSupportedTransactionVersion": 0,
+          "commitment": "confirmed"
+        }
+      ],
+      "endpoint": "https://api.mainnet-beta.solana.com",
+      "status": "RECORDED",
+      "reserved_at": "2026-11-26T15:57:15.123458+00:00",
+      "http_status": 200,
+      "ok": true,
+      "error": null,
+      "recorded_at": "2026-11-26T15:57:17.468343+00:00"
+    },
+    {
+      "id": "S2-5",
+      "method": "getTransaction",
+      "params": [
+        "44Jiy4fQ12vgfAhDUw8Mcpitybm4RYC5nwUkQi8TWaHXDogRQChSkefFvdWYQ9VvLhqB4GDsanHeu1FGdUbHvZw1",
+        {
+          "encoding": "jsonParsed",
+          "maxSupportedTransactionVersion": 0,
+          "commitment": "confirmed"
+        }
+      ],
+      "endpoint": "https://api.mainnet-beta.solana.com",
+      "status": "RECORDED",
+      "reserved_at": "2026-11-26T15:57:17.474307+00:00",
+      "http_status": 200,
+      "ok": true,
+      "error": null,
+      "recorded_at": "2026-11-26T15:57:18.685398+00:00"
+    }
+  ],
+  "stopped": null
+}

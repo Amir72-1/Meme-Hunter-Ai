@@ -1,0 +1,66 @@
+{
+  "stage": 46,
+  "status": "AWAITING_LIVE_AUTHORIZATION",
+  "executed": false,
+  "dispatched": false,
+  "mode": "PAPER_ONLY",
+  "trading_authorized": false,
+  "duration": "one profile pass, one paid-boost pass, and one repeated market batch 15 minutes later",
+  "selection_rule": "Solana mints present in profiles, absent from boosts, sorted by address, first 5. Creation time remains UNKNOWN.",
+  "known_cost": "UNKNOWN",
+  "do_not_spend_stage34_or_stage43_or_stage45": true,
+  "requests": [
+    {
+      "id": "R1",
+      "method": "GET",
+      "url": "https://api.dexscreener.com/token-profiles/latest/v1",
+      "limit": 1,
+      "known_cost": "UNKNOWN",
+      "evidence": "recent profiles, not verified new launches"
+    },
+    {
+      "id": "R2",
+      "method": "GET",
+      "url": "https://api.dexscreener.com/token-boosts/latest/v1",
+      "limit": 1,
+      "known_cost": "UNKNOWN",
+      "evidence": "paid or promoted attention"
+    },
+    {
+      "id": "R3",
+      "method": "GET",
+      "url": "https://api.dexscreener.com/tokens/v1/solana/{up_to_5_mints}",
+      "limit": 1,
+      "known_cost": "UNKNOWN",
+      "evidence": "first market snapshot for the selected mints"
+    },
+    {
+      "id": "R4",
+      "method": "GET",
+      "url": "https://api.dexscreener.com/tokens/v1/solana/{same_5_mints}",
+      "limit": 1,
+      "known_cost": "UNKNOWN",
+      "evidence": "second snapshot at least 15 minutes later; not a duplicate of R3"
+    }
+  ],
+  "max_requests": 4,
+  "unsupported_in_this_campaign": [
+    "pump.fun new-token feed",
+    "pumpswap new-pool feed",
+    "raydium new-pool feed",
+    "meteora new-pool feed",
+    "geckoterminal new-pool index",
+    "security account RPC"
+  ],
+  "expected_evidence": [
+    "profile clock",
+    "paid-boost separation",
+    "two market snapshots or UNKNOWN",
+    "creation time UNKNOWN",
+    "security UNKNOWN",
+    "narrative relevance UNKNOWN"
+  ],
+  "required_operator_authorization": "CONFIRM_STAGE46_EARLY_DISCOVERY_RESEARCH_PILOT",
+  "spec_phrase_is_not_authorization": true,
+  "manifest_sha256": "0afdd0148fb59ca175400d2d1bfc0e08e53b835b200168506d733154cd8b4854"
+}

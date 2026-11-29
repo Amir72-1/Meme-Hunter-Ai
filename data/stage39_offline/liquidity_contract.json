@@ -1,0 +1,42 @@
+{
+  "stage": 39,
+  "mode": "PAPER_ONLY",
+  "offline": true,
+  "classifications": {
+    "PROVIDER_TIMESTAMPED": "Parseable genuine source observation time with liquidity present. Retrieval is stored separately.",
+    "ONCHAIN_SLOT_VERIFIED": "Reserves tied to a verified RPC slot / getBlockTime(slot). HTTP time is not the clock.",
+    "INGEST_CLOCK_ONLY": "Liquidity present but only retrieval/ingest clocks. Not a provider market clock.",
+    "MISSING": "liquidity_usd is NULL. Never coerce to 0.",
+    "INVALID": "Identity mismatch, future timestamp, retrieval used as observation time, or unusable liquidity value."
+  },
+  "fields": [
+    "token_mint",
+    "chain",
+    "pool_address",
+    "liquidity_usd",
+    "base_reserve",
+    "quote_reserve",
+    "provider",
+    "source_observation_time",
+    "retrieved_at",
+    "ingested_at",
+    "timestamp_provenance",
+    "identity_validation",
+    "data_quality",
+    "missing_data_reasons"
+  ],
+  "zero_policy": "Explicit observed zero (empty pool) is ZERO_RESERVE_EXPLICIT. Missing stays NULL.",
+  "alignment": {
+    "require_same_chain_mint_pool": true,
+    "proposed_tolerance_seconds": 60.0,
+    "production_paper_max_quote_age_seconds_unchanged": true,
+    "no_silent_dex_to_gecko_join": true,
+    "no_assume_liquidity_persists": true,
+    "no_future_data_leakage": true
+  },
+  "mock_vs_genuine": [
+    "MOCK",
+    "GENUINE_PROVIDER",
+    "MOCK_TRANSPORT"
+  ]
+}

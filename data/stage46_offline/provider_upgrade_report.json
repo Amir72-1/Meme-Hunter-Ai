@@ -1,0 +1,13 @@
+{
+  "stage": 46,
+  "version": "stage46-gecko-v2",
+  "status": "AWAITING_LIVE_AUTHORIZATION",
+  "live_http_executed": false,
+  "live_rpc_executed": false,
+  "genuine_new_pools_collected": 0,
+  "verified_reconstructed_swaps": 0,
+  "default_decision": "WAIT",
+  "provider_health": "DOCUMENTED_NOT_LIVE_VERIFIED",
+  "monetary_cost": "UNKNOWN",
+  "original_manifest_unchanged": true
+}

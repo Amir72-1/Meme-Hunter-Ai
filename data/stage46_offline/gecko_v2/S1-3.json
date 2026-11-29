@@ -1,0 +1,50 @@
+{
+  "jsonrpc": "2.0",
+  "result": {
+    "context": {
+      "slot": 474236495
+    },
+    "value": {
+      "lamports": 2651760,
+      "data": {
+        "program": "spl-token-2022",
+        "parsed": {
+          "info": {
+            "decimals": 6,
+            "extensions": [
+              {
+                "extension": "metadataPointer",
+                "state": {
+                  "authority": null,
+                  "metadataAddress": "4Wh9iQDNYcBNQfAw3YxcoAxyqQGiVMDU5KrwEZigpump"
+                }
+              },
+              {
+                "extension": "tokenMetadata",
+                "state": {
+                  "additionalMetadata": [],
+                  "mint": "4Wh9iQDNYcBNQfAw3YxcoAxyqQGiVMDU5KrwEZigpump",
+                  "name": "GROK ",
+                  "symbol": "GROK",
+                  "updateAuthority": null,
+                  "uri": "https://ipfs.io/ipfs/QmWtsZQKbA42LL7RJxxetkdruvUJLc9Y7VCzi1Sy3RrgoG"
+                }
+              }
+            ],
+            "freezeAuthority": null,
+            "isInitialized": true,
+            "mintAuthority": null,
+            "supply": "2000000000000000"
+          },
+          "type": "mint"
+        },
+        "space": 394
+      },
+      "owner": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+      "executable": false,
+      "rentEpoch": 18446744073709551615,
+      "space": 394
+    }
+  },
+  "id": "S1-3"
+}

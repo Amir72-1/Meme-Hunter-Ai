@@ -1,0 +1,124 @@
+{
+  "stage": 43,
+  "mode": "PAPER_ONLY",
+  "frozen": true,
+  "executed": false,
+  "required_operator_authorization": "CONFIRM_STAGE43_FRESH_DISCOVERY_RESEARCH_PILOT",
+  "spec_phrase_is_not_authorization": true,
+  "max_http_get_attempts": 5,
+  "method": "GET",
+  "retries": 0,
+  "follow_redirects": false,
+  "unapproved_fallback_forbidden": true,
+  "additional_providers_forbidden": true,
+  "do_not_repeat_stage_34_41": true,
+  "do_not_spend_stage34_remaining_get": true,
+  "do_not_refresh_stage41_catalog": true,
+  "requests": [
+    {
+      "id": "R1",
+      "attempt_slot": 1,
+      "conditional": false,
+      "method": "GET",
+      "url": "https://api.dexscreener.com/token-profiles/latest/v1",
+      "provider": "dexscreener",
+      "purpose": "recently surfaced token profiles (listing != launch)",
+      "expected_evidence": [
+        "tokenAddress",
+        "chainId",
+        "url",
+        "description"
+      ],
+      "follow_redirects": false,
+      "retries": 0,
+      "known_cost": "UNKNOWN"
+    },
+    {
+      "id": "R2",
+      "attempt_slot": 2,
+      "conditional": false,
+      "method": "GET",
+      "url": "https://api.dexscreener.com/token-boosts/latest/v1",
+      "provider": "dexscreener",
+      "purpose": "recently boosted tokens",
+      "promotional_provenance": "PAID_BOOST",
+      "expected_evidence": [
+        "tokenAddress",
+        "chainId",
+        "amount",
+        "totalAmount"
+      ],
+      "follow_redirects": false,
+      "retries": 0,
+      "known_cost": "UNKNOWN",
+      "note": "No locally documented new-pool listing endpoint. Latest boosts used instead of top boosts."
+    },
+    {
+      "id": "R3",
+      "attempt_slot": 3,
+      "conditional": true,
+      "justified": false,
+      "skip": true,
+      "method": "GET",
+      "url": null,
+      "provider": null,
+      "purpose": "additional discovery only if justified",
+      "skip_reason": "No locally documented Solana new-pool discovery endpoint. token-boosts/top/v1 is paid ranking, not freshness, and is not used.",
+      "known_cost": "UNKNOWN"
+    },
+    {
+      "id": "R4",
+      "attempt_slot": 4,
+      "conditional": true,
+      "method": "GET",
+      "url_template": "https://api.dexscreener.com/tokens/v1/solana/{comma_separated_mints}",
+      "provider": "dexscreener",
+      "purpose": "batched market snapshot for up to 30 unique discovered Solana mints",
+      "max_mints": 30,
+      "allowed_parameters": [
+        "comma-separated Solana token addresses on the path; no query string"
+      ],
+      "selection_rules": [
+        "chainId must equal solana",
+        "tokenAddress must be a valid Solana pubkey",
+        "dedupe preserving first-seen order (profiles before boosts)",
+        "exclude GATO mint and Stage 41 ten catalog mints",
+        "take at most 30",
+        "skip entire R4 if zero eligible mints"
+      ],
+      "follow_redirects": false,
+      "retries": 0,
+      "known_cost": "UNKNOWN"
+    },
+    {
+      "id": "R5",
+      "attempt_slot": 5,
+      "conditional": true,
+      "method": "GET",
+      "url_template": "https://api.geckoterminal.com/api/v2/networks/solana/pools/{pool}",
+      "provider": "geckoterminal",
+      "purpose": "pool reserve and pool_created_at for one highest-priority eligible pool",
+      "max_candidates": 1,
+      "allowed_parameters": [
+        "single Solana pool address on the path; no query string"
+      ],
+      "selection_rules": [
+        "R4 pair identity_ok, chain solana, pairAddress present",
+        "prefer missing Dex liquidity (UNKNOWN)",
+        "then youngest pairCreatedAt",
+        "then non-boost-only over PAID_BOOST-only",
+        "skip R5 if none eligible"
+      ],
+      "follow_redirects": false,
+      "retries": 0,
+      "known_cost": "UNKNOWN"
+    }
+  ],
+  "request_budget": {
+    "max_attempts": 5,
+    "used": 0,
+    "remaining": 5
+  },
+  "known_costs": "UNKNOWN",
+  "manifest_sha256": "86294c33ab48f712aa632cc365b17e69cccd76d5912c84ac45cd988fd2512255"
+}

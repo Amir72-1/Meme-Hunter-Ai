@@ -16,7 +16,12 @@ from sqlalchemy.orm import Session
 from app.config import Settings, get_settings
 from app.models import PaperMarketQuote, Token
 from app.services.dexscreener_client import DexScreenerClient, DexScreenerError, SOLANA_CHAIN_ID
-from app.services.market_data import parse_epoch, select_best_pair, to_float
+from app.services.market_data import (
+    DEX_PROVIDER_TS_KEYS,
+    extract_provider_timestamp,
+    select_best_pair,
+    to_float,
+)
 from app.services.solana_pda import is_valid_pubkey
 from app.timeutil import as_utc, utc_now
 
@@ -33,7 +38,10 @@ PAIR_SELECTED = "SELECTED_PAIR"
 PAIR_MISMATCH = "PAIR_MISMATCH"
 PAIR_CHANGED = "PAIR_CHANGED"
 PAIR_NOT_FOUND = "PAIR_NOT_FOUND"
-PROVIDER_TS_KEYS = ("updatedAt", "priceTimestamp", "lastTradeTimestamp", "timestamp")
+PAIR_LOCK_MISMATCH = "PAIR_LOCK_MISMATCH"
+MISSING_TRACKED_PAIR = "MISSING_TRACKED_PAIR"
+WRONG_CHAIN = "WRONG_CHAIN"
+PROVIDER_TS_KEYS = DEX_PROVIDER_TS_KEYS
 
 ClientFactory = Callable[..., DexScreenerClient]
 
@@ -103,15 +111,6 @@ def get_quote_coordinator() -> QuoteRefreshCoordinator:
 
 def reset_quote_coordinator() -> None:
     _COORDINATOR.reset()
-
-
-def extract_provider_timestamp(pair: dict[str, Any]) -> tuple[datetime | None, str | None]:
-    for key in PROVIDER_TS_KEYS:
-        raw = pair.get(key)
-        parsed = parse_epoch(raw)
-        if parsed is not None:
-            return parsed, str(raw)
-    return None, None
 
 
 def _pair_address(pair: dict[str, Any] | None) -> str | None:
@@ -324,14 +323,6 @@ def _persist(
         details_json=json.dumps(details),
     )
     session.add(row)
-    if (
-        status == STATUS_ACCEPTED
-        and not (token.pair_address or "").strip()
-        and row.pair_address
-    ):
-        token.pair_address = row.pair_address
-        if dex_name and not token.dex_name:
-            token.dex_name = dex_name
     session.commit()
     session.refresh(row)
     return row
@@ -441,13 +432,19 @@ async def refresh_paper_quote(
     )
 
 
-def quote_to_public(row: PaperMarketQuote, settings: Settings, *, now: datetime | None = None) -> dict[str, Any]:
+def quote_to_public(
+    row: PaperMarketQuote,
+    settings: Settings,
+    *,
+    now: datetime | None = None,
+    token: Token | None = None,
+) -> dict[str, Any]:
     now = as_utc(now or utc_now())
     retrieved = as_utc(row.retrieved_at)
     observed = as_utc(row.market_observed_at) if row.market_observed_at else None
     retrieval_age = max(0.0, (now - retrieved).total_seconds()) if retrieved else None
     quote_age = max(0.0, (now - observed).total_seconds()) if observed else None
-    executable = paper_quote_is_executable(row, settings, now=now)
+    executable = paper_quote_is_executable(row, settings, now=now, token=token)
     return {
         "id": row.id,
         "token_id": row.token_id,
@@ -489,6 +486,7 @@ def paper_quote_is_executable(
     settings: Settings,
     *,
     now: datetime | None = None,
+    token: Token | None = None,
 ) -> bool:
     if row.status != STATUS_ACCEPTED:
         return False
@@ -496,9 +494,33 @@ def paper_quote_is_executable(
         return False
     if _validate_market(row.price_usd, row.liquidity_usd, float(settings.paper_min_liquidity_usd)):
         return False
+    if not (row.pair_address or "").strip():
+        return False
+    if (row.pair_match_status or "").strip() != PAIR_TRACKED:
+        return False
+    if token is not None:
+        tracked = (token.pair_address or "").strip()
+        if not tracked or tracked != (row.pair_address or "").strip():
+            return False
+        if (token.chain or "").strip().lower() not in {"", "solana"}:
+            return False
+        if (row.mint_address or "").strip() and row.mint_address.strip() != token.token_address.strip():
+            return False
     now = as_utc(now or utc_now())
     observed = as_utc(row.market_observed_at)
     if observed is None:
         return False
-    age = max(0.0, (now - observed).total_seconds())
-    return age <= float(settings.paper_max_quote_age_seconds)
+    age = (now - observed).total_seconds()
+    if age < 0:
+        return False
+    if age > float(settings.paper_max_quote_age_seconds):
+        return False
+    source = str(row.source or "")
+    if source.startswith("geckoterminal"):
+        liq_stamp = as_utc(getattr(row, "liquidity_observed_at", None))
+        if liq_stamp is None or getattr(row, "liquidity_freshness_basis", None) != FRESHNESS_PROVIDER:
+            return False
+        liq_age = (now - liq_stamp).total_seconds()
+        if liq_age < 0 or liq_age > float(settings.paper_max_quote_age_seconds):
+            return False
+    return True

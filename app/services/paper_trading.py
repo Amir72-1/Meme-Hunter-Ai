@@ -15,6 +15,7 @@ from app.config import Settings, get_settings
 from app.models import (
     PaperDecision,
     PaperEquitySnapshot,
+    PaperMarketQuote,
     PaperOrder,
     PaperPortfolio,
     PaperPosition,
@@ -35,6 +36,7 @@ from app.timeutil import as_utc
 
 DEFAULT_PORTFOLIO = "default"
 MODE = "PAPER_ONLY"
+ENTRY_PAIR_WARNING = "UNSUPPORTED_ENTRY_PAIR_PROVENANCE"
 
 
 class PaperTradingError(Exception):
@@ -509,6 +511,36 @@ def _commit_fill(
         raise
 
 
+def _entry_pair_fields(session: Session, portfolio_id: int, mint: str, token: Token | None) -> dict[str, str | None]:
+    """Read-only comparison of the original BUY quote pool vs the verified tracked pool."""
+
+    tracked = (token.pair_address or "").strip() or None if token is not None else None
+    order = session.scalar(
+        select(PaperOrder)
+        .where(
+            PaperOrder.portfolio_id == portfolio_id,
+            PaperOrder.mint_address == mint,
+            PaperOrder.side == SIDE_BUY,
+            PaperOrder.status == "FILLED",
+        )
+        .order_by(PaperOrder.id.asc())
+        .limit(1)
+    )
+    entry_pair = None
+    if order is not None and order.paper_quote_id is not None:
+        quote = session.get(PaperMarketQuote, order.paper_quote_id)
+        if quote is not None:
+            entry_pair = (quote.pair_address or "").strip() or None
+    warning = None
+    if order is not None and (not entry_pair or not tracked or entry_pair != tracked):
+        warning = ENTRY_PAIR_WARNING
+    return {
+        "entry_pair_address": entry_pair,
+        "tracked_pair_address": tracked,
+        "entry_pair_warning": warning,
+    }
+
+
 def _record_equity(
     session: Session,
     portfolio: PaperPortfolio,
@@ -557,6 +589,8 @@ def build_portfolio_view(
         u_pnl = None
         value = None
         status = "FLAT" if qty <= ZERO else "UNKNOWN"
+        token = None
+        status = "FLAT" if qty <= ZERO else "UNKNOWN"
         if qty > ZERO:
             token = session.get(Token, row.token_id) if row.token_id else None
             if token is None:
@@ -575,6 +609,9 @@ def build_portfolio_view(
                 known = False
                 unknown.append(row.mint_address)
                 status = "UNKNOWN"
+        provenance = _entry_pair_fields(session, portfolio.id, row.mint_address, token)
+        if qty <= ZERO:
+            provenance["entry_pair_warning"] = None
         details.append(
             {
                 "id": row.id,
@@ -589,6 +626,7 @@ def build_portfolio_view(
                 "unrealized_pnl_usd": money_text(u_pnl) if u_pnl is not None else None,
                 "valuation_status": status,
                 "updated_at": row.updated_at,
+                **provenance,
             }
         )
     if known:
