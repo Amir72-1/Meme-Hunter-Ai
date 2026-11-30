@@ -1027,7 +1027,8 @@ class ResearchWorker:
         retry_after = payload.get("retry_after")
         self.agent.record_result(call_id, http_status=status, retry_after_seconds=retry_after, clock=clock)
         if provider == "solana_rpc" and isinstance(payload.get("body"), dict) and payload["body"].get("jsonrpc") == "2.0":
-            classified = classify_solana_rpc_response(payload.get("body"), request_id=RPC_REQUEST_ID, method=str(rpc_method or ""))
+            request_id = rpc_request.get("id") if isinstance(rpc_request, dict) and "id" in rpc_request else RPC_REQUEST_ID
+            classified = classify_solana_rpc_response(payload.get("body"), request_id=request_id, method=str(rpc_method or ""))
             payload = {**payload, "rpc_classification": classified}
             if classified.get("error_class"):
                 payload["error_class"] = classified["error_class"]
@@ -1044,7 +1045,13 @@ class ResearchWorker:
             payload = {**payload, "body": body, "error_class": payload.get("error_class") or "OVERSIZED"}
         from app.services.stage47c_reliability import redact_endpoint
 
-        stored = json.dumps({"url": redact_endpoint(url), "status": status, "body": body}, default=str)
+        record = {"call_id": call_id, "url": redact_endpoint(url), "status": status, "body": body}
+        if isinstance(rpc_request, dict):
+            record["request"] = rpc_request
+            record["request_id"] = rpc_request.get("id")
+            record["response_id"] = body.get("id") if isinstance(body, dict) else None
+            record["id_matches"] = record["response_id"] == record["request_id"]
+        stored = json.dumps(record, default=str)
         secret = os.environ.get("HELIUS_API_KEY", "").strip()
         if secret and secret in stored:
             stored = stored.replace(secret, "[REDACTED]")
@@ -1362,7 +1369,8 @@ class ResearchWorker:
         job_id = f"news-{hour}"
         self._save_job(job_id, "news", due, "IN_PROGRESS", "news_rss", job_id)
         any_failed = False
-        for index, feed in enumerate(DEFAULT_RSS_FEEDS):
+        feeds = getattr(self, "validation_feeds", None) or DEFAULT_RSS_FEEDS
+        for index, feed in enumerate(feeds):
             existing = self._news_row(hour, index)
             if existing and existing["state"] == "COMPLETE":
                 if existing.get("error_class"):

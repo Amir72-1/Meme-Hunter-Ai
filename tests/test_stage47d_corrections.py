@@ -31,6 +31,7 @@ from app.services.stage47d_validation import (
     campaign_manifest_47d,
     dispatch_stage47d_campaign,
     exceptional_candidate_study,
+    isolated_stage47d_dir,
     prepare_stage47d_pilot,
 )
 from tests.test_stage47b_worker import START, _page, _sha
@@ -290,3 +291,58 @@ def test_stored_stage47c_evidence_is_only_read() -> None:
 
 def json_text(payload: dict) -> str:
     return json.dumps(payload)
+
+
+def test_validation_worker_uses_exact_requests_and_keeps_articles_across_turns(tmp_path: Path) -> None:
+    from app.services.stage47d_validation import VALIDATION_FEEDS
+    from app.services.stage47d_worker import Stage47DWorker
+    from app.services.stage47_worker import SPL_TOKEN_PROGRAM
+    from tests.test_stage47b_worker import Clock
+
+    prepare_stage47d_pilot(tmp_path)
+    live_db = isolated_stage47c_dir() / "stage47.db"
+    before = live_db.stat().st_mtime_ns
+    stage47d_root = isolated_stage47d_dir()
+    stage47d_db = stage47d_root / "stage47.db"
+    stage47d_before = (stage47d_db.stat().st_mtime_ns, stage47d_db.stat().st_size) if stage47d_db.exists() else None
+    stage47d_ledger = stage47d_root / "request_ledger.json"
+    ledger_before = stage47d_ledger.read_bytes() if stage47d_ledger.exists() else None
+
+    def handler(provider: str, url: str, rpc_method: str | None) -> dict:
+        if provider == "solana_rpc" and rpc_method == "getAccountInfo":
+            return {"status": 200, "body": {"jsonrpc": "2.0", "id": 1, "result": {"value": {"owner": SPL_TOKEN_PROGRAM, "data": {"parsed": {"info": {"mintAuthority": None, "freezeAuthority": None}}}}}}}
+        if provider == "solana_rpc":
+            return {"status": 200, "body": {"jsonrpc": "2.0", "id": 1, "result": {"value": [{"address": KNOWN_MINT, "amount": "5"}]}}}
+        if "coindesk" in url:
+            return {"status": 308, "body": {"redirect": "/arc/outboundfeeds/rss", "followed": False}}
+        title = "Telegraph dispatch" if "cointelegraph" in url else "BBC dispatch"
+        return {"status": 200, "body": {"text": RSS.format(title=title, slug=title.split()[0].lower())}}
+
+    worker = Stage47DWorker(tmp_path, MockTransport(handler), mock=True)
+    sha = campaign_manifest_47d()["manifest_sha256"]
+    worker.arm(STAGE47D_AUTHORIZATION, operator_action=True, manifest_sha=sha, clock=START)
+    clock = Clock()
+    status = worker.run_validation(clock=clock, sleeper=clock.sleep, confirmation=STAGE47D_AUTHORIZATION, operator_action=True, manifest_sha=sha)
+    assert status["stop_reason"] == "validation_complete"
+    assert status["execution_mode"] == "MOCK"
+    assert status["live_http"] is False
+    rpc = [call["rpc_request"] for call in worker.transport.calls if call["provider"] == "solana_rpc"]
+    assert [item["method"] for item in rpc] == ["getAccountInfo", "getTokenLargestAccounts"]
+    assert rpc[0]["params"] == [KNOWN_MINT, {"encoding": "jsonParsed"}]
+    assert rpc[1]["params"] == [KNOWN_MINT]
+    assert KNOWN_POOL not in json.dumps(rpc)
+    assert not any(call["provider"] == "gecko" for call in worker.transport.calls)
+    assert [call["url"] for call in worker.transport.calls if call["provider"] == "news_rss"] == [item["url"] for item in VALIDATION_FEEDS]
+    stored = json.loads((tmp_path / "evidence" / f"security-{KNOWN_POOL}-getAccountInfo.json").read_text(encoding="utf-8"))
+    assert stored["request"]["params"][0] == KNOWN_MINT
+    assert stored["id_matches"] is True
+    saved = json.loads((tmp_path / "evidence" / "news-0.json").read_text(encoding="utf-8"))
+    assert {item["title"] for item in saved["articles"]} == {"Telegraph dispatch", "BBC dispatch"}
+    assert saved["unique_articles"] == 2
+    assert live_db.stat().st_mtime_ns == before
+    if stage47d_before is None:
+        assert not stage47d_db.exists()
+    else:
+        assert (stage47d_db.stat().st_mtime_ns, stage47d_db.stat().st_size) == stage47d_before
+    if ledger_before is not None:
+        assert stage47d_ledger.read_bytes() == ledger_before

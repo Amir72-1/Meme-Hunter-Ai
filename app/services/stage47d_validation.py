@@ -162,6 +162,89 @@ def prepare_stage47d_pilot(root: Path | None = None) -> dict[str, Any]:
     return {"prepared": True, "activated": False, "manifest_sha256": manifest["manifest_sha256"], "requests_sent": 0}
 
 
+def stage47d_blockers(root: Path, *, confirmation: str = "", operator_action: bool = False, require_key: bool = False, resume: bool = False) -> list[str]:
+    """Readiness checks. This does not create a database or send a request."""
+
+    from app.services.stage47c_reliability import helius_api_key
+
+    blockers: list[str] = []
+    if root.resolve() in {isolated_stage47_dir().resolve(), isolated_stage47c_dir().resolve()}:
+        return ["EXISTING_CAMPAIGN_PROTECTED"]
+    if operator_action and confirmation != STAGE47D_AUTHORIZATION:
+        blockers.append("CONFIRMATION_PHRASE_MISMATCH")
+    manifest = campaign_manifest_47d()
+    stored_path = root / "campaign_manifest.json"
+    if not stored_path.is_file():
+        blockers.append("MANIFEST_MISMATCH")
+    else:
+        stored = json.loads(stored_path.read_text(encoding="utf-8"))
+        if stored.get("manifest_sha256") != manifest["manifest_sha256"] or _canonical_sha256(stored) != manifest["manifest_sha256"]:
+            blockers.append("MANIFEST_MISMATCH")
+        if stored.get("campaign_id") != CAMPAIGN_ID or stored.get("mode") != "PAPER_ONLY" or stored.get("orders_enabled") is not False:
+            blockers.append("CAMPAIGN_IDENTITY_MISMATCH")
+        if stored.get("budgets") != manifest["budgets"] or stored.get("duration_seconds") != DURATION_SECONDS:
+            blockers.append("CAMPAIGN_IDENTITY_MISMATCH")
+        if json.dumps(stored.get("requests")) != json.dumps(manifest["requests"]):
+            blockers.append("REQUEST_MISMATCH")
+    ledger_path = root / "request_ledger.json"
+    if not ledger_path.is_file():
+        blockers.append("LEDGER_NOT_PREPARED")
+    else:
+        ledger = json.loads(ledger_path.read_text(encoding="utf-8"))
+        if not resume:
+            unused = ledger.get("status") == "UNUSED" and ledger.get("dispatched") is False and int(ledger.get("attempt_count") or 0) == 0 and ledger.get("live_http") is False
+            if not unused:
+                blockers.append("LEDGER_ALREADY_USED")
+    from app.services import stage47_continuous_agent as contract
+
+    if (root / "stage47.db").is_file() and not resume and contract.authoritative_attempt_count(root) > 0:
+        blockers.append("LEDGER_ALREADY_USED")
+    if contract.free_disk_bytes(root if root.exists() else root.parent) < contract.min_free_disk_bytes():
+        blockers.append("LOW_DISK_SPACE")
+    if require_key and helius_api_key() is None:
+        blockers.append("HELIUS_API_KEY_MISSING")
+    encoded = json.dumps(manifest)
+    key = helius_api_key()
+    if key and key in encoded:
+        blockers.append("SECRET_IN_MANIFEST")
+    return blockers
+
+
+def preflight_stage47d(root: Path | None = None) -> dict[str, Any]:
+    """Report readiness. This does not authorize, arm, or send a request."""
+
+    from app.services.stage47c_reliability import helius_api_key
+
+    target = root or isolated_stage47d_dir()
+    manifest = campaign_manifest_47d()
+    blockers = stage47d_blockers(target, require_key=True)
+    from app.services import stage47_continuous_agent as contract
+
+    free = contract.free_disk_bytes(target if target.exists() else target.parent)
+    worker = Path(__file__).resolve().parents[2] / "tools" / "stage47d_worker.py"
+    return {
+        "readiness": "BLOCKED" if blockers else "READY",
+        "blockers": blockers,
+        "campaign_id": CAMPAIGN_ID,
+        "manifest_sha256": manifest["manifest_sha256"],
+        "hash_matches_expected": manifest["manifest_sha256"] == "f52e4f89d903e0d8a40d7e865b8dee25f1a8d31a2780b7ca8852aacda479b39b",
+        "duration_seconds": DURATION_SECONDS,
+        "budgets": manifest["budgets"],
+        "provider_spacing_seconds": 10,
+        "follow_redirects": False,
+        "mode": "PAPER_ONLY",
+        "orders_enabled": False,
+        "free_bytes": free,
+        "floor_bytes": contract.min_free_disk_bytes(),
+        "key_present": helius_api_key() is not None,
+        "worker_path": str(worker),
+        "worker_present": worker.is_file(),
+        "requests_sent": 0,
+        "activated": False,
+        "database_present": (target / "stage47.db").is_file(),
+    }
+
+
 def dispatch_stage47d_campaign(*_args: Any, allow_network: bool = False, **_kwargs: Any) -> dict[str, Any]:
     """The pilot is proposed only. Network dispatch stays closed."""
 
