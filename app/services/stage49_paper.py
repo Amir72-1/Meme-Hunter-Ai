@@ -850,6 +850,220 @@ def execution_cost_manifest() -> dict[str, Any]:
     return payload
 
 
+def sol_usd_manifest() -> dict[str, Any]:
+    """One wrapped-SOL price read. It is not part of the seven-request cost manifest."""
+
+    from app.services.pumpswap_sdk_reference import WSOL_MINT
+
+    endpoint = "https://api.geckoterminal.com/api/v2/simple/networks/solana/token_price/" + WSOL_MINT
+    payload: dict[str, Any] = {
+        "campaign_id": "stage49a4-sol-usd-preview",
+        "mode": "PAPER_ONLY",
+        "orders_enabled": False,
+        "wallet_connected": False,
+        "activated": False,
+        "provider_requests_sent": 0,
+        "retries": 0,
+        "fallback_providers": False,
+        "follow_redirects": False,
+        "max_requests": 1,
+        "separate_from_execution_cost_manifest": "dc0544d30433c0584849b51ed0bffc984643c604902f6951b0afdba23d822bfd",
+        "requests": [
+            {
+                "provider": "gecko",
+                "method": "GET",
+                "endpoint": endpoint,
+                "max_count": 1,
+                "purpose": "Read one wrapped-SOL USD print for paper conversion of lamport fees. This is not a swap quote.",
+                "evidence_class": "SOL_USD_PRINT",
+                "pool_specific": False,
+            }
+        ],
+    }
+    payload["manifest_sha256"] = _sha256_payload({key: value for key, value in payload.items() if key != "manifest_sha256"})
+    return payload
+
+
+_STRATEGY_SLIPPAGE_BPS = Decimal("50")
+
+
+def _evidence_spec(record: dict[str, Any]) -> dict[str, Any]:
+    nested = record.get("request") if isinstance(record.get("request"), dict) else {}
+    params = record.get("params") if "params" in record else nested.get("params")
+    return {
+        "rpc_method": record.get("rpc_method") or nested.get("rpc_method"),
+        "endpoint": record.get("endpoint") or nested.get("endpoint"),
+        "params": params,
+        "method": record.get("method") or nested.get("method"),
+    }
+
+
+def _evidence_body(record: dict[str, Any]) -> dict[str, Any]:
+    response = record.get("response")
+    if isinstance(response, dict) and isinstance(response.get("body"), dict):
+        return response["body"]
+    return response if isinstance(response, dict) else {}
+
+
+def _evidence_rows(records: list[dict[str, Any]] | None, *, rpc_method: str | None = None, endpoint: str | None = None) -> list[tuple[dict[str, Any], dict[str, Any]]]:
+    rows = []
+    for record in records or []:
+        if not isinstance(record, dict):
+            continue
+        spec = _evidence_spec(record)
+        if rpc_method is not None and spec["rpc_method"] != rpc_method:
+            continue
+        if endpoint is not None and spec["endpoint"] != endpoint:
+            continue
+        rows.append((spec, _evidence_body(record)))
+    return rows
+
+
+def evidence_paper_cost(records: list[dict[str, Any]] | None, *, pool: str, size: Decimal, reserve_usd: Any = None) -> dict[str, Any]:
+    """Build a paper quote from stored reads. Missing critical evidence stays UNKNOWN and blocks entry."""
+
+    from app.services.pumpswap_feeconfig_layout import PUMP_FEE_PROGRAM_ID, inspect_fee_config, pump_amm_fee_config_pda, pump_bonding_fee_config_pda
+    from app.services.pumpswap_sdk_reference import WSOL_MINT
+    from app.services.stage47_worker import GECKO_MULTI
+
+    missing: list[str] = []
+    observation = current_ownership_observation()
+    amm_pda, _amm_bump = pump_amm_fee_config_pda()
+    bonding_pda, _bonding_bump = pump_bonding_fee_config_pda()
+    sol_endpoint = sol_usd_manifest()["requests"][0]["endpoint"]
+    pool_endpoint = GECKO_MULTI + pool
+    fees = None
+    fee_source = "MISSING"
+    if pool != FREG_POOL:
+        missing.append("pool_specific_evidence")
+    elif observation.get("canonical_pump_pool") is not False:
+        missing.append("pumpswap_fee_bps")
+        fee_source = "CANONICAL_TIER_UNRESOLVED"
+    else:
+        amm_rows = [row for row in _evidence_rows(records, rpc_method="getAccountInfo") if isinstance(row[0]["params"], list) and row[0]["params"] and row[0]["params"][0] == amm_pda]
+        account = ((amm_rows[0][1].get("result") or {}) if amm_rows else {}).get("value") if amm_rows else None
+        decoded = inspect_fee_config(account if isinstance(account, dict) else None, expected_address=amm_pda)
+        flat = (decoded.get("fields") or {}).get("flat_fees")
+        if decoded.get("status") == "INSPECTED" and decoded.get("owner") == PUMP_FEE_PROGRAM_ID and flat is not None:
+            fees = flat
+            fee_source = "AMM_FLAT_FEES_NON_CANONICAL_POOL"
+        else:
+            missing.append("pumpswap_fee_bps")
+    bonding_rows = [row for row in _evidence_rows(records, rpc_method="getAccountInfo") if isinstance(row[0]["params"], list) and row[0]["params"] and row[0]["params"][0] == bonding_pda]
+    if not bonding_rows or "result" not in bonding_rows[0][1]:
+        missing.append("bonding_fee_config_read")
+    sol = None
+    sol_rows = _evidence_rows(records, endpoint=sol_endpoint)
+    if sol_rows:
+        prices = ((sol_rows[-1][1].get("data") or {}).get("attributes") or {}).get("token_prices")
+        if isinstance(prices, dict):
+            sol = _decimal_cost(prices.get(WSOL_MINT))
+    if sol is None or sol <= 0:
+        missing.append("sol_usd")
+        sol = None
+    base_vault = observation.get("prefix_decoded_base_vault")
+    quote_vault = observation.get("prefix_decoded_quote_vault")
+    vault_rows = _evidence_rows(records, rpc_method="getTokenAccountBalance")
+    seen_vaults = set()
+    for spec, body in vault_rows:
+        params = spec["params"] if isinstance(spec["params"], list) else []
+        amount = ((body.get("result") or {}).get("value") or {}).get("amount") if isinstance(body.get("result"), dict) else None
+        if params and str(amount or "").isdigit():
+            seen_vaults.add(params[0])
+    if pool == FREG_POOL and (base_vault not in seen_vaults or quote_vault not in seen_vaults):
+        missing.append("vault_balances")
+    evidence_reserve = None
+    gecko_rows = _evidence_rows(records, endpoint=pool_endpoint)
+    if gecko_rows:
+        data = gecko_rows[-1][1].get("data")
+        attributes = data[0].get("attributes") if isinstance(data, list) and data and isinstance(data[0], dict) else {}
+        evidence_reserve = _decimal_cost((attributes or {}).get("reserve_in_usd"))
+    current_reserve = _decimal_cost(reserve_usd)
+    if evidence_reserve is None or evidence_reserve <= 0 or current_reserve is None or current_reserve <= 0:
+        missing.append("reserve_usd")
+    reserve = current_reserve if current_reserve is not None and current_reserve > 0 else evidence_reserve
+    priority = None
+    priority_rows = _evidence_rows(records, rpc_method="getRecentPrioritizationFees")
+    samples = priority_rows[-1][1].get("result") if priority_rows else None
+    if isinstance(samples, list) and samples and all(isinstance(item, dict) and isinstance(item.get("prioritizationFee"), int) for item in samples):
+        if all(int(item["prioritizationFee"]) == 0 for item in samples):
+            priority = Decimal("0")
+        else:
+            missing.append("priority_fee_usd")
+    else:
+        missing.append("priority_fee_usd")
+    rent_usd = UNKNOWN
+    rent_rows = _evidence_rows(records, rpc_method="getMinimumBalanceForRentExemption")
+    rent_lamports = rent_rows[-1][1].get("result") if rent_rows else None
+    if sol is not None and isinstance(rent_lamports, int):
+        rent_usd = format(sol * Decimal(rent_lamports) / Decimal("1000000000"), "f")
+    failed = UNKNOWN if sol is None or priority is None else format(sol * Decimal(DOCUMENTED_FEE_PER_SIGNATURE_LAMPORTS) / Decimal("1000000000") + priority, "f")
+    unique_missing = list(dict.fromkeys(missing))
+    blocked = {
+        "status": UNKNOWN,
+        "verified": False,
+        "verified_execution": False,
+        "entry_supported": False,
+        "permanent_cost_usd": UNKNOWN,
+        "failed_attempt_usd": failed,
+        "impact_within_tolerance": False,
+        "missing_critical": unique_missing,
+        "fee_source": fee_source,
+        "recoverable_rent_usd": rent_usd,
+        "rent_counted_as_permanent_cost": False,
+        "slippage_counted_as_cost": False,
+        "slippage_tolerance_source": "STRATEGY_LIMIT_NOT_OBSERVED",
+        "synthetic_cost_model_used": False,
+        "result_class": "GENUINE_DATA_PAPER",
+        "orders_enabled": False,
+        "wallet_connected": False,
+        "priority_fee_source": "MICRO_LAMPORTS_PER_CU_WITHOUT_COMPUTE_LIMIT" if "priority_fee_usd" in unique_missing else "MISSING",
+    }
+    if unique_missing or fees is None or sol is None or priority is None or reserve is None or size <= 0:
+        return blocked
+    assumptions = {
+        "label": "genuine-evidence",
+        "dex_fee_bps_per_side": Decimal(fees.lp_fee_bps),
+        "protocol_fee_bps_per_side": Decimal(fees.protocol_fee_bps),
+        "creator_fee_bps_per_side": Decimal(fees.creator_fee_bps),
+        "slippage_tolerance_bps": _STRATEGY_SLIPPAGE_BPS,
+        "priority_fee_usd": priority,
+        "assumed_sol_usd": sol,
+        "signatures_per_attempt": 1,
+        "new_account_sol": Decimal("0"),
+    }
+    quote = quote_trade(size, reserve, assumptions, opening_account=False)
+    supported = quote.get("impact_within_tolerance") is True and quote.get("permanent_cost_usd") not in (None, UNKNOWN)
+    quote.update(
+        {
+            "status": "GENUINE_EVIDENCE" if supported else UNKNOWN,
+            "verified": False,
+            "verified_execution": False,
+            "entry_supported": supported,
+            "missing_critical": [] if supported else ["impact_outside_tolerance"],
+            "fee_source": fee_source,
+            "recoverable_rent_usd": rent_usd,
+            "slippage_tolerance_source": "STRATEGY_LIMIT_NOT_OBSERVED",
+            "synthetic_cost_model_used": False,
+            "result_class": "GENUINE_DATA_PAPER",
+            "orders_enabled": False,
+            "wallet_connected": False,
+            "priority_fee_source": "ZERO_PRIORITIZATION_SAMPLES",
+            "sol_price_is_assumed": False,
+        }
+    )
+    return quote
+
+
+def _decimal_cost(value: Any) -> Decimal | None:
+    if isinstance(value, bool) or value in (None, "", UNKNOWN):
+        return None
+    try:
+        return Decimal(str(value))
+    except Exception:
+        return None
+
+
 def discovery_interval_comparison() -> dict[str, Any]:
     duration = 7200
     monitors = 2

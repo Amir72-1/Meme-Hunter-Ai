@@ -1,4 +1,8 @@
-"""Guarded dispatch for the two existing Stage 49A.3 manifests. Importing this module sends nothing."""
+"""Guarded read-only dispatch for the Stage 49 evidence manifests.
+
+Importing this module sends nothing. A request leaves the machine only when execute_evidence
+is called with the authorization phrase, confirm_send=True, and a transport.
+"""
 
 from __future__ import annotations
 
@@ -9,12 +13,23 @@ from pathlib import Path
 from typing import Any
 
 from app.services.stage49a4_runner import EVIDENCE_AUTHORIZATION_PHRASE
-from app.services.stage49_paper import execution_cost_manifest, ownership_followup_manifest
+from app.services.stage49_paper import execution_cost_manifest, ownership_followup_manifest, sol_usd_manifest
 
 EXPECTED = {
     "stage49a3-owner-account-preview": "bfa4a01e7a52166556cefcc6124ba696993bad4c275ee4b004716c417f0d99e1",
     "stage49a3-execution-cost-preview": "dc0544d30433c0584849b51ed0bffc984643c604902f6951b0afdba23d822bfd",
+    "stage49a4-sol-usd-preview": "08a515584bcb3b45e952bdc8b4cf2931d2320a34a2506d06c3e36fe912a5724f",
 }
+READ_RPC_METHODS = frozenset(
+    {
+        "getAccountInfo",
+        "getTokenAccountBalance",
+        "getRecentPrioritizationFees",
+        "getMinimumBalanceForRentExemption",
+    }
+)
+FORBIDDEN_RPC_METHODS = frozenset({"sendTransaction", "simulateTransaction", "requestAirdrop", "signTransaction"})
+SOLANA_RPC = "https://api.mainnet-beta.solana.com"
 SPACING_SECONDS = 1
 TIMEOUT_SECONDS = 20
 _SECRET = re.compile(r"(api-key=)[^&\s]+", re.IGNORECASE)
@@ -30,7 +45,81 @@ def _manifest(campaign_id: str) -> dict[str, Any]:
         return ownership_followup_manifest()
     if campaign_id == "stage49a3-execution-cost-preview":
         return execution_cost_manifest()
+    if campaign_id == "stage49a4-sol-usd-preview":
+        return sol_usd_manifest()
     raise RuntimeError("UNKNOWN_EVIDENCE_CAMPAIGN")
+
+
+def _paper_only(manifest: dict[str, Any]) -> None:
+    if manifest.get("mode") != "PAPER_ONLY" or manifest.get("orders_enabled") is True or manifest.get("wallet_connected") is True:
+        raise RuntimeError("EVIDENCE_NOT_PAPER_ONLY")
+
+
+def _reject_if_expired(manifest: dict[str, Any], now: datetime) -> None:
+    raw = manifest.get("expires_at")
+    if not isinstance(raw, str) or not raw:
+        return
+    if now >= datetime.fromisoformat(raw):
+        raise RuntimeError("EVIDENCE_EXPIRED")
+
+
+def gecko_endpoints() -> set[str]:
+    urls = set()
+    for manifest in (execution_cost_manifest(), sol_usd_manifest()):
+        for item in manifest["requests"]:
+            if item.get("method") == "GET" and isinstance(item.get("endpoint"), str):
+                urls.add(item["endpoint"])
+    return urls
+
+
+def evidence_request_permitted(spec: dict[str, Any]) -> bool:
+    """Allow only the exact read-only methods on the public RPC or the two Gecko reads."""
+
+    rpc_method = spec.get("rpc_method")
+    if rpc_method in FORBIDDEN_RPC_METHODS or spec.get("follow_redirects") is True:
+        return False
+    endpoint = spec.get("endpoint")
+    if spec.get("method") == "POST":
+        return (
+            spec.get("provider") == "solana_rpc"
+            and endpoint == SOLANA_RPC
+            and rpc_method in READ_RPC_METHODS
+            and isinstance(spec.get("params"), list)
+        )
+    if spec.get("method") == "GET":
+        return spec.get("provider") == "gecko" and endpoint in gecko_endpoints()
+    return False
+
+
+def readonly_evidence_transport(spec: dict[str, Any]) -> dict[str, Any]:
+    """One read-only HTTP call. No retry, no redirect, no transaction method."""
+
+    if not evidence_request_permitted(spec):
+        raise RuntimeError("REJECTED_ENDPOINT")
+    import httpx
+
+    timeout = httpx.Timeout(TIMEOUT_SECONDS, connect=5.0)
+    try:
+        if spec["method"] == "POST":
+            payload = {"jsonrpc": "2.0", "id": 1, "method": spec["rpc_method"], "params": spec["params"]}
+            response = httpx.post(spec["endpoint"], json=payload, timeout=timeout, follow_redirects=False)
+        else:
+            response = httpx.get(
+                spec["endpoint"],
+                timeout=timeout,
+                follow_redirects=False,
+                headers={"Accept": "application/json"},
+            )
+    except httpx.TimeoutException as exc:
+        return {"status": 0, "error_class": "TIMEOUT", "body": {"error": type(exc).__name__}, "retried": False}
+    except httpx.TransportError as exc:
+        return {"status": 0, "error_class": "NETWORK", "body": {"error": type(exc).__name__}, "retried": False}
+    raw = response.text or ""
+    try:
+        parsed: Any = json.loads(raw) if raw else None
+    except json.JSONDecodeError:
+        parsed = {"text": raw[:4000]}
+    return {"status": response.status_code, "body": parsed if isinstance(parsed, dict) else {"value": parsed}, "retried": False, "followed_redirect": False}
 
 
 def _require_phrase(phrase: str) -> None:
@@ -147,6 +236,7 @@ def execute_evidence(
     *,
     confirm_send: bool = False,
     fault: str | None = None,
+    now: datetime | None = None,
 ) -> dict[str, Any]:
     """Send only through an injected transport after the exact phrase and an explicit confirmation."""
 
@@ -154,6 +244,9 @@ def execute_evidence(
     if confirm_send is not True or transport is None:
         raise RuntimeError("EVIDENCE_EXECUTION_NOT_CONFIRMED")
     manifest = validate_manifest(campaign_id)
+    clock = now or datetime.now(timezone.utc)
+    _paper_only(manifest)
+    _reject_if_expired(manifest, clock)
     current = _load(ledger_path)
     campaigns = current.get("campaigns") if isinstance(current.get("campaigns"), dict) else {}
     ledger = campaigns.get(campaign_id)
@@ -169,10 +262,19 @@ def execute_evidence(
         raise RuntimeError("REJECTED_ENDPOINT")
     last = ledger.get("last_dispatch_at")
     if isinstance(last, str):
-        elapsed = (datetime.now(timezone.utc) - datetime.fromisoformat(last)).total_seconds()
+        elapsed = (clock - datetime.fromisoformat(last)).total_seconds()
         if elapsed < SPACING_SECONDS:
             raise RuntimeError("PROVIDER_SPACING")
+    if not evidence_request_permitted(spec):
+        raise RuntimeError("REJECTED_ENDPOINT")
     pending["state"] = "RESERVED"
+    pending["request"] = {
+        "provider": spec["provider"],
+        "method": spec["method"],
+        "endpoint": spec["endpoint"],
+        "rpc_method": spec["rpc_method"],
+        "params": spec["params"],
+    }
     ledger["reserved"] = int(ledger["reserved"]) + 1
     _write(ledger_path, current)
     if fault == "before_dispatch":
@@ -180,7 +282,7 @@ def execute_evidence(
     pending["state"] = "DISPATCHED"
     ledger["reserved"] = int(ledger["reserved"]) - 1
     ledger["consumed"] = int(ledger["consumed"]) + 1
-    ledger["last_dispatch_at"] = datetime.now(timezone.utc).isoformat()
+    ledger["last_dispatch_at"] = clock.isoformat()
     _write(ledger_path, current)
     if fault == "after_dispatch":
         raise RuntimeError("INJECTED_CRASH")

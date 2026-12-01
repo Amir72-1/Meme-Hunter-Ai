@@ -20,9 +20,11 @@ from app.services.stage49_paper import (
     SYNTHETIC,
     campaign_proposal,
     current_ownership_observation,
+    evidence_paper_cost,
     execution_cost_manifest,
     ownership_followup_manifest,
     quote_trade,
+    sol_usd_manifest,
 )
 
 RUNNER_VERSION = "stage49a4-runner-v1"
@@ -896,9 +898,19 @@ class ProspectiveRunner:
             self.connection.execute("UPDATE campaign SET emergency_stop = 1, stop_reason = 'DRAWDOWN' WHERE id = 1")
             return
         quote = decision["quote"]
-        if self._provider_mode() != "mock" or quote.get("permanent_cost_usd") in (None, UNKNOWN):
+        genuine = self._provider_mode() != "mock"
+        if genuine:
+            if quote.get("entry_supported") is not True or quote.get("synthetic_cost_model_used") is True or quote.get("permanent_cost_usd") in (None, UNKNOWN):
+                self._set_state(candidate, "INSUFFICIENT_DATA", "verified execution cost is unavailable", decision, now)
+                return
+            result_class = "GENUINE_DATA_PAPER"
+            rationale = "paper entry from genuine evidence"
+        elif quote.get("permanent_cost_usd") in (None, UNKNOWN):
             self._set_state(candidate, "INSUFFICIENT_DATA", "verified execution cost is unavailable", decision, now)
             return
+        else:
+            result_class = SYNTHETIC
+            rationale = "synthetic simulated entry"
         cost = Decimal(quote["permanent_cost_usd"])
         if Decimal(portfolio["cash"]) < size + cost:
             return
@@ -908,13 +920,13 @@ class ProspectiveRunner:
         quantity = size / price
         self.connection.execute(
             "INSERT INTO orders (client_order_id, mint, pool, side, status, notional, result_class, created_at) VALUES (?, ?, ?, 'BUY', 'FILLED', ?, ?, ?)",
-            (client_order_id, candidate["mint"], candidate["pool"], _money(size), SYNTHETIC, _now_text(now)),
+            (client_order_id, candidate["mint"], candidate["pool"], _money(size), result_class, _now_text(now)),
         )
         order_id = self.connection.execute("SELECT id FROM orders WHERE client_order_id = ?", (client_order_id,)).fetchone()["id"]
         cash_delta = -(size + cost)
         self.connection.execute(
             "INSERT INTO fills (fill_key, order_id, cash_delta, quantity, price, cost, invented, result_class, at) VALUES (?, ?, ?, ?, ?, ?, 0, ?, ?)",
-            (client_order_id, order_id, _money(cash_delta), _money(quantity), _money(price), _money(cost), SYNTHETIC, _now_text(now)),
+            (client_order_id, order_id, _money(cash_delta), _money(quantity), _money(price), _money(cost), result_class, _now_text(now)),
         )
         self.connection.execute(
             "UPDATE portfolio SET cash = ? WHERE id = 1",
@@ -946,7 +958,7 @@ class ProspectiveRunner:
             "UPDATE budgets SET monitoring_reserved = monitoring_reserved + ? WHERE provider = 'solana_rpc'",
             (int(need["rpc"]),),
         )
-        self._set_state(candidate, "POSITION_OPEN", "synthetic simulated entry", decision, now)
+        self._set_state(candidate, "POSITION_OPEN", rationale, decision, now)
 
     def _manage_position(self, candidate: sqlite3.Row, payload: dict[str, Any], decision: dict[str, Any], now: datetime) -> None:
         position = self._open_position(candidate["mint"], candidate["pool"])
@@ -985,21 +997,36 @@ class ProspectiveRunner:
         price = _decimal(payload.get("price_usd"))
         reserve = _decimal(payload.get("reserve_usd"))
         quantity = Decimal(position["quantity"]) * fraction
+        genuine = self._provider_mode() != "mock"
+        notional = None if price is None else quantity * price
+        if genuine:
+            quote = evidence_paper_cost(
+                payload.get("evidence_records") if isinstance(payload.get("evidence_records"), list) else [],
+                pool=str(candidate["pool"]),
+                size=notional if notional is not None and notional > 0 else Decimal("1"),
+                reserve_usd=payload.get("reserve_usd"),
+            )
+            result_class = "GENUINE_DATA_PAPER"
+            known_failure = quote.get("failed_attempt_usd")
+        else:
+            quote = None
+            result_class = SYNTHETIC
+            known_failure = None
         if price is None or reserve is None or reserve <= 0 or quantity <= 0:
             self.connection.execute("UPDATE positions SET status = 'EXIT_PENDING' WHERE id = ?", (position["id"],))
             self._set_state(candidate, "EXIT_PENDING", reason + "; fill not invented", decision, now)
-            self._record_failed_attempt(candidate, position, reason, now)
+            self._record_failed_attempt(candidate, position, reason, now, known_amount=known_failure)
             self.connection.execute(
                 "INSERT INTO events (at, kind, detail) VALUES (?, 'exit_failed', ?)",
                 (_now_text(now), reason),
             )
             return
-        notional = quantity * price
-        quote = quote_trade(notional, reserve, MEDIUM_COST if self._provider_mode() == "mock" else None, opening_account=False)
+        if not genuine:
+            quote = quote_trade(notional, reserve, MEDIUM_COST, opening_account=False)
         if quote.get("impact_within_tolerance") is not True or quote.get("permanent_cost_usd") in (None, UNKNOWN):
             self.connection.execute("UPDATE positions SET status = 'EXIT_PENDING' WHERE id = ?", (position["id"],))
             self._set_state(candidate, "EXIT_PENDING", reason + "; modeled exit is not executable", decision, now)
-            self._record_failed_attempt(candidate, position, reason, now)
+            self._record_failed_attempt(candidate, position, reason, now, known_amount=quote.get("failed_attempt_usd") if genuine else None)
             return
         cost = Decimal(quote["permanent_cost_usd"])
         proceeds = notional - cost
@@ -1014,12 +1041,12 @@ class ProspectiveRunner:
         realized = proceeds - basis
         self.connection.execute(
             "INSERT INTO orders (client_order_id, mint, pool, side, status, notional, result_class, created_at) VALUES (?, ?, ?, 'SELL', 'FILLED', ?, ?, ?)",
-            (client_order_id, candidate["mint"], candidate["pool"], _money(notional), SYNTHETIC, _now_text(now)),
+            (client_order_id, candidate["mint"], candidate["pool"], _money(notional), result_class, _now_text(now)),
         )
         order_id = self.connection.execute("SELECT id FROM orders WHERE client_order_id = ?", (client_order_id,)).fetchone()["id"]
         self.connection.execute(
             "INSERT INTO fills (fill_key, order_id, cash_delta, quantity, price, cost, invented, result_class, at) VALUES (?, ?, ?, ?, ?, ?, 0, ?, ?)",
-            (client_order_id, order_id, _money(proceeds), _money(quantity), _money(price), _money(cost), SYNTHETIC, _now_text(now)),
+            (client_order_id, order_id, _money(proceeds), _money(quantity), _money(price), _money(cost), result_class, _now_text(now)),
         )
         portfolio = self.connection.execute("SELECT * FROM portfolio WHERE id = 1").fetchone()
         day_loss = Decimal(portfolio["day_loss"])
@@ -1088,13 +1115,22 @@ class ProspectiveRunner:
             (int(position["rpc_reserve"] or 0),),
         )
 
-    def _record_failed_attempt(self, candidate: sqlite3.Row, position: sqlite3.Row, reason: str, now: datetime) -> None:
+    def _record_failed_attempt(self, candidate: sqlite3.Row, position: sqlite3.Row, reason: str, now: datetime, known_amount: str | None = None) -> None:
         key = f"failed:{candidate['mint']}:{candidate['pool']}"
         if self.connection.execute("SELECT 1 FROM cash_adjustments WHERE adjustment_key = ?", (key,)).fetchone():
             return
         if self._provider_mode() != "mock":
-            amount = UNKNOWN
+            parsed = _decimal(known_amount)
             result_class = "GENUINE_DATA_PAPER"
+            if parsed is None:
+                amount = UNKNOWN
+            else:
+                amount = _money(parsed)
+                portfolio = self.connection.execute("SELECT cash FROM portfolio WHERE id = 1").fetchone()
+                self.connection.execute(
+                    "UPDATE portfolio SET cash = ? WHERE id = 1",
+                    (_money(Decimal(portfolio["cash"]) - parsed),),
+                )
         else:
             quote = quote_trade(Decimal("1"), Decimal("1"), MEDIUM_COST, opening_account=False)
             amount = _money(Decimal(quote["failed_attempt_usd"]))
@@ -1177,7 +1213,16 @@ def _interval(state: str, decision: dict[str, Any]) -> int:
 def assess_observation(history: list[dict[str, Any]], payload: dict[str, Any], profile: str, provider_mode: str) -> dict[str, Any]:
     """Reuse the Stage 48 decision and the Stage 49A.2 gate. No network."""
 
-    gate = security_gate(_gate_snapshot(payload, provider_mode), profile=profile, position_open=False)
+    settings = PROFILES[profile if profile in PROFILES else DEFAULT_PROFILE]
+    cap = Decimal("100") * settings["max_position_fraction"]
+    genuine_cost = None
+    if provider_mode != "mock":
+        records = payload.get("evidence_records") if isinstance(payload.get("evidence_records"), list) else []
+        genuine_cost = evidence_paper_cost(records, pool=str(payload.get("pool") or ""), size=cap, reserve_usd=payload.get("reserve_usd"))
+    synthetic_costs = provider_mode == "mock" and payload.get("costs_known") is True
+    genuine_ready = isinstance(genuine_cost, dict) and genuine_cost.get("entry_supported") is True
+    costs_for_gate = synthetic_costs or genuine_ready
+    gate = security_gate(_gate_snapshot(payload, provider_mode, costs_known=costs_for_gate), profile=profile, position_open=False)
     share = None
     accounts = payload.get("accounts") if isinstance(payload.get("accounts"), list) else []
     for account in accounts:
@@ -1192,19 +1237,24 @@ def assess_observation(history: list[dict[str, Any]], payload: dict[str, Any], p
         "largest_account_share": None if share is None else format(share, "f"),
         "security_blocked": gate["decision"] in {"BLOCK_ENTRY", "REJECT_TOKEN", "EMERGENCY_EXIT_REQUIRED"},
     }
-    synthetic_costs = provider_mode == "mock" and payload.get("costs_known") is True
     research = evaluate_checkpoint(
         history,
         security,
         profile,
         news_match=False,
-        costs_known=synthetic_costs,
+        costs_known=costs_for_gate,
         owners_verified=payload.get("owners_verified") is True,
     )
     reserve = _decimal(payload.get("reserve_usd"))
-    settings = PROFILES[profile]
-    cap = Decimal("100") * settings["max_position_fraction"]
-    quote = quote_trade(cap, reserve, MEDIUM_COST if synthetic_costs else None, opening_account=False)
+    if synthetic_costs:
+        quote = quote_trade(cap, reserve, MEDIUM_COST, opening_account=False)
+        cost_assessment = "SYNTHETIC_SENSITIVITY"
+    elif genuine_ready and genuine_cost is not None:
+        quote = genuine_cost
+        cost_assessment = "GENUINE_EVIDENCE"
+    else:
+        quote = quote_trade(cap, reserve, None, opening_account=False)
+        cost_assessment = UNKNOWN
     viable = quote.get("impact_within_tolerance") is True and _decimal(quote.get("permanent_cost_usd")) is not None
     if viable and _decimal(quote["permanent_cost_usd"]) is not None:
         round_trip = _decimal(quote["permanent_cost_usd"]) * 2 / cap
@@ -1235,23 +1285,24 @@ def assess_observation(history: list[dict[str, Any]], payload: dict[str, Any], p
         "quote": quote,
         "rationale": research["rationale"] if gate["decision"] == "PASS_SECURITY_GATE" else gate["reason"],
         "security_decision": gate["decision"],
-        "cost_assessment": "SYNTHETIC_SENSITIVITY" if synthetic_costs else UNKNOWN,
+        "cost_assessment": cost_assessment,
         "priority": priority,
         "exit_urgency": research["opportunity"]["exit_urgency"],
         "observed_at": payload.get("observed_at"),
         "research_decision": research["decision"],
         "opportunity_overrode_security": False,
-        "result_class": SYNTHETIC if provider_mode == "mock" else "prospective",
+        "result_class": SYNTHETIC if provider_mode == "mock" else "GENUINE_DATA_PAPER",
     }
 
 
-def _gate_snapshot(payload: dict[str, Any], provider_mode: str) -> dict[str, Any]:
+def _gate_snapshot(payload: dict[str, Any], provider_mode: str, *, costs_known: bool | None = None) -> dict[str, Any]:
+    known = payload.get("costs_known") is True if costs_known is None else costs_known
     return {
         "supply": payload.get("supply", UNKNOWN),
         "accounts": payload.get("accounts") or [],
         "mint_authority": payload.get("mint_authority", UNKNOWN),
         "freeze_authority": payload.get("freeze_authority", UNKNOWN),
-        "costs_known": payload.get("costs_known") is True,
+        "costs_known": known,
         "liquidity_withdraw_authority": payload.get("liquidity_withdraw_authority", UNKNOWN),
         "extensions_present": payload.get("extensions_present") or [],
         "observed_at": payload.get("observed_at_unix"),
@@ -1523,9 +1574,12 @@ def sol_usd_evidence_requirements() -> dict[str, Any]:
             "activated": False,
             "provider_requests_sent": 0,
             "method": "GET",
-            "endpoint": "https://api.geckoterminal.com/api/v2/simple/networks/solana/token_price/So11111111111111111111111111111111111111112",
+            "endpoint": sol_usd_manifest()["requests"][0]["endpoint"],
             "purpose": "One wrapped-SOL USD print for paper conversion. Not part of the seven-request manifest.",
-            "authorization": "Requires a separate manifest and the evidence authorization phrase. Not authorized here.",
+            "authorization": "Requires the separate manifest and the evidence authorization phrase. Not authorized here.",
+            "campaign_id": sol_usd_manifest()["campaign_id"],
+            "manifest_sha256": sol_usd_manifest()["manifest_sha256"],
+            "max_requests": 1,
         },
     }
 
@@ -1596,6 +1650,7 @@ def pending_evidence_plan() -> dict[str, Any]:
 
     owner = ownership_followup_manifest()
     cost = execution_cost_manifest()
+    sol = sol_usd_manifest()
     owner_file = _stored_manifest("ownership_followup_manifest.json")
     cost_file = _stored_manifest("execution_cost_manifest.json")
     owner_match = owner["manifest_sha256"] == "bfa4a01e7a52166556cefcc6124ba696993bad4c275ee4b004716c417f0d99e1"
@@ -1617,8 +1672,8 @@ def pending_evidence_plan() -> dict[str, Any]:
             "ledger": "data/stage49_offline/evidence_dispatch_ledger.json",
             "command": "python -m tools.stage49a4_evidence --campaign stage49a3-owner-account-preview --plan",
             "authorize_command": "python -m tools.stage49a4_evidence --campaign stage49a3-owner-account-preview --authorize --phrase \"AUTHORIZE STAGE49A3 EVIDENCE READS\"",
-            "execute_command": "python -m tools.stage49a4_evidence --campaign stage49a3-owner-account-preview --execute --phrase \"AUTHORIZE STAGE49A3 EVIDENCE READS\"",
-            "authorization": "The phrase authorizes the ledger only. --execute still refuses until a later confirmation. No request has been sent.",
+            "execute_command": "python -m tools.stage49a4_evidence --campaign stage49a3-owner-account-preview --execute --confirm-send --phrase \"AUTHORIZE STAGE49A3 EVIDENCE READS\"",
+            "authorization": "The phrase records the ledger. --execute sends one read only when --confirm-send is also present.",
         },
         "execution_cost": {
             "campaign_id": cost["campaign_id"],
@@ -1632,8 +1687,20 @@ def pending_evidence_plan() -> dict[str, Any]:
             "ledger": "data/stage49_offline/evidence_dispatch_ledger.json",
             "command": "python -m tools.stage49a4_evidence --campaign stage49a3-execution-cost-preview --plan",
             "authorize_command": "python -m tools.stage49a4_evidence --campaign stage49a3-execution-cost-preview --authorize --phrase \"AUTHORIZE STAGE49A3 EVIDENCE READS\"",
-            "execute_command": "python -m tools.stage49a4_evidence --campaign stage49a3-execution-cost-preview --execute --phrase \"AUTHORIZE STAGE49A3 EVIDENCE READS\"",
-            "authorization": "The phrase authorizes the ledger only. --execute still refuses until a later confirmation. No request has been sent.",
+            "execute_command": "python -m tools.stage49a4_evidence --campaign stage49a3-execution-cost-preview --execute --confirm-send --phrase \"AUTHORIZE STAGE49A3 EVIDENCE READS\"",
+            "authorization": "The phrase records the ledger. Each --execute --confirm-send sends one of the seven reads.",
+        },
+        "sol_usd": {
+            "campaign_id": sol["campaign_id"],
+            "manifest_sha256": sol["manifest_sha256"],
+            "activated": False,
+            "provider_requests_sent": 0,
+            "max_requests": sol["max_requests"],
+            "endpoint": sol["requests"][0]["endpoint"],
+            "separate_from_execution_cost_manifest": sol["separate_from_execution_cost_manifest"],
+            "command": "python -m tools.stage49a4_evidence --campaign stage49a4-sol-usd-preview --plan",
+            "authorize_command": "python -m tools.stage49a4_evidence --campaign stage49a4-sol-usd-preview --authorize --phrase \"AUTHORIZE STAGE49A3 EVIDENCE READS\"",
+            "execute_command": "python -m tools.stage49a4_evidence --campaign stage49a4-sol-usd-preview --execute --confirm-send --phrase \"AUTHORIZE STAGE49A3 EVIDENCE READS\"",
         },
         "combined_maximum": owner["max_requests"] + cost["max_requests"],
         "combined_consumed": 0,
@@ -1641,8 +1708,27 @@ def pending_evidence_plan() -> dict[str, Any]:
     }
 
 
-def dispatch_pending_evidence(*_args: Any, **_kwargs: Any) -> dict[str, Any]:
-    raise RuntimeError("EVIDENCE_NOT_AUTHORIZED")
+def dispatch_pending_evidence(*_args: Any, **kwargs: Any) -> dict[str, Any]:
+    """Dispatch one authorized read. Missing phrase, confirmation, or transport still refuses."""
+
+    if kwargs.get("phrase") != EVIDENCE_AUTHORIZATION_PHRASE:
+        raise RuntimeError("EVIDENCE_NOT_AUTHORIZED")
+    if kwargs.get("confirm_send") is not True or kwargs.get("transport") is None or kwargs.get("ledger_path") is None:
+        raise RuntimeError("EVIDENCE_EXECUTION_NOT_CONFIRMED")
+    campaign_id = kwargs.get("campaign_id")
+    if not isinstance(campaign_id, str):
+        raise RuntimeError("UNKNOWN_EVIDENCE_CAMPAIGN")
+    from app.services.stage49a4_evidence import execute_evidence
+
+    return execute_evidence(
+        campaign_id,
+        str(kwargs["phrase"]),
+        kwargs["ledger_path"],
+        kwargs["transport"],
+        confirm_send=True,
+        fault=kwargs.get("fault"),
+        now=kwargs.get("now"),
+    )
 
 
 def revised_stage49b_manifest() -> dict[str, Any]:
@@ -1694,6 +1780,90 @@ def revised_stage49b_manifest() -> dict[str, Any]:
         "zero_trades_is_success": True,
         "provider_requests_sent": 0,
         "stage49b_previous_revision_activated": False,
+    }
+    payload["manifest_sha256"] = _sha(payload)
+    return payload
+
+
+def gecko_request_ceiling_source() -> dict[str, Any]:
+    """The historical 150 Gecko cap is the Stage 47 campaign budget, not a published provider limit."""
+
+    from app.services.stage47_continuous_agent import CAMPAIGN_ID as STAGE47_CAMPAIGN
+    from app.services.stage47_continuous_agent import GECKO_MAX
+    from app.services.stage47c_reliability import GECKO_MAX as STAGE47C_GECKO_MAX
+
+    return {
+        "constant": "GECKO_MAX",
+        "value": GECKO_MAX,
+        "source_file": "app/services/stage47_continuous_agent.py",
+        "source_line": 41,
+        "campaign_id": STAGE47_CAMPAIGN,
+        "classification": "INTERNAL_CAMPAIGN_RESTRICTION",
+        "provider_documented_limit": "UNKNOWN",
+        "provider_capability_matrix": "data/stage44_offline/provider_capability_matrix.json records geckoterminal known_rate_limits as UNKNOWN",
+        "stage47c_separate_internal_cap": STAGE47C_GECKO_MAX,
+        "constant_changed": False,
+    }
+
+
+def preliminary_stage49b_manifest() -> dict[str, Any]:
+    """Unactivated ceilings. This does not change the runner budgets or send a request."""
+
+    ceiling = gecko_request_ceiling_source()
+    full = monitoring_requirement(7200, 7200)
+    payload: dict[str, Any] = {
+        "campaign_id": "stage49b-prospective-paper",
+        "revision": "stage49b-preliminary",
+        "preserves_sha256": [
+            "22968f1b83536309453cb9a16a51c9f99c6ba00903a2e570bb29a093694135bf",
+            revised_stage49b_manifest()["manifest_sha256"],
+            "39e88c93b6e782b1da79c76d0bed518f3c95c152c2cb8d26ee02518b0dc49771",
+        ],
+        "replaces_prior_manifests": False,
+        "mode": "PAPER_ONLY",
+        "activated": False,
+        "orders_enabled": False,
+        "wallet_connected": False,
+        "execution_ready": False,
+        "duration_seconds": 7200,
+        "starting_virtual_usd": "100",
+        "strategy": "balanced",
+        "maximum_simultaneous_positions": 1,
+        "zero_trades_is_success": True,
+        "authorization_phrase": "AUTHORIZE STAGE49B PROSPECTIVE PAPER",
+        "budgets": {"gecko": 254, "solana_rpc": 29, "news_rss": 4, "social": 0, "combined": 287},
+        "budgets_applied": False,
+        "runner_budgets_changed": False,
+        "provider_requests_sent": 0,
+        "allocation": {
+            "discovery": 12,
+            "urgent_position_checks_30s": full["urgent_checks"],
+            "exit_liquidity": 1,
+            "failed_exit_observation": 1,
+            "normal_60s_checks_included_in_urgent_budget": full["normal_checks"],
+            "news": 4,
+            "social": 0,
+        },
+        "rpc_ceiling": 29,
+        "rpc_composition": {
+            "complete_holder_package": 20,
+            "execution_cost_rpc": 6,
+            "post_entry_reserve": 3,
+            "total": 29,
+            "holder_package_source": "mint, three largest-account snapshots, pool, 10 token-account reads, and 5 owner reads",
+        },
+        "sol_usd_refresh": {
+            "inside_gecko_ceiling": False,
+            "pre_campaign_manifest_requests": 1,
+            "in_campaign_fill_quotes": 3,
+            "unfunded_gecko_requests": 4,
+            "added_to_ceiling": False,
+            "reason": "The one-request SOL/USD manifest is outside this ceiling. Entry, a partial exit, and a full exit each need a current print. Thirty-second monitoring does not refresh it.",
+        },
+        "gecko_ceiling_source": ceiling,
+        "gecko_254_exceeds_internal_stage47_cap": True,
+        "provider_spacing_seconds_documented": 10,
+        "provider_published_gecko_limit": "UNKNOWN",
     }
     payload["manifest_sha256"] = _sha(payload)
     return payload

@@ -1,0 +1,25 @@
+{
+  "campaign_id": "stage49a4-sol-usd-preview",
+  "mode": "PAPER_ONLY",
+  "orders_enabled": false,
+  "wallet_connected": false,
+  "activated": false,
+  "provider_requests_sent": 0,
+  "retries": 0,
+  "fallback_providers": false,
+  "follow_redirects": false,
+  "max_requests": 1,
+  "separate_from_execution_cost_manifest": "dc0544d30433c0584849b51ed0bffc984643c604902f6951b0afdba23d822bfd",
+  "requests": [
+    {
+      "provider": "gecko",
+      "method": "GET",
+      "endpoint": "https://api.geckoterminal.com/api/v2/simple/networks/solana/token_price/So11111111111111111111111111111111111111112",
+      "max_count": 1,
+      "purpose": "Read one wrapped-SOL USD print for paper conversion of lamport fees. This is not a swap quote.",
+      "evidence_class": "SOL_USD_PRINT",
+      "pool_specific": false
+    }
+  ],
+  "manifest_sha256": "08a515584bcb3b45e952bdc8b4cf2931d2320a34a2506d06c3e36fe912a5724f"
+}

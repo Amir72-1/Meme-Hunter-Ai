@@ -1,0 +1,72 @@
+{
+  "campaign_id": "stage49b-prospective-paper",
+  "revision": "stage49b-preliminary",
+  "preserves_sha256": [
+    "22968f1b83536309453cb9a16a51c9f99c6ba00903a2e570bb29a093694135bf",
+    "3b1b7166eebe98e69614ed97d11294f47fef9b7813d7c5d9d70b93443eb3be09",
+    "39e88c93b6e782b1da79c76d0bed518f3c95c152c2cb8d26ee02518b0dc49771"
+  ],
+  "replaces_prior_manifests": false,
+  "mode": "PAPER_ONLY",
+  "activated": false,
+  "orders_enabled": false,
+  "wallet_connected": false,
+  "execution_ready": false,
+  "duration_seconds": 7200,
+  "starting_virtual_usd": "100",
+  "strategy": "balanced",
+  "maximum_simultaneous_positions": 1,
+  "zero_trades_is_success": true,
+  "authorization_phrase": "AUTHORIZE STAGE49B PROSPECTIVE PAPER",
+  "budgets": {
+    "gecko": 254,
+    "solana_rpc": 29,
+    "news_rss": 4,
+    "social": 0,
+    "combined": 287
+  },
+  "budgets_applied": false,
+  "runner_budgets_changed": false,
+  "provider_requests_sent": 0,
+  "allocation": {
+    "discovery": 12,
+    "urgent_position_checks_30s": 240,
+    "exit_liquidity": 1,
+    "failed_exit_observation": 1,
+    "normal_60s_checks_included_in_urgent_budget": 120,
+    "news": 4,
+    "social": 0
+  },
+  "rpc_ceiling": 29,
+  "rpc_composition": {
+    "complete_holder_package": 20,
+    "execution_cost_rpc": 6,
+    "post_entry_reserve": 3,
+    "total": 29,
+    "holder_package_source": "mint, three largest-account snapshots, pool, 10 token-account reads, and 5 owner reads"
+  },
+  "sol_usd_refresh": {
+    "inside_gecko_ceiling": false,
+    "pre_campaign_manifest_requests": 1,
+    "in_campaign_fill_quotes": 3,
+    "unfunded_gecko_requests": 4,
+    "added_to_ceiling": false,
+    "reason": "The one-request SOL/USD manifest is outside this ceiling. Entry, a partial exit, and a full exit each need a current print. Thirty-second monitoring does not refresh it."
+  },
+  "gecko_ceiling_source": {
+    "constant": "GECKO_MAX",
+    "value": 150,
+    "source_file": "app/services/stage47_continuous_agent.py",
+    "source_line": 41,
+    "campaign_id": "stage47b-operational-worker",
+    "classification": "INTERNAL_CAMPAIGN_RESTRICTION",
+    "provider_documented_limit": "UNKNOWN",
+    "provider_capability_matrix": "data/stage44_offline/provider_capability_matrix.json records geckoterminal known_rate_limits as UNKNOWN",
+    "stage47c_separate_internal_cap": 24,
+    "constant_changed": false
+  },
+  "gecko_254_exceeds_internal_stage47_cap": true,
+  "provider_spacing_seconds_documented": 10,
+  "provider_published_gecko_limit": "UNKNOWN",
+  "manifest_sha256": "101998af5f36181ea214e0bd5dcbdd9b70344144f46f6a5a4a8995f58795a64b"
+}

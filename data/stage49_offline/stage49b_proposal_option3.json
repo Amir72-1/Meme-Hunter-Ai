@@ -1,0 +1,55 @@
+{
+  "campaign_id": "stage49b-prospective-paper",
+  "revision": "stage49b-option3",
+  "preserves_sha256": [
+    "22968f1b83536309453cb9a16a51c9f99c6ba00903a2e570bb29a093694135bf",
+    "3b1b7166eebe98e69614ed97d11294f47fef9b7813d7c5d9d70b93443eb3be09"
+  ],
+  "replaces_prior_manifests": false,
+  "mode": "PAPER_ONLY",
+  "activated": false,
+  "orders_enabled": false,
+  "wallet_connected": false,
+  "execution_ready": false,
+  "duration_seconds": 7200,
+  "starting_virtual_usd": "100",
+  "strategy": "balanced",
+  "maximum_simultaneous_positions": 1,
+  "zero_trades_is_success": true,
+  "authorization_phrase": "AUTHORIZE STAGE49B PROSPECTIVE PAPER",
+  "budgets": {
+    "gecko": 254,
+    "solana_rpc": 20,
+    "news_rss": 4,
+    "social": 0,
+    "combined": 278
+  },
+  "budgets_applied": false,
+  "provider_requests_sent": 0,
+  "allocation": {
+    "discovery": 12,
+    "urgent_position_checks_30s": 240,
+    "exit_liquidity": 1,
+    "failed_exit_observation": 1,
+    "normal_60s_checks_included_in_urgent_budget": 120,
+    "news": 4,
+    "social": 0
+  },
+  "rpc_ceiling": 20,
+  "rpc_required_for_complete_holder_and_cost_and_post_entry": 29,
+  "rpc_ceiling_increased": false,
+  "rpc_shortfall": 9,
+  "provider_spacing_seconds_documented": 10,
+  "stored_stage47_gecko_ceiling": 150,
+  "gecko_ceiling_exceeds_stored_stage47_cap": true,
+  "sol_usd": "NOT_ESTABLISHED",
+  "commands": {
+    "preflight": "python -m tools.stage49a4_evidence --campaign stage49a3-owner-account-preview --plan",
+    "authorization": "python -c \"raise SystemExit('STAGE49B_NOT_ACTIVATED')\"",
+    "runner_launch": "python -c \"from app.services.stage49a4_runner import dispatch_stage49b; dispatch_stage49b()\"",
+    "status": "GET /api/v1/research/stage49a4",
+    "stop": "python -c \"raise SystemExit('STAGE49B_NOT_ACTIVATED')\"",
+    "emergency_stop": "python -c \"raise SystemExit('STAGE49B_NOT_ACTIVATED')\""
+  },
+  "manifest_sha256": "39e88c93b6e782b1da79c76d0bed518f3c95c152c2cb8d26ee02518b0dc49771"
+}
