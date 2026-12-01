@@ -1,0 +1,64 @@
+{
+  "reviewed_sha256": "3b1b7166eebe98e69614ed97d11294f47fef9b7813d7c5d9d70b93443eb3be09",
+  "proposal_preserved": true,
+  "activated": false,
+  "budgets_increased": false,
+  "duration_seconds": 7200,
+  "full_hold_requirement": {
+    "entry_supported": true,
+    "hold_seconds": 7200,
+    "urgent_checks": 240,
+    "normal_checks": 120,
+    "exit_liquidity_reads": 1,
+    "failed_exit_reads": 1,
+    "security_reassessments": 1,
+    "exit_assessments": 1,
+    "failed_exit_security_reads": 1,
+    "gecko": 242,
+    "rpc": 3,
+    "normal_interval_gecko": 122,
+    "urgent_interval_seconds": 30,
+    "normal_interval_seconds": 60,
+    "reason": "Urgent monitoring for the holding window, plus one exit-liquidity read, one failed-exit read, and three RPC checks."
+  },
+  "current_budget_supports_one_full_hold": false,
+  "gecko_left_after_12_discoveries": 14,
+  "maximum_hold_seconds_inside_current_gecko_remainder": 360,
+  "alternatives_for_review": [
+    {
+      "name": "keep-current-cap",
+      "gecko": 26,
+      "solana_rpc": 20,
+      "news_rss": 4,
+      "social": 0,
+      "combined": 50,
+      "duration_seconds": 7200,
+      "activated": false,
+      "outcome": "A 7,200-second urgent monitoring window needs 242 Gecko calls and 3 RPC calls. Entry stays refused. Zero trades is the supported outcome."
+    },
+    {
+      "name": "same-cap-short-final-window",
+      "gecko": 26,
+      "solana_rpc": 20,
+      "news_rss": 4,
+      "social": 0,
+      "combined": 50,
+      "duration_seconds": 7200,
+      "activated": false,
+      "maximum_hold_seconds": 360,
+      "outcome": "Discovery stays capped at 12. The remaining 14 Gecko calls can monitor one position only while the campaign time left fits that reserve."
+    },
+    {
+      "name": "review-only-urgent-hold-increase",
+      "gecko": 254,
+      "solana_rpc": 20,
+      "news_rss": 4,
+      "social": 0,
+      "combined": 278,
+      "duration_seconds": 7200,
+      "activated": false,
+      "applied": false,
+      "outcome": "This would cover 12 discoveries and one urgent-cadence position for 7,200 seconds. It is not applied."
+    }
+  ]
+}

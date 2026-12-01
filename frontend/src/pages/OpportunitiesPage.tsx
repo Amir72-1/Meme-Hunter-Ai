@@ -109,6 +109,30 @@ type Stage48Research = {
   security_note?: string;
 };
 
+type Stage49A4Research = {
+  mode?: string;
+  prospective_status?: string;
+  result_class?: string;
+  freg_decision?: string;
+  agent_state?: string;
+  strategy?: string;
+  expires_at?: string | null;
+  virtual_cash?: string;
+  open_positions?: number;
+  realized_pnl?: string;
+  unrealized_pnl?: string;
+  reserved_cash?: string;
+  execution_costs?: string;
+  equity?: string;
+  drawdown?: string | null;
+  emergency_stop?: boolean;
+  heartbeat?: string | null;
+  orders_enabled?: boolean;
+  execution_ready?: boolean;
+  budgets?: Record<string, { maximum?: number; consumed?: number; reserved?: number }>;
+  candidates?: { symbol?: string; state?: string; security_decision?: string; rationale?: string }[];
+};
+
 type Stage49Research = {
   mode?: string;
   strategy?: string;
@@ -235,6 +259,11 @@ export function OpportunitiesPage() {
   const stage49 = useQuery({
     queryKey: ["research-stage49"],
     queryFn: () => api.researchStage49() as Promise<Stage49Research>,
+    staleTime: 120_000,
+  });
+  const stage49a4 = useQuery({
+    queryKey: ["research-stage49a4"],
+    queryFn: () => api.researchStage49a4() as Promise<Stage49A4Research>,
     staleTime: 120_000,
   });
   const list = useQuery({
@@ -603,6 +632,44 @@ export function OpportunitiesPage() {
           <p className="mt-1 text-xs text-zinc-400">
             Reason {displayValue(stage49.data?.holder_intelligence?.rejection_or_waiting_reason ?? "holder evidence is incomplete")}. Freshness{" "}
             {displayValue(stage49.data?.holder_intelligence?.evidence_freshness ?? "UNKNOWN")}. Class {displayValue(stage49.data?.holder_intelligence?.result_class ?? "historical")}.
+          </p>
+        </QueryState>
+      </Card>
+
+      <Card title="Prospective paper runner" eyebrow="GET /api/v1/research/stage49a4 — not a live order">
+        <QueryState isLoading={stage49a4.isLoading} error={stage49a4.error} empty={false}>
+          <p className="mb-3 text-xs text-zinc-500">
+            Prospective status {displayValue(stage49a4.data?.prospective_status ?? "NOT_STARTED")}. Result{" "}
+            {displayValue(stage49a4.data?.result_class ?? "prospective")}. Synthetic fixture results stay labeled SYNTHETIC and are separate from this book.
+            Mode {displayValue(stage49a4.data?.mode ?? "PAPER_ONLY")}. Agent {displayValue(stage49a4.data?.agent_state ?? "STOPPED")}. Strategy{" "}
+            {displayValue(stage49a4.data?.strategy ?? "balanced")}. Cash starts at 100 with no positions until a campaign exists. Execution ready{" "}
+            {stage49a4.data?.execution_ready ? "yes" : "no"}. freg {displayValue(stage49a4.data?.freg_decision ?? "BLOCK_ENTRY")}. Controls stay off and cannot authorize requests.
+          </p>
+          <p className="text-xs text-zinc-300">
+            Cash {displayValue(stage49a4.data?.virtual_cash ?? "100")}. Reserved {displayValue(stage49a4.data?.reserved_cash ?? "0")}. Open positions{" "}
+            {displayValue(stage49a4.data?.open_positions ?? 0)}. Realized {displayValue(stage49a4.data?.realized_pnl ?? "0")}. Unrealized{" "}
+            {displayValue(stage49a4.data?.unrealized_pnl ?? "UNKNOWN")}. Equity {displayValue(stage49a4.data?.equity ?? "UNKNOWN")}. Drawdown{" "}
+            {displayValue(stage49a4.data?.drawdown ?? "UNKNOWN")}. Execution costs {displayValue(stage49a4.data?.execution_costs ?? "0")}.
+          </p>
+          <p className="mt-1 text-xs text-zinc-400">
+            Provider budget{" "}
+            {stage49a4.data?.budgets && Object.keys(stage49a4.data.budgets).length
+              ? Object.entries(stage49a4.data.budgets)
+                  .map(([name, row]) => `${name} ${row.consumed ?? 0}/${row.maximum ?? 0} reserved ${row.reserved ?? 0}`)
+                  .join("; ")
+              : "not started"}
+            .
+          </p>
+          <p className="mt-1 text-xs text-zinc-300">
+            Emergency stop {stage49a4.data?.emergency_stop ? "on" : "off"}. Stopping the runner does not liquidate positions. Heartbeat{" "}
+            {displayValue(stage49a4.data?.heartbeat ?? "none")}. Campaign deadline {displayValue(stage49a4.data?.expires_at ?? "not started")}.
+          </p>
+          <p className="mt-1 text-xs text-zinc-400">
+            {(stage49a4.data?.candidates ?? []).length
+              ? (stage49a4.data?.candidates ?? [])
+                  .map((row) => `${row.symbol ?? "token"} ${row.state ?? "UNKNOWN"} ${row.security_decision ?? ""} ${row.rationale ?? ""}`.trim())
+                  .join("; ")
+              : "No prospective candidates. Zero trades is a valid result."}
           </p>
         </QueryState>
       </Card>

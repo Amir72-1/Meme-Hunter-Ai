@@ -50,6 +50,7 @@ const EXACT_API = new Set([
   "/api/v1/research/candidates",
   "/api/v1/research/status",
   "/api/v1/research/stage46",
+  "/api/v1/research/stage49a4",
   "/api/v1/research/traders/status",
   "/api/v1/research/traders",
   "/api/v1/research/traders/patterns",

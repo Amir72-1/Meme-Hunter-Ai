@@ -1,0 +1,20 @@
+{
+  "existing_manifest_sha256": "dc0544d30433c0584849b51ed0bffc984643c604902f6951b0afdba23d822bfd",
+  "existing_request_count": 7,
+  "manifest_modified": false,
+  "sol_usd_from_existing_requests": "NOT_ESTABLISHED",
+  "reason": "Fee-config accounts, vault balances, prioritization fees, and rent exemption are lamport or token amounts. The Gecko pool read is parsed for base-token price and reserve USD, not for a SOL/USD rate. No stored response is available, so none of the seven calls is treated as a conversion source.",
+  "documented_base_fee": "5000 lamports per signature. USD value stays UNKNOWN until a SOL/USD source is authorized.",
+  "priority_fee": "The pending getRecentPrioritizationFees read would be an estimate, not an incurred fee.",
+  "modeled_execution_cost": "Synthetic sensitivity only. It is not an actual transaction fee.",
+  "actual_incurred_transaction_fee": "NOT_MEASURED",
+  "real_transaction_required": false,
+  "proposed_separate_request": {
+    "activated": false,
+    "provider_requests_sent": 0,
+    "method": "GET",
+    "endpoint": "https://api.geckoterminal.com/api/v2/simple/networks/solana/token_price/So11111111111111111111111111111111111111112",
+    "purpose": "One wrapped-SOL USD print for paper conversion. Not part of the seven-request manifest.",
+    "authorization": "Requires a separate manifest and the evidence authorization phrase. Not authorized here."
+  }
+}

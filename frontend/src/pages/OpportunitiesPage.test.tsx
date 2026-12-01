@@ -75,6 +75,22 @@ describe("AI Opportunity Hunter Stage 42 research", () => {
           providers: { geckoterminal_new_pools: { coverage: "LIVE_RESPONSE_RECORDED" } },
         });
       }
+      if (href.includes("/api/v1/research/stage49a4")) {
+        return jsonOk({
+          mode: "PAPER_ONLY",
+          agent_state: "STOPPED",
+          strategy: "balanced",
+          virtual_cash: "100",
+          open_positions: 0,
+          realized_pnl: "0",
+          unrealized_pnl: "UNKNOWN",
+          equity: "UNKNOWN",
+          emergency_stop: false,
+          orders_enabled: false,
+          execution_ready: false,
+          candidates: [],
+        });
+      }
       if (href.includes("/api/v1/research/stage49")) {
         return jsonOk({
           mode: "PAPER_ONLY",
@@ -193,6 +209,22 @@ describe("AI Opportunity Hunter Stage 42 research", () => {
           known_cost: "UNKNOWN",
           scheduling_enabled: false,
           providers: { geckoterminal_new_pools: { coverage: "LIVE_RESPONSE_RECORDED" } },
+        });
+      }
+      if (href.includes("/api/v1/research/stage49a4")) {
+        return jsonOk({
+          mode: "PAPER_ONLY",
+          agent_state: "STOPPED",
+          strategy: "balanced",
+          virtual_cash: "100",
+          open_positions: 0,
+          realized_pnl: "0",
+          unrealized_pnl: "UNKNOWN",
+          equity: "UNKNOWN",
+          emergency_stop: false,
+          orders_enabled: false,
+          execution_ready: false,
+          candidates: [],
         });
       }
       if (href.includes("/api/v1/research/stage49")) {

@@ -119,6 +119,7 @@ export const api = {
   researchStage47: () => getJson("/api/v1/research/stage47"),
   researchStage48: () => getJson("/api/v1/research/stage48"),
   researchStage49: () => getJson("/api/v1/research/stage49"),
+  researchStage49a4: () => getJson("/api/v1/research/stage49a4"),
   researchDashboard: () => getJson("/api/v1/research/dashboard"),
   researchTradersStatus: () => getJson("/api/v1/research/traders/status"),
   researchTraders: () => getJson("/api/v1/research/traders"),

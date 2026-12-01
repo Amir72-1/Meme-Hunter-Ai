@@ -1,0 +1,53 @@
+{
+  "campaign_id": "stage49b-prospective-paper",
+  "revision": "stage49a4",
+  "supersedes_sha256": "22968f1b83536309453cb9a16a51c9f99c6ba00903a2e570bb29a093694135bf",
+  "mode": "PAPER_ONLY",
+  "activated": false,
+  "orders_enabled": false,
+  "wallet_connected": false,
+  "duration_seconds": 7200,
+  "duration_increased": false,
+  "discovery_interval_seconds": 300,
+  "budgets": {
+    "gecko": 26,
+    "solana_rpc": 20,
+    "news_rss": 4,
+    "social": 0,
+    "combined": 50
+  },
+  "budgets_increased": false,
+  "allocation": {
+    "discovery": 12,
+    "candidate_monitoring": 8,
+    "exit_liquidity_observations": 4,
+    "news_monitoring": 4,
+    "mint_security": 1,
+    "largest_accounts": 1,
+    "pool_account": 1,
+    "holder_account_reads": 4,
+    "ownership_followups": 2,
+    "vault_balances": 2,
+    "fee_configs": 2,
+    "priority_fee_estimate": 1,
+    "rent_exemption": 1,
+    "post_entry_security": 2,
+    "exit_assessment": 2,
+    "social": 0
+  },
+  "unallocated_within_cap": {
+    "gecko": 2,
+    "solana_rpc": 1,
+    "purpose": "Left unassigned inside the existing cap. Not a retry pool and not an automatic budget increase."
+  },
+  "safe_support": {
+    "fully_verified_candidates": 1,
+    "open_positions": 1,
+    "reason": "The existing cap assigns 12 Gecko discoveries, 8 candidate monitors, and 4 exit-liquidity reads, with 2 Gecko calls left unassigned. The 20 RPC calls assign 19 to one token's security, holder reads, owner follow-ups, vaults, fee configs, a priority estimate, rent, and exit checks, with 1 RPC call left unassigned. A second fully verified candidate or a second open position does not fit. Anything past those caps stays unresolved and blocks entry."
+  },
+  "sol_usd": "NOT_ESTABLISHED",
+  "zero_trades_is_success": true,
+  "provider_requests_sent": 0,
+  "stage49b_previous_revision_activated": false,
+  "manifest_sha256": "3b1b7166eebe98e69614ed97d11294f47fef9b7813d7c5d9d70b93443eb3be09"
+}
