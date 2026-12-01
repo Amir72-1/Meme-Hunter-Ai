@@ -1,6 +1,6 @@
 {
   "campaign_id": "stage47d-provider-validation",
-  "status": "UNUSED",
+  "status": "ARMED",
   "dispatched": false,
   "attempt_count": 0,
   "live_http": false,

@@ -9,6 +9,7 @@ import sqlite3
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any, Callable
+from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
 
 from app.services.news_collector import DEFAULT_RSS_FEEDS, parse_rss_xml
 from app.services.solana_pda import is_valid_pubkey
@@ -22,6 +23,7 @@ from app.services.stage47_continuous_agent import (
     ContinuousAgent,
     assess_research_security,
     campaign_manifest,
+    classify_token2022,
     budget_feasibility,
     can_accept_candidate,
     classify_execution_liquidity,
@@ -276,17 +278,234 @@ def classify_token_accounts(accounts: list[dict[str, Any]], *, verified_vaults: 
     }
 
 
+VERIFIED_LIQUIDITY_VAULT = "VERIFIED_LIQUIDITY_VAULT"
+VERIFIED_BURN = "VERIFIED_BURN"
+ORDINARY_HOLDER = "ORDINARY_HOLDER"
+PROGRAM_CONTROLLED = "PROGRAM_CONTROLLED"
+UNKNOWN_OWNERSHIP = "UNKNOWN_OWNERSHIP"
+
+
+def classify_account_ownership(
+    address: str,
+    *,
+    verified_vaults: set[str] | None = None,
+    verified_holders: set[str] | None = None,
+    verified_programs: set[str] | None = None,
+) -> str:
+    """Classify one token account. An unverified address stays unknown and is not called a developer or pool."""
+
+    if address in BURN_ADDRESSES:
+        return VERIFIED_BURN
+    if address and address in (verified_vaults or set()):
+        return VERIFIED_LIQUIDITY_VAULT
+    if address and address in (verified_programs or set()):
+        return PROGRAM_CONTROLLED
+    if address and address in (verified_holders or set()):
+        return ORDINARY_HOLDER
+    return UNKNOWN_OWNERSHIP
+
+
+def _token_amount(account: dict[str, Any]) -> int | None:
+    raw = account.get("amount")
+    if isinstance(raw, str) and raw.isdigit():
+        return int(raw)
+    if isinstance(raw, int) and not isinstance(raw, bool):
+        return raw
+    return None
+
+
+def classify_largest_account_ownership(
+    accounts: list[dict[str, Any]],
+    *,
+    supply: int | None = None,
+    verified_vaults: set[str] | None = None,
+    verified_holders: set[str] | None = None,
+    verified_programs: set[str] | None = None,
+) -> dict[str, Any]:
+    """Keep every account in the concentration sample unless it is a verified burn or verified vault."""
+
+    rows = []
+    included = 0
+    excluded = 0
+    largest_included = 0
+    largest_address = ""
+    for account in accounts:
+        if not isinstance(account, dict):
+            continue
+        address = str(account.get("address") or "")
+        kind = classify_account_ownership(
+            address,
+            verified_vaults=verified_vaults,
+            verified_holders=verified_holders,
+            verified_programs=verified_programs,
+        )
+        amount = _token_amount(account)
+        exclude = kind in {VERIFIED_BURN, VERIFIED_LIQUIDITY_VAULT}
+        if amount is not None:
+            if exclude:
+                excluded += amount
+            else:
+                included += amount
+                if amount >= largest_included:
+                    largest_included = amount
+                    largest_address = address
+        rows.append({"address": address, "ownership": kind, "amount": amount, "excluded_from_concentration": exclude, "assumed_developer": False, "assumed_liquidity_pool": False})
+    share = None if supply in (None, 0) or largest_included <= 0 else largest_included / supply
+    return {
+        "accounts": rows,
+        "token_account_concentration": "OBSERVED_SAMPLE" if rows else "UNKNOWN",
+        "beneficial_owner_concentration": "UNKNOWN",
+        "largest_included_address": largest_address or None,
+        "largest_included_share": None if share is None else format(share, "f"),
+        "included_raw_amount": included,
+        "excluded_raw_amount": excluded,
+        "exclusion_requires_verified_evidence": True,
+        "sample_limit": 20,
+        "census_complete": False,
+    }
+
+
+def _authority_status(info: dict[str, Any], field: str) -> str:
+    if field not in info:
+        return "UNKNOWN"
+    return "VERIFIED_REVOKED" if info.get(field) is None else "VERIFIED_PRESENT"
+
+
+def _stored_mint_body(evidence: Path, pool_address: str) -> dict[str, Any] | None:
+    path = evidence / f"security-{pool_address}-getAccountInfo.json"
+    if not path.is_file():
+        return None
+    stored = json.loads(path.read_text(encoding="utf-8"))
+    body = stored.get("body") if isinstance(stored, dict) else None
+    return body if isinstance(body, dict) else None
+
+
+def _parsed_mint_info(body: dict[str, Any] | None) -> dict[str, Any]:
+    if not isinstance(body, dict):
+        return {}
+    try:
+        info = body["result"]["value"]["data"]["parsed"]["info"]
+    except (KeyError, TypeError):
+        return {}
+    return info if isinstance(info, dict) else {}
+
+
+def security_inputs_from_rpc(
+    method: str,
+    mint: str,
+    body: dict[str, Any] | None,
+    accounts: list[dict[str, Any]],
+    *,
+    error_class: str | None,
+    prior_mint: dict[str, Any] | None = None,
+    verified_vaults: set[str] | None = None,
+    verified_holders: set[str] | None = None,
+    verified_programs: set[str] | None = None,
+) -> tuple[dict[str, Any], dict[str, Any]]:
+    """Copy verified parsed fields into an assessment. Missing fields stay UNKNOWN."""
+
+    concentration = "UNKNOWN"
+    ownership = classify_largest_account_ownership(accounts) if accounts else None
+    if accounts:
+        concentration = classify_token_accounts(accounts, verified_vaults=verified_vaults)["token_account_concentration"]
+    evidence: dict[str, Any] = {
+        "holder_concentration": concentration,
+        "beneficial_ownership": "UNKNOWN",
+        "owner_concentration": "UNKNOWN",
+        "mint_authority_status": "UNKNOWN",
+        "freeze_authority_status": "UNKNOWN",
+        "token_program": "UNKNOWN",
+        "developer_activity": "UNKNOWN",
+    }
+    extensions: dict[str, Any] = {"parser_complete": False, "token_2022_method_support": "UNKNOWN", "rpc_error_class": error_class}
+    if error_class or not isinstance(body, dict):
+        if ownership:
+            evidence["ownership"] = {key: value for key, value in ownership.items() if key != "accounts"}
+            evidence["ownership_classes"] = ownership["accounts"]
+        return evidence, extensions
+    mint_body = body if method == "getAccountInfo" else prior_mint
+    info = _parsed_mint_info(mint_body)
+    if info:
+        evidence["mint_authority_status"] = _authority_status(info, "mintAuthority")
+        evidence["freeze_authority_status"] = _authority_status(info, "freezeAuthority")
+        evidence["mint_authority"] = info.get("mintAuthority", "UNKNOWN")
+        evidence["freeze_authority"] = info.get("freezeAuthority", "UNKNOWN")
+        owner = ""
+        try:
+            owner = str(mint_body["result"]["value"].get("owner") or "")
+        except (KeyError, TypeError):
+            owner = ""
+        evidence["token_program"] = owner or "UNKNOWN"
+        classified = classify_token2022(mint, mint_body)
+        extensions = {**classified, "rpc_error_class": error_class}
+        if owner == TOKEN_2022_PROGRAM and method == "getAccountInfo":
+            extensions["token_2022_method_support"] = {
+                "mint": mint,
+                "method": "getAccountInfo",
+                "observed": "SUCCESS_FOR_THIS_MINT",
+                "universal_compatibility": False,
+            }
+        else:
+            extensions["token_2022_method_support"] = "UNKNOWN"
+    if method == "getTokenLargestAccounts" and accounts:
+        program_known = evidence.get("token_program") not in (None, "", "UNKNOWN")
+        extensions["token_2022_method_support"] = {
+            "mint": mint,
+            "method": "getTokenLargestAccounts",
+            "observed": "SUCCESS_FOR_THIS_MINT",
+            "universal_compatibility": False,
+            "token_program_known_from_this_response": program_known,
+        }
+        supply_text = info.get("supply") if info else None
+        supply = int(supply_text) if isinstance(supply_text, str) and supply_text.isdigit() else None
+        ownership = classify_largest_account_ownership(
+            accounts,
+            supply=supply,
+            verified_vaults=verified_vaults,
+            verified_holders=verified_holders,
+            verified_programs=verified_programs,
+        )
+        evidence["ownership"] = {key: value for key, value in ownership.items() if key != "accounts"}
+        evidence["ownership_classes"] = ownership["accounts"]
+        evidence["largest_account_share"] = ownership["largest_included_share"] if ownership["largest_included_share"] is not None else "UNKNOWN"
+    return evidence, extensions
+
+
+def canonical_article_url(url: str) -> str:
+    """Drop tracking parameters. This does not fetch the article."""
+
+    raw = str(url or "").strip()
+    if not raw:
+        return ""
+    parts = urlsplit(raw)
+    if not parts.scheme or not parts.netloc:
+        return raw
+    query = [(key, value) for key, value in parse_qsl(parts.query, keep_blank_values=True) if not key.lower().startswith("utm_")]
+    return urlunsplit((parts.scheme, parts.netloc, parts.path, urlencode(query), ""))
+
+
+def content_fingerprint(title: str, url: str) -> str:
+    identity = canonical_article_url(url) or " ".join(str(title or "").lower().split())
+    return hashlib.sha256(identity.encode("utf-8")).hexdigest()[:16]
+
+
 def classify_article(article: dict[str, Any], *, now: datetime, seen_titles: dict[str, set[str]]) -> dict[str, Any]:
     title = str(article.get("title") or "")
     source = str(article.get("source") or "")
+    url = str(article.get("url") or "")
+    canonical = str(article.get("canonical_url") or "") or canonical_article_url(url)
     key = " ".join(title.lower().split())
     published = article.get("published_at")
     freshness = "UNKNOWN"
     if isinstance(published, datetime):
         age = (now - published.astimezone(timezone.utc)).total_seconds()
         freshness = "FRESH" if age <= 6 * 3600 else "RECENT" if age <= 36 * 3600 else "STALE"
+        published_text = published.astimezone(timezone.utc).isoformat()
+    else:
+        published_text = None if published in (None, "") else str(published)
     lowered = title.lower()
-    if "sponsored" in lowered or "paid" in lowered:
+    paid = "sponsored" in lowered or "paid" in lowered or article.get("paid_promotion") is True
+    if paid:
         kind = "PAID_PROMOTION"
     elif "rumor" in lowered or "unconfirmed" in lowered:
         kind = "UNVERIFIED_RUMOR"
@@ -301,10 +520,20 @@ def classify_article(article: dict[str, Any], *, now: datetime, seen_titles: dic
     sources = seen_titles.setdefault(key, set())
     independent = source not in sources and bool(source)
     sources.add(source)
+    credibility = "LOW" if paid else "CREDIBLE_REPORTING" if source in CREDIBLE_SOURCES and kind != "PAID_PROMOTION" else "LOW"
     return {
         "title": title,
+        "url": url,
+        "canonical_url": canonical,
+        "published_at": published_text,
+        "retrieved_at": None if article.get("retrieved_at") in (None, "") else str(article.get("retrieved_at")),
         "source": source,
-        "credibility": "CREDIBLE_REPORTING" if source in CREDIBLE_SOURCES and kind != "PAID_PROMOTION" else "LOW",
+        "feed_id": str(article.get("feed_id") or source),
+        "fingerprint": content_fingerprint(title, canonical or url),
+        "classification": kind,
+        "credibility": credibility,
+        "relevance": "NOT_ORGANIC_DEMAND" if paid else str(article.get("relevance") or "UNSCORED"),
+        "paid_promotion_is_not_organic_demand": paid,
         "kind": kind,
         "freshness": freshness,
         "independent_corroboration": independent and len(sources) > 1,
@@ -502,19 +731,35 @@ def _articles_from_text(text: str, source: str) -> tuple[list[dict[str, Any]], s
 
 
 def _article_key(article: dict[str, Any]) -> tuple[str, str, str]:
+    """Prefer a canonical URL. A title is only the fallback when no URL was parsed."""
+
+    feed = str(article.get("feed_id") or article.get("source") or "")
+    canonical = canonical_article_url(str(article.get("canonical_url") or article.get("url") or ""))
+    if canonical:
+        return feed, canonical, str(article.get("fingerprint") or content_fingerprint(str(article.get("title") or ""), canonical))
     title = " ".join(str(article.get("title") or "").lower().split())
-    url = str(article.get("url") or "").strip()
-    source = str(article.get("source") or "")
-    return source, url, title
+    return feed, "", title
+
+
+def _article_key_usable(key: tuple[str, str, str]) -> bool:
+    return bool(key[1] or key[2])
 
 
 def _slim_article(article: dict[str, Any], source: str, observation: str) -> dict[str, Any]:
     published = article.get("published_at")
+    url = str(article.get("url") or "")
     return {
         "title": str(article.get("title") or "")[:300],
-        "url": str(article.get("url") or "")[:500],
+        "url": url[:500],
+        "canonical_url": str(article.get("canonical_url") or canonical_article_url(url))[:500],
         "source": str(article.get("source") or source)[:120],
+        "feed_id": str(article.get("feed_id") or source)[:300],
         "published_at": None if published is None else str(published)[:40],
+        "retrieved_at": None if article.get("retrieved_at") in (None, "") else str(article.get("retrieved_at"))[:40],
+        "classification": article.get("classification") or article.get("kind"),
+        "credibility": article.get("credibility"),
+        "relevance": article.get("relevance") or "UNSCORED",
+        "fingerprint": str(article.get("fingerprint") or content_fingerprint(str(article.get("title") or ""), url)),
         "observation": observation,
     }
 
@@ -540,7 +785,7 @@ def recover_stored_news(evidence: Path) -> dict[str, Any]:
                 continue
             slim = _slim_article(article, str(article.get("source") or source), "recovered_historical")
             key = _article_key(slim)
-            if key in seen or not key[2]:
+            if key in seen or not _article_key_usable(key):
                 continue
             seen.add(key)
             recovered.append(slim)
@@ -564,7 +809,7 @@ def recover_stored_news(evidence: Path) -> dict[str, Any]:
             if not isinstance(article, dict):
                 continue
             key = _article_key(article)
-            if key in saved_keys or not key[2]:
+            if key in saved_keys or not _article_key_usable(key):
                 continue
             saved_keys.add(key)
             saved.append(article)
@@ -1254,13 +1499,15 @@ class ResearchWorker:
             accounts = [item for item in value if isinstance(item, dict)] if isinstance(value, list) else []
         elif not error_class and isinstance(payload.get("body"), list):
             accounts = [item for item in payload["body"] if isinstance(item, dict)]
-        concentration = "UNKNOWN"
-        if accounts:
-            concentration = classify_token_accounts(accounts)["token_account_concentration"]
-        assessment = assess_research_security(
-            {"holder_concentration": concentration, "beneficial_ownership": "UNKNOWN"},
-            {"parser_complete": False, "token_2022_method_support": "UNKNOWN", "rpc_error_class": error_class},
+        evidence, extensions = security_inputs_from_rpc(
+            rpc_method,
+            mint,
+            payload.get("body") if isinstance(payload.get("body"), dict) else None,
+            accounts,
+            error_class=error_class,
+            prior_mint=_stored_mint_body(self.evidence, pool_address) if rpc_method == "getTokenLargestAccounts" else None,
         )
+        assessment = assess_research_security(evidence, extensions)
         self._store_decision(job["job_id"], assessment, now)
         return True
 
@@ -1341,7 +1588,7 @@ class ResearchWorker:
                 if not isinstance(article, dict):
                     continue
                 key = _article_key(article)
-                if key in seen or not key[2]:
+                if key in seen or not _article_key_usable(key):
                     continue
                 seen.add(key)
                 articles.append(article)
@@ -1442,6 +1689,9 @@ class ResearchWorker:
                 if not isinstance(article, dict):
                     continue
                 article["source"] = feed["name"]
+                article["feed_id"] = feed["url"]
+                article["retrieved_at"] = _iso(now)
+                article["canonical_url"] = canonical_article_url(str(article.get("url") or ""))
                 classified = classify_article(article, now=now, seen_titles=seen)
                 slim.append(_slim_article(classified, feed["name"], "new"))
             self._save_news_feed(hour, index, feed["name"], classification=kind, error_class=None, articles=slim, observation="new")

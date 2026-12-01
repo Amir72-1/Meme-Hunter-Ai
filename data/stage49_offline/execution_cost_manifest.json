@@ -1,0 +1,121 @@
+{
+  "campaign_id": "stage49a3-execution-cost-preview",
+  "mode": "PAPER_ONLY",
+  "orders_enabled": false,
+  "activated": false,
+  "provider_requests_sent": 0,
+  "retries": 0,
+  "fallback_providers": false,
+  "follow_redirects": false,
+  "requests": [
+    {
+      "provider": "solana_rpc",
+      "method": "POST",
+      "endpoint": "https://api.mainnet-beta.solana.com",
+      "rpc_method": "getAccountInfo",
+      "params": [
+        "5PHirr8joyTMp9JMm6nW7hNDVyEYdkzDqazxPD7RaTjx",
+        {
+          "encoding": "base64"
+        }
+      ],
+      "max_count": 1,
+      "purpose": "Read the PumpSwap global fee-config account.",
+      "evidence_class": "DOCUMENTED_SCHEDULE",
+      "pool_specific": false
+    },
+    {
+      "provider": "solana_rpc",
+      "method": "POST",
+      "endpoint": "https://api.mainnet-beta.solana.com",
+      "rpc_method": "getAccountInfo",
+      "params": [
+        "8Wf5TiAheLUqBrKXeYg2JtAFFMWtKdG2BSFgqUcPVwTt",
+        {
+          "encoding": "base64"
+        }
+      ],
+      "max_count": 1,
+      "purpose": "Read the Pump.fun bonding-curve fee-config account. This is not a PumpSwap swap fee.",
+      "evidence_class": "DOCUMENTED_SCHEDULE",
+      "pool_specific": false
+    },
+    {
+      "provider": "solana_rpc",
+      "method": "POST",
+      "endpoint": "https://api.mainnet-beta.solana.com",
+      "rpc_method": "getTokenAccountBalance",
+      "params": [
+        "D2e65kbWcCrGwFLQk9SuihxsVcNkXVFQhTm4mM6nY81C"
+      ],
+      "max_count": 1,
+      "purpose": "Read the prefix-decoded base vault balance. The pool layout still has uninterpreted trailing bytes.",
+      "evidence_class": "CURRENT_POOL_OBSERVATION",
+      "pool_specific": true
+    },
+    {
+      "provider": "solana_rpc",
+      "method": "POST",
+      "endpoint": "https://api.mainnet-beta.solana.com",
+      "rpc_method": "getTokenAccountBalance",
+      "params": [
+        "C4MtJNTbTFAwH3QXf2ethzoQBHDnoSFGRvBSc243gKax"
+      ],
+      "max_count": 1,
+      "purpose": "Read the prefix-decoded quote vault balance. The pool layout still has uninterpreted trailing bytes.",
+      "evidence_class": "CURRENT_POOL_OBSERVATION",
+      "pool_specific": true
+    },
+    {
+      "provider": "solana_rpc",
+      "method": "POST",
+      "endpoint": "https://api.mainnet-beta.solana.com",
+      "rpc_method": "getRecentPrioritizationFees",
+      "params": [],
+      "max_count": 1,
+      "purpose": "Estimate recent prioritization fees. This is not an incurred swap fee and is not a method the runner currently calls.",
+      "evidence_class": "ESTIMATE_NOT_INCURRED",
+      "pool_specific": false
+    },
+    {
+      "provider": "solana_rpc",
+      "method": "POST",
+      "endpoint": "https://api.mainnet-beta.solana.com",
+      "rpc_method": "getMinimumBalanceForRentExemption",
+      "params": [
+        165
+      ],
+      "max_count": 1,
+      "purpose": "Read the rent-exempt minimum for the documented 165-byte SPL token account. This is not a measured historical rent payment.",
+      "evidence_class": "RENT_EXEMPT_MINIMUM",
+      "pool_specific": false
+    },
+    {
+      "provider": "gecko",
+      "method": "GET",
+      "endpoint": "https://api.geckoterminal.com/api/v2/networks/solana/pools/multi/4K2Mx5mxQzuyiL3LHVb8iBTtH3FeYhUAf3ovQ6QxUTrM",
+      "max_count": 1,
+      "purpose": "Read the current published reserve and price for exit-liquidity context. This is not a swap and not a verified executable quote.",
+      "evidence_class": "EXIT_LIQUIDITY_OBSERVATION",
+      "pool_specific": true
+    }
+  ],
+  "max_requests": 7,
+  "already_retrieved": {
+    "pool_account": "4K2Mx5mxQzuyiL3LHVb8iBTtH3FeYhUAf3ovQ6QxUTrM",
+    "source": "stage49a-ownership-preview request 1",
+    "creator_fee_bps_field": 0,
+    "accrued_protocol_fees_field": 0,
+    "accrued_creator_fees_field": 0,
+    "these_fields_are_not_lp_or_protocol_rates": true
+  },
+  "not_in_this_manifest": {
+    "sol_usd_endpoint": "NOT_ESTABLISHED",
+    "base_signature_fee": "DOCUMENTED_5000_LAMPORTS_PER_SIGNATURE",
+    "base_signature_source": "Solana protocol static base fee: 5000 lamports per signature. This is a documented rate, not a measured PumpSwap transaction fee, and not a current network observation.",
+    "base_fee_measurement_transaction": false,
+    "incurred_priority_fee": "NOT_MEASURED",
+    "modeled_price_impact": "COMPUTED_AFTER_RESERVE_EVIDENCE"
+  },
+  "manifest_sha256": "dc0544d30433c0584849b51ed0bffc984643c604902f6951b0afdba23d822bfd"
+}

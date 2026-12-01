@@ -97,6 +97,68 @@ type Stage47Research = {
   known_cost?: string;
 };
 
+type Stage48Research = {
+  mode?: string;
+  default_profile?: string;
+  current_decision?: string;
+  waiting_reason?: string;
+  freg_last_decision?: string | null;
+  execution_eligible?: number;
+  orders_enabled?: boolean;
+  execution_ready?: boolean;
+  security_note?: string;
+};
+
+type Stage49Research = {
+  mode?: string;
+  strategy?: string;
+  starting_capital?: string;
+  virtual_cash?: string;
+  open_positions?: number;
+  minimum_viable_position?: string;
+  permanent_trading_expenses?: string;
+  recoverable_account_rent?: string;
+  entry_attractiveness?: number | string;
+  execution_readiness?: number;
+  execution_ready?: boolean;
+  missing_evidence?: string[];
+  ownership_requests_sent?: number;
+  provider_requests_sent?: number;
+  current_security_decision?: string;
+  holder_concentration?: string;
+  provider_budgets?: { gecko?: number; solana_rpc?: number; news_rss?: number; social?: number; combined?: number };
+  strategy_decision?: string;
+  emergency_exit_status?: string;
+  execution_cost_requests_sent?: number;
+  realized_pnl?: string;
+  unrealized_pnl?: string;
+  drawdown?: string;
+  waiting_reason?: string;
+  estimated_costs?: string;
+  orders_enabled?: boolean;
+  historical_result_class?: string;
+  prospective_result_class?: string;
+  synthetic_example?: { scenario?: string; entries?: number; realized_pnl?: string; label?: string; result_class?: string };
+  holder_intelligence?: {
+    result_class?: string;
+    largest_verified_holder?: string;
+    unknown_ownership_account?: string;
+    security_gate?: string;
+    rejection_or_waiting_reason?: string;
+    developer_holdings?: string;
+    verified_cluster_holdings?: string;
+    suspected_cluster_exposure?: string;
+    verified_liquidity_vault_holdings?: string;
+    security_confidence?: number;
+    security_completeness?: string;
+    whale_activity?: string;
+    liquidity_risk?: string;
+    developer_activity?: string;
+    emergency_exit_status?: string;
+    evidence_freshness?: string;
+  };
+};
+
 type Stage46Research = {
   verified_reconstructed_swaps?: number;
   profitability?: string;
@@ -163,6 +225,16 @@ export function OpportunitiesPage() {
   const stage47 = useQuery({
     queryKey: ["research-stage47"],
     queryFn: () => api.researchStage47() as Promise<Stage47Research>,
+    staleTime: 120_000,
+  });
+  const stage48 = useQuery({
+    queryKey: ["research-stage48"],
+    queryFn: () => api.researchStage48() as Promise<Stage48Research>,
+    staleTime: 120_000,
+  });
+  const stage49 = useQuery({
+    queryKey: ["research-stage49"],
+    queryFn: () => api.researchStage49() as Promise<Stage49Research>,
     staleTime: 120_000,
   });
   const list = useQuery({
@@ -402,6 +474,136 @@ export function OpportunitiesPage() {
           <p className="mt-3 text-xs text-zinc-400">Security: {displayValue(stage47.data?.security_blockers)}</p>
           <p className="mt-1 text-xs text-zinc-400">Narrative: {displayValue(stage47.data?.narrative)}</p>
           <p className="mt-1 text-xs text-zinc-400">Completeness: {displayValue(stage47.data?.data_completeness)}</p>
+        </QueryState>
+      </Card>
+
+      <Card title="Autonomous research decisions" eyebrow="GET /api/v1/research/stage48 — not trading">
+        <QueryState isLoading={stage48.isLoading} error={stage48.error} empty={false}>
+          <p className="mb-3 text-xs text-zinc-500">
+            Stage 48 is an offline decision engine. It cannot place a paper or live order, connect a wallet, or restart Stage 47D.
+          </p>
+          <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+            <div>
+              <p className="text-xs text-zinc-300">Current decision</p>
+              <p className="font-mono text-sm">{displayValue(stage48.data?.current_decision ?? "WAIT")}</p>
+            </div>
+            <div>
+              <p className="text-xs text-zinc-300">Strategy profile</p>
+              <p className="font-mono text-sm">{displayValue(stage48.data?.default_profile ?? "balanced")}</p>
+            </div>
+            <div>
+              <p className="text-xs text-zinc-300">Execution eligible</p>
+              <p className="font-mono text-sm">{displayValue(stage48.data?.execution_eligible ?? 0)}</p>
+            </div>
+            <div>
+              <p className="text-xs text-zinc-300">Orders</p>
+              <p className="font-mono text-sm">{stage48.data?.orders_enabled ? "enabled" : "disabled"}</p>
+            </div>
+          </div>
+          <p className="mt-3 text-xs text-zinc-300">Waiting: {displayValue(stage48.data?.waiting_reason ?? "no qualifying opportunity")}</p>
+          <p className="mt-1 text-xs text-zinc-400">
+            Latest stored freg research decision {displayValue(stage48.data?.freg_last_decision ?? "not compiled")}.{" "}
+            {displayValue(stage48.data?.security_note ?? "Critical security evidence blocks execution.")} Mode{" "}
+            {displayValue(stage48.data?.mode ?? "PAPER_ONLY")}. Execution ready {stage48.data?.execution_ready ? "yes" : "no"}.
+          </p>
+        </QueryState>
+      </Card>
+
+      <Card title="Paper simulation readiness" eyebrow="GET /api/v1/research/stage49 — synthetic, not a live book">
+        <QueryState isLoading={stage49.isLoading} error={stage49.error} empty={false}>
+          <p className="mb-3 text-xs text-zinc-500">
+            Mode {displayValue(stage49.data?.mode ?? "PAPER_ONLY")}. Strategy decision {displayValue(stage49.data?.strategy_decision ?? "WAIT")}. Execution ready{" "}
+            {stage49.data?.execution_ready ? "yes" : "no"}. This card does not place an order.
+          </p>
+          <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+            <div>
+              <p className="text-xs text-zinc-300">Strategy</p>
+              <p className="font-mono text-sm">{displayValue(stage49.data?.strategy ?? "balanced")}</p>
+            </div>
+            <div>
+              <p className="text-xs text-zinc-300">Starting capital</p>
+              <p className="font-mono text-sm">{displayValue(stage49.data?.starting_capital ?? "100")}</p>
+            </div>
+            <div>
+              <p className="text-xs text-zinc-300">Available cash</p>
+              <p className="font-mono text-sm">{displayValue(stage49.data?.virtual_cash ?? "100")}</p>
+            </div>
+            <div>
+              <p className="text-xs text-zinc-300">Open positions</p>
+              <p className="font-mono text-sm">{displayValue(stage49.data?.open_positions ?? 0)}</p>
+            </div>
+          </div>
+          <p className="mt-3 text-xs text-zinc-300">
+            Prospective realized {displayValue(stage49.data?.realized_pnl ?? "0")}. Prospective unrealized {displayValue(stage49.data?.unrealized_pnl ?? "0")}. Drawdown{" "}
+            {displayValue(stage49.data?.drawdown ?? "not started")}.
+          </p>
+          <p className="mt-1 text-xs text-zinc-300">
+            Minimum viable size {displayValue(stage49.data?.minimum_viable_position ?? "WAIT")}. Permanent expenses {displayValue(stage49.data?.permanent_trading_expenses ?? "UNKNOWN")} Recoverable rent{" "}
+            {displayValue(stage49.data?.recoverable_account_rent ?? "UNVERIFIED_ASSUMPTION")}.
+          </p>
+          <p className="mt-1 text-xs text-zinc-300">
+            Historical entry attractiveness {displayValue(stage49.data?.entry_attractiveness ?? "not compiled")}. Execution readiness {displayValue(stage49.data?.execution_readiness ?? 0)}. Holder concentration{" "}
+            {displayValue(stage49.data?.holder_concentration ?? "UNRESOLVED")}. Current security gate {displayValue(stage49.data?.current_security_decision ?? "REQUEST_MORE_EVIDENCE")}. Emergency exit{" "}
+            {displayValue(stage49.data?.emergency_exit_status ?? "NO_OPEN_PAPER_POSITION")}.
+          </p>
+          <p className="mt-1 text-xs text-zinc-300">
+            Missing {stage49.data?.missing_evidence?.length ? stage49.data.missing_evidence.join("; ") : "compiled report lists the gaps"}.
+          </p>
+          <p className="mt-1 text-xs text-zinc-300">
+            Provider budget gecko {displayValue(stage49.data?.provider_budgets?.gecko ?? 26)}, solana_rpc {displayValue(stage49.data?.provider_budgets?.solana_rpc ?? 20)}, news_rss{" "}
+            {displayValue(stage49.data?.provider_budgets?.news_rss ?? 4)}, combined {displayValue(stage49.data?.provider_budgets?.combined ?? 50)}. Ownership requests consumed{" "}
+            {displayValue(stage49.data?.ownership_requests_sent ?? 0)}. Prospective requests {displayValue(stage49.data?.provider_requests_sent ?? 0)}. Execution-cost requests{" "}
+            {displayValue(stage49.data?.execution_cost_requests_sent ?? 0)}.
+          </p>
+          <p className="mt-1 text-xs text-zinc-400">
+            Waiting: {displayValue(stage49.data?.waiting_reason ?? "no prospective campaign")}. Synthetic {displayValue(stage49.data?.synthetic_example?.result_class ?? "synthetic")} example{" "}
+            {displayValue(stage49.data?.synthetic_example?.scenario ?? "none")} ({displayValue(stage49.data?.synthetic_example?.label ?? "SYNTHETIC")}). Historical class{" "}
+            {displayValue(stage49.data?.historical_result_class ?? "historical")}. Prospective class {displayValue(stage49.data?.prospective_result_class ?? "prospective")}. Orders{" "}
+            {stage49.data?.orders_enabled ? "enabled" : "disabled"}.
+          </p>
+        </QueryState>
+      </Card>
+
+      <Card title="Holder intelligence and anti-rug-pull" eyebrow="Stored and synthetic evidence — not a live order">
+        <QueryState isLoading={stage49.isLoading} error={stage49.error} empty={false}>
+          <p className="mb-3 text-xs text-zinc-500">
+            Verified, suspected, unknown, and synthetic holder results stay separate. An unknown large account is not labeled a developer or a pool.
+          </p>
+          <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+            <div>
+              <p className="text-xs text-zinc-300">Security gate</p>
+              <p className="font-mono text-sm">{displayValue(stage49.data?.holder_intelligence?.security_gate ?? "REQUEST_MORE_EVIDENCE")}</p>
+            </div>
+            <div>
+              <p className="text-xs text-zinc-300">Largest verified holder</p>
+              <p className="font-mono text-sm">{displayValue(stage49.data?.holder_intelligence?.largest_verified_holder ?? "UNKNOWN")}</p>
+            </div>
+            <div>
+              <p className="text-xs text-zinc-300">Unknown ownership</p>
+              <p className="font-mono text-sm">{displayValue(stage49.data?.holder_intelligence?.unknown_ownership_account ?? "UNKNOWN")}</p>
+            </div>
+            <div>
+              <p className="text-xs text-zinc-300">Emergency exit</p>
+              <p className="font-mono text-sm">{displayValue(stage49.data?.holder_intelligence?.emergency_exit_status ?? "NO_OPEN_PAPER_POSITION")}</p>
+            </div>
+          </div>
+          <p className="mt-3 text-xs text-zinc-300">
+            Developer holdings {displayValue(stage49.data?.holder_intelligence?.developer_holdings ?? "UNKNOWN")}. Verified cluster{" "}
+            {displayValue(stage49.data?.holder_intelligence?.verified_cluster_holdings ?? "UNKNOWN")}. Suspected cluster{" "}
+            {displayValue(stage49.data?.holder_intelligence?.suspected_cluster_exposure ?? "UNKNOWN")}. Vault holdings{" "}
+            {displayValue(stage49.data?.holder_intelligence?.verified_liquidity_vault_holdings ?? "UNKNOWN")}.
+          </p>
+          <p className="mt-1 text-xs text-zinc-300">
+            Confidence {displayValue(stage49.data?.holder_intelligence?.security_confidence ?? 0)}. Completeness{" "}
+            {displayValue(stage49.data?.holder_intelligence?.security_completeness ?? "INCOMPLETE")}. Whale activity{" "}
+            {displayValue(stage49.data?.holder_intelligence?.whale_activity ?? "UNKNOWN")}. Liquidity risk{" "}
+            {displayValue(stage49.data?.holder_intelligence?.liquidity_risk ?? "UNKNOWN")}. Developer activity{" "}
+            {displayValue(stage49.data?.holder_intelligence?.developer_activity ?? "UNKNOWN")}.
+          </p>
+          <p className="mt-1 text-xs text-zinc-400">
+            Reason {displayValue(stage49.data?.holder_intelligence?.rejection_or_waiting_reason ?? "holder evidence is incomplete")}. Freshness{" "}
+            {displayValue(stage49.data?.holder_intelligence?.evidence_freshness ?? "UNKNOWN")}. Class {displayValue(stage49.data?.holder_intelligence?.result_class ?? "historical")}.
+          </p>
         </QueryState>
       </Card>
 

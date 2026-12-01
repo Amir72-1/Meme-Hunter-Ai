@@ -1,0 +1,63 @@
+{
+  "manifest_sha256": "f6bfd29bf5b9a26c82067e924190e105001cc0e61e77dd793cb802381a96cd7d",
+  "hash_matched": true,
+  "requests_sent": 2,
+  "retries": 0,
+  "fallback_provider": false,
+  "endpoint": "https://api.mainnet-beta.solana.com",
+  "records": [
+    {
+      "request_index": 1,
+      "method": "getAccountInfo",
+      "params": [
+        "4K2Mx5mxQzuyiL3LHVb8iBTtH3FeYhUAf3ovQ6QxUTrM",
+        {
+          "encoding": "base64"
+        }
+      ],
+      "purpose": "Decode the PumpSwap pool and read the canonical base vault.",
+      "endpoint": "https://api.mainnet-beta.solana.com",
+      "retrieved_at": "2026-11-30T18:45:52.963246+00:00",
+      "http_status": 200,
+      "provider_slot": 475867742,
+      "jsonrpc_error": null,
+      "follow_redirects": false,
+      "retry_count": 0
+    },
+    {
+      "request_index": 2,
+      "method": "getAccountInfo",
+      "params": [
+        "GW9KbcUq6jLS32YT5Y1YGRbffK95Q5XvyssvSs3hWLNx",
+        {
+          "encoding": "jsonParsed"
+        }
+      ],
+      "purpose": "Read the owner of the largest freg token account.",
+      "endpoint": "https://api.mainnet-beta.solana.com",
+      "retrieved_at": "2026-11-30T18:45:59.703019+00:00",
+      "http_status": 200,
+      "provider_slot": 475867748,
+      "jsonrpc_error": null,
+      "follow_redirects": false,
+      "retry_count": 0
+    }
+  ],
+  "pool_decode_status": "INSPECTED",
+  "pool_reject_reason": "UNKNOWN_TRAILING_FIELDS",
+  "pool_owner_program": "pAMMBay6oceH9fJKBRHGP5D4bD4sWpmSwMn52FMfXEA",
+  "canonical_pump_pool": false,
+  "pool_base_token_account": "D2e65kbWcCrGwFLQk9SuihxsVcNkXVFQhTm4mM6nY81C",
+  "pool_quote_token_account": "C4MtJNTbTFAwH3QXf2ethzoQBHDnoSFGRvBSc243gKax",
+  "creator_fee_bps_on_pool": 0,
+  "freg_token_account": "GW9KbcUq6jLS32YT5Y1YGRbffK95Q5XvyssvSs3hWLNx",
+  "token_account_is_base_vault": false,
+  "token_account_is_quote_vault": false,
+  "token_account_wallet_owner": "FhVo3mqL8PW5pH5U2CN4XE33DokiyZnUwuGpH2hmHLuM",
+  "token_account_program_owner": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+  "token_account_mint": "5sPtvdmak8h3tTQPVXK7kt1rvjHknPTqafM9Qn3XN7cp",
+  "owner_is_burn": false,
+  "classification": "UNKNOWN_OWNERSHIP",
+  "owner_account_was_not_read": true,
+  "current_owner_proves_historical_owner": false
+}

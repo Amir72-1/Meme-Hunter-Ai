@@ -1,0 +1,68 @@
+{
+  "campaign_id": "stage49b-prospective-paper",
+  "mode": "PAPER_ONLY",
+  "activated": false,
+  "orders_enabled": false,
+  "wallet_connected": false,
+  "revision": "stage49a2",
+  "supersedes_budget": {
+    "gecko": 26,
+    "solana_rpc": 6,
+    "news_rss": 4,
+    "social": 0,
+    "combined": 36,
+    "discovery_interval_seconds": 300
+  },
+  "duration_seconds": 7200,
+  "discovery_interval_seconds": 300,
+  "monitor_offsets_seconds": [
+    300,
+    900
+  ],
+  "max_pools_fully_verified": 1,
+  "budgets": {
+    "gecko": 26,
+    "solana_rpc": 20,
+    "news_rss": 4,
+    "social": 0,
+    "combined": 50
+  },
+  "budget_math": "Gecko stays at 24 discoveries plus 2 monitors. RPC adds the mint, three largest-account snapshots, the pool account, up to 10 token-account owner reads, and up to 5 owner-account reads. Unused reads stay unused.",
+  "budget_increase_reason": "Six RPC calls can identify one token account. They cannot check the accounts at or above 5% or repeat the holder sample after entry. The cap is 10 token accounts and 5 owners; anything past the cap remains unresolved and blocks entry.",
+  "provider_spacing_seconds": 10,
+  "strategy": "balanced",
+  "starting_virtual_usd": "100",
+  "portfolio_isolated": true,
+  "zero_trades_is_success": true,
+  "security_required": [
+    "parsed mint and freeze authorities",
+    "token program",
+    "extensions",
+    "verified owner of any token account above the profile share"
+  ],
+  "execution_cost_required": [
+    "current pool fee config",
+    "slippage or modeled impact",
+    "priority fee",
+    "base fee in USD at a stated SOL price"
+  ],
+  "position_limits": {
+    "max_position_fraction": "0.05",
+    "max_positions": 3,
+    "max_total_exposure": "0.20",
+    "daily_loss_fraction": "0.05"
+  },
+  "entry_policy": "Balanced thresholds. Extended multiples are not new entries. Unknown security or cost waits.",
+  "exit_policy": "Partial profit, momentum or liquidity deterioration, max hold. A stop does not guarantee a fill.",
+  "ledger": {
+    "status": "UNUSED",
+    "dispatched": false,
+    "attempt_count": 0
+  },
+  "restart": "Reload the isolated book and skip spent ledger keys.",
+  "emergency_stop": "Block new entries and record the reason. Do not invent an exit fill.",
+  "reporting": "After-cost synthetic or paper results stay labeled and are not verified executable returns until every cost is verified.",
+  "still_insufficient_for_a_verified_fill": "LP fee, protocol fee, priority fee, and SOL/USD remain UNKNOWN until a response contains them. This budget does not invent those values.",
+  "provider_requests_sent": 0,
+  "manifest_sha256": "22968f1b83536309453cb9a16a51c9f99c6ba00903a2e570bb29a093694135bf"
+}

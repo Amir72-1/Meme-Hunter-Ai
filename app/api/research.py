@@ -9,6 +9,8 @@ from app.services.stage44_sti_foundation import research_traders_payload
 from app.services.stage46_early_discovery import research_stage46_payload
 from app.services.stage47_continuous_agent import research_stage47_payload
 from app.services.stage47_dashboard import research_dashboard_payload
+from app.services.stage48_engine import research_stage48_payload
+from app.services.stage49_paper import research_stage49_payload
 
 router = APIRouter(prefix="/api/v1/research", tags=["research"])
 
@@ -69,6 +71,24 @@ def research_stage47() -> dict:
     payload = research_stage47_payload()
     payload["collection_triggered"] = False
     payload["read_only"] = True
+    return payload
+
+
+@router.get("/stage48")
+def research_stage48() -> dict:
+    payload = research_stage48_payload()
+    payload["collection_triggered"] = False
+    payload["read_only"] = True
+    payload["orders_enabled"] = False
+    return payload
+
+
+@router.get("/stage49")
+def research_stage49() -> dict:
+    payload = research_stage49_payload()
+    payload["collection_triggered"] = False
+    payload["read_only"] = True
+    payload["orders_enabled"] = False
     return payload
 
 

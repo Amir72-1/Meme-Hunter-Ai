@@ -1,0 +1,32 @@
+{
+  "campaign_id": "stage49a-ownership-preview",
+  "mode": "PAPER_ONLY",
+  "orders_enabled": false,
+  "activated": false,
+  "requests": [
+    {
+      "method": "getAccountInfo",
+      "params": [
+        "4K2Mx5mxQzuyiL3LHVb8iBTtH3FeYhUAf3ovQ6QxUTrM",
+        {
+          "encoding": "base64"
+        }
+      ],
+      "purpose": "Decode the PumpSwap pool and read the canonical base vault."
+    },
+    {
+      "method": "getAccountInfo",
+      "params": [
+        "GW9KbcUq6jLS32YT5Y1YGRbffK95Q5XvyssvSs3hWLNx",
+        {
+          "encoding": "jsonParsed"
+        }
+      ],
+      "purpose": "Read the owner of the largest freg token account."
+    }
+  ],
+  "max_requests": 2,
+  "followup_owner_account_not_included": true,
+  "provider_requests_sent": 0,
+  "manifest_sha256": "f6bfd29bf5b9a26c82067e924190e105001cc0e61e77dd793cb802381a96cd7d"
+}

@@ -30,6 +30,36 @@ from fastapi.testclient import TestClient  # noqa: E402
 import pytest  # noqa: E402
 
 
+def _isolate_windows_pytest_symlink_cleanup() -> None:
+    """Pytest can raise WinError 2 while deleting an already-missing temp symlink."""
+
+    import _pytest.pathlib as pytest_pathlib
+
+    def cleanup_dead_symlinks(root):  # type: ignore[no-untyped-def]
+        try:
+            children = list(root.iterdir())
+        except OSError:
+            return
+        for left_dir in children:
+            try:
+                if not left_dir.is_symlink():
+                    continue
+                target_exists = left_dir.resolve().exists()
+            except OSError:
+                target_exists = False
+            if target_exists:
+                continue
+            try:
+                left_dir.unlink(missing_ok=True)
+            except OSError:
+                continue
+
+    pytest_pathlib.cleanup_dead_symlinks = cleanup_dead_symlinks
+
+
+_isolate_windows_pytest_symlink_cleanup()
+
+
 @pytest.fixture(scope="session", autouse=True)
 def _test_database() -> Generator[None, None, None]:
     from app.data_protection import assert_safe_test_database_path

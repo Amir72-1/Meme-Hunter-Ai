@@ -1,0 +1,25 @@
+{
+  "campaign_id": "stage49a3-owner-account-preview",
+  "mode": "PAPER_ONLY",
+  "orders_enabled": false,
+  "activated": false,
+  "provider_requests_sent": 0,
+  "retries": 0,
+  "fallback_providers": false,
+  "endpoint": "https://api.mainnet-beta.solana.com",
+  "current_owner_proves_historical_owner": false,
+  "requests": [
+    {
+      "method": "getAccountInfo",
+      "params": [
+        "FhVo3mqL8PW5pH5U2CN4XE33DokiyZnUwuGpH2hmHLuM",
+        {
+          "encoding": "base64"
+        }
+      ],
+      "purpose": "Read whether the current controlling owner of GW9KbcUq6jLS32YT5Y1YGRbffK95Q5XvyssvSs3hWLNx is an executable account. A current result does not prove historical ownership."
+    }
+  ],
+  "max_requests": 1,
+  "manifest_sha256": "bfa4a01e7a52166556cefcc6124ba696993bad4c275ee4b004716c417f0d99e1"
+}

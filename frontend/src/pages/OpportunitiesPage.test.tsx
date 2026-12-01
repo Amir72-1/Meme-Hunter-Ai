@@ -75,6 +75,33 @@ describe("AI Opportunity Hunter Stage 42 research", () => {
           providers: { geckoterminal_new_pools: { coverage: "LIVE_RESPONSE_RECORDED" } },
         });
       }
+      if (href.includes("/api/v1/research/stage49")) {
+        return jsonOk({
+          mode: "PAPER_ONLY",
+          strategy: "balanced",
+          virtual_cash: "100",
+          open_positions: 0,
+          realized_pnl: "0",
+          unrealized_pnl: "0",
+          waiting_reason: "No prospective campaign is authorized.",
+          estimated_costs: "UNKNOWN",
+          orders_enabled: false,
+          synthetic_example: { scenario: "sustained_growth", entries: 1, label: "SYNTHETIC" },
+        });
+      }
+      if (href.includes("/api/v1/research/stage48")) {
+        return jsonOk({
+          mode: "PAPER_ONLY",
+          default_profile: "balanced",
+          current_decision: "WAIT",
+          waiting_reason: "No historical checkpoint had complete security.",
+          freg_last_decision: "REQUEST_MORE_EVIDENCE",
+          execution_eligible: 0,
+          orders_enabled: false,
+          execution_ready: false,
+          security_note: "Stage 47D freg security is excluded from the Stage 47C replay.",
+        });
+      }
       if (href.includes("/api/v1/research/stage47")) {
         return jsonOk({
           agent_state: "DEAD",
@@ -166,6 +193,33 @@ describe("AI Opportunity Hunter Stage 42 research", () => {
           known_cost: "UNKNOWN",
           scheduling_enabled: false,
           providers: { geckoterminal_new_pools: { coverage: "LIVE_RESPONSE_RECORDED" } },
+        });
+      }
+      if (href.includes("/api/v1/research/stage49")) {
+        return jsonOk({
+          mode: "PAPER_ONLY",
+          strategy: "balanced",
+          virtual_cash: "100",
+          open_positions: 0,
+          realized_pnl: "0",
+          unrealized_pnl: "0",
+          waiting_reason: "No prospective campaign is authorized.",
+          estimated_costs: "UNKNOWN",
+          orders_enabled: false,
+          synthetic_example: { scenario: "sustained_growth", entries: 1, label: "SYNTHETIC" },
+        });
+      }
+      if (href.includes("/api/v1/research/stage48")) {
+        return jsonOk({
+          mode: "PAPER_ONLY",
+          default_profile: "balanced",
+          current_decision: "WAIT",
+          waiting_reason: "No historical checkpoint had complete security.",
+          freg_last_decision: "REQUEST_MORE_EVIDENCE",
+          execution_eligible: 0,
+          orders_enabled: false,
+          execution_ready: false,
+          security_note: "Stage 47D freg security is excluded from the Stage 47C replay.",
         });
       }
       if (href.includes("/api/v1/research/stage47")) {
