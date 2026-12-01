@@ -265,12 +265,24 @@ def test_missing_evidence_blocks_and_complete_zero_priority_evidence_prices_a_pa
     positive = evidence_paper_cost(_complete_records(priority=50), pool=FREG_POOL, size=5, reserve_usd="20000")
     assert positive["entry_supported"] is False
     assert "priority_fee_usd" in positive["missing_critical"]
+    assert positive["priority_fee_source"] == "POSITIVE_SAMPLE_WITHOUT_SINGLE_POOL_COMPUTE_LIMIT"
+    assert positive["compute_unit_limit"] == "NOT_ESTABLISHED"
+    assert positive["priority_fee_is_incurred_transaction_fee"] is False
+    assert positive["rent_counted_as_permanent_cost"] is False
     other_pool = evidence_paper_cost(_complete_records(), pool="not-the-freg-pool", size=5, reserve_usd="20000")
     assert other_pool["entry_supported"] is False
     assert "pool_specific_evidence" in other_pool["missing_critical"]
     ready = evidence_paper_cost(_complete_records(), pool=FREG_POOL, size=5, reserve_usd="20000")
-    assert ready["entry_supported"] is True
-    assert ready["permanent_cost_usd"] == "0.02175"
+    assert ready["entry_supported"] is False
+    assert ready["permanent_cost_usd"] == "UNKNOWN"
+    assert ready["sensitivity_permanent_cost_usd"] == "0.02175"
+    assert ready["liquidity"]["classification"] == "UNVERIFIED_VAULT_IDENTITY"
+    assert ready["liquidity"]["rug_pull"] is False
+    assert ready["liquidity"]["used_for_unrelated_candidates"] is False
+    assert ready["priority_fee_source"] == "ZERO_RATE_SENSITIVITY_ESTIMATE"
+    assert ready["priority_fee_guarantees_future_samples"] is False
+    assert ready["priority_fee_is_incurred_transaction_fee"] is False
+    assert ready["rent_counted_as_permanent_cost"] is False
     assert ready["result_class"] == "GENUINE_DATA_PAPER"
     assert ready["verified_execution"] is False
     assert ready["orders_enabled"] is False
@@ -293,11 +305,7 @@ def test_genuine_runner_uses_evidence_cost_and_blocks_when_sol_usd_is_missing(tm
     for _ in range(5):
         runner.tick(now)
         now += timedelta(seconds=300)
-    classes = [row["result_class"] for row in runner.connection.execute("SELECT result_class FROM orders ORDER BY id")]
-    buy = runner.connection.execute("SELECT cost FROM fills WHERE fill_key LIKE '%:buy:%'").fetchone()
-    assert classes
-    assert set(classes) == {"GENUINE_DATA_PAPER"}
-    assert buy["cost"] == "0.02175000"
+    assert runner.status()["orders"] == 0
     assert runner.status()["orders_enabled"] is False
     assert runner.status()["execution_ready"] is False
     assert accounting_invariant(path)["cash_matches_fills"] is True

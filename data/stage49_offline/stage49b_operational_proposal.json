@@ -1,0 +1,89 @@
+{
+  "campaign_id": "stage49b-prospective-paper",
+  "revision": "stage49b-operational-proposal",
+  "preserves_sha256": [
+    "22968f1b83536309453cb9a16a51c9f99c6ba00903a2e570bb29a093694135bf",
+    "3b1b7166eebe98e69614ed97d11294f47fef9b7813d7c5d9d70b93443eb3be09",
+    "39e88c93b6e782b1da79c76d0bed518f3c95c152c2cb8d26ee02518b0dc49771",
+    "101998af5f36181ea214e0bd5dcbdd9b70344144f46f6a5a4a8995f58795a64b"
+  ],
+  "replaces_prior_manifests": false,
+  "mode": "PAPER_ONLY",
+  "activated": false,
+  "orders_enabled": false,
+  "wallet_connected": false,
+  "execution_ready": false,
+  "duration_seconds": 7200,
+  "starting_virtual_usd": "100",
+  "strategy": "balanced",
+  "maximum_simultaneous_positions": 1,
+  "zero_trades_is_success": true,
+  "trades_guaranteed": false,
+  "authorization_phrase": "AUTHORIZE STAGE49B PROSPECTIVE PAPER",
+  "budgets": {
+    "gecko": 258,
+    "solana_rpc": 29,
+    "news_rss": 4,
+    "social": 0,
+    "combined": 291
+  },
+  "budgets_applied": false,
+  "ceilings_increased_beyond_proposal": false,
+  "provider_requests_sent": 0,
+  "allocation": {
+    "discovery": 12,
+    "urgent_position_checks_30s": 240,
+    "exit_liquidity": 1,
+    "failed_exit_observation": 1,
+    "normal_60s_checks_included_in_urgent_budget": 120,
+    "sol_usd_observation": 1,
+    "sol_usd_fill_refreshes": 3,
+    "news": 4,
+    "social": 0
+  },
+  "fully_investigated_candidates_supported": 1,
+  "second_full_hold_supported": false,
+  "candidate_rejection_leaves_remainder": true,
+  "budget_conclusion": "One fully investigated candidate and one open position fit. Rejecting a candidate before the hold is reserved leaves the remainder available for another candidate. A second full monitoring window does not fit.",
+  "rpc_composition": {
+    "complete_holder_package": 20,
+    "execution_cost_rpc": 6,
+    "post_entry_reserve": 3,
+    "total": 29
+  },
+  "sol_usd_refresh": {
+    "inside_gecko_ceiling": true,
+    "requests_included": 4,
+    "added_beyond_258": false
+  },
+  "gecko_ceiling_source": {
+    "constant": "GECKO_MAX",
+    "value": 150,
+    "source_file": "app/services/stage47_continuous_agent.py",
+    "source_line": 41,
+    "campaign_id": "stage47b-operational-worker",
+    "classification": "INTERNAL_CAMPAIGN_RESTRICTION",
+    "provider_documented_limit": "UNKNOWN",
+    "provider_capability_matrix": "data/stage44_offline/provider_capability_matrix.json records geckoterminal known_rate_limits as UNKNOWN",
+    "stage47c_separate_internal_cap": 24,
+    "constant_changed": false
+  },
+  "historical_gecko_cap_150": "INTERNAL_STAGE47B_CAMPAIGN_RESTRICTION",
+  "provider_rate_limit_documentation_needed": [
+    "GeckoTerminal API rate-limit documentation from CoinGecko. The repository only records known_rate_limits as UNKNOWN.",
+    "The Solana RPC provider's published rate-limit or acceptable-use terms. The public mainnet endpoint has no verified campaign SLA in this repository."
+  ],
+  "live_rate_limit_probe": false,
+  "provider_spacing_seconds_documented_internal_floor": 10,
+  "commands": {
+    "preflight": "python -m tools.stage49b_launcher --preflight",
+    "authorization": "python -m tools.stage49b_launcher --authorize --phrase \"AUTHORIZE STAGE49B PROSPECTIVE PAPER\" --manifest-hash <manifest_sha256> --ledger <isolated-ledger.json>",
+    "launch": "python -m tools.stage49b_launcher --launch --confirm-launch --phrase \"AUTHORIZE STAGE49B PROSPECTIVE PAPER\" --manifest-hash <manifest_sha256>",
+    "status": "python -m tools.stage49b_launcher --status",
+    "logs": "python -m tools.stage49b_launcher --logs --database <isolated-campaign.db>",
+    "stop": "python -m tools.stage49b_launcher --stop --database <isolated-campaign.db>",
+    "emergency_stop": "python -m tools.stage49b_launcher --emergency-stop --database <isolated-campaign.db>",
+    "report": "python -m tools.stage49b_launcher --report"
+  },
+  "manifest_sha256": "6593298dd89e10c69244d75669df2f76149156baa70f675e0316ee4f38ba8d59"
+}

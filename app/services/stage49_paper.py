@@ -983,13 +983,16 @@ def evidence_paper_cost(records: list[dict[str, Any]] | None, *, pool: str, size
         missing.append("reserve_usd")
     reserve = current_reserve if current_reserve is not None and current_reserve > 0 else evidence_reserve
     priority = None
+    priority_source = "MISSING"
     priority_rows = _evidence_rows(records, rpc_method="getRecentPrioritizationFees")
     samples = priority_rows[-1][1].get("result") if priority_rows else None
     if isinstance(samples, list) and samples and all(isinstance(item, dict) and isinstance(item.get("prioritizationFee"), int) for item in samples):
         if all(int(item["prioritizationFee"]) == 0 for item in samples):
             priority = Decimal("0")
+            priority_source = "ZERO_RATE_SENSITIVITY_ESTIMATE"
         else:
             missing.append("priority_fee_usd")
+            priority_source = "POSITIVE_SAMPLE_WITHOUT_SINGLE_POOL_COMPUTE_LIMIT"
     else:
         missing.append("priority_fee_usd")
     rent_usd = UNKNOWN
@@ -1017,7 +1020,10 @@ def evidence_paper_cost(records: list[dict[str, Any]] | None, *, pool: str, size
         "result_class": "GENUINE_DATA_PAPER",
         "orders_enabled": False,
         "wallet_connected": False,
-        "priority_fee_source": "MICRO_LAMPORTS_PER_CU_WITHOUT_COMPUTE_LIMIT" if "priority_fee_usd" in unique_missing else "MISSING",
+        "priority_fee_source": priority_source,
+        "priority_fee_guarantees_future_samples": False,
+        "priority_fee_is_incurred_transaction_fee": False,
+        "compute_unit_limit": "NOT_ESTABLISHED",
     }
     if unique_missing or fees is None or sol is None or priority is None or reserve is None or size <= 0:
         return blocked
@@ -1048,11 +1054,109 @@ def evidence_paper_cost(records: list[dict[str, Any]] | None, *, pool: str, size
             "result_class": "GENUINE_DATA_PAPER",
             "orders_enabled": False,
             "wallet_connected": False,
-            "priority_fee_source": "ZERO_PRIORITIZATION_SAMPLES",
+            "priority_fee_source": priority_source,
+            "priority_fee_guarantees_future_samples": False,
+            "priority_fee_is_incurred_transaction_fee": False,
+            "compute_unit_limit": "NOT_ESTABLISHED",
             "sol_price_is_assumed": False,
         }
     )
+    if pool == FREG_POOL:
+        historical = freg_historical_liquidity()
+        if historical.get("blocks_entry") is True:
+            quote["sensitivity_permanent_cost_usd"] = quote.get("permanent_cost_usd")
+            quote["permanent_cost_usd"] = UNKNOWN
+            quote["entry_supported"] = False
+            quote["executable_quote"] = False
+            quote["liquidity"] = historical
+            quote["missing_critical"] = ["historical_freg_liquidity"]
+            quote["status"] = UNKNOWN
     return quote
+
+
+def classify_liquidity(snapshot: dict[str, Any] | None) -> dict[str, Any]:
+    """Compare a published reserve with vault balances. A discrepancy is not a rug-pull finding."""
+
+    if not isinstance(snapshot, dict):
+        return {
+            "classification": "MISSING_LIQUIDITY",
+            "applies": False,
+            "blocks_entry": False,
+            "rug_pull": False,
+            "disagreement": False,
+            "applies_to_other_candidates": False,
+        }
+    provider = _decimal_cost(snapshot.get("provider_reserve_usd"))
+    vault = _decimal_cost(snapshot.get("vault_reserve_usd"))
+    disagreement = False
+    if provider is not None and vault is not None:
+        baseline = max(abs(provider), abs(vault), Decimal("1"))
+        disagreement = abs(provider - vault) / baseline > Decimal("0.25")
+    verified_identity = all(
+        snapshot.get(flag) is True
+        for flag in (
+            "pool_identity_verified",
+            "base_mint_verified",
+            "quote_mint_verified",
+            "vault_addresses_verified",
+            "decimals_verified",
+            "layout_applicable",
+            "reserve_valuation_supported",
+        )
+    )
+    if snapshot.get("timestamps_compatible") is False:
+        classification = "STALE_LIQUIDITY"
+    elif snapshot.get("vault_addresses_verified") is not True or snapshot.get("layout_applicable") is not True:
+        classification = "UNVERIFIED_VAULT_IDENTITY"
+    elif provider is None or vault is None or snapshot.get("reserve_valuation_supported") is not True:
+        classification = "MISSING_LIQUIDITY"
+    elif disagreement or not verified_identity:
+        classification = "LIQUIDITY_DISCREPANCY" if disagreement else "MISSING_LIQUIDITY"
+    else:
+        classification = "VERIFIED_LIQUIDITY"
+    blocks = classification != "VERIFIED_LIQUIDITY"
+    return {
+        "classification": classification,
+        "applies": True,
+        "blocks_entry": blocks,
+        "rug_pull": False,
+        "disagreement": disagreement,
+        "disagreement_classification": "LIQUIDITY_DISCREPANCY" if disagreement else None,
+        "provider_reserve_usd": None if provider is None else format(provider, "f"),
+        "vault_reserve_usd": None if vault is None else format(vault, "f"),
+        "applies_to_other_candidates": snapshot.get("applies_to_other_candidates") is True,
+        "historical_case": snapshot.get("historical_case") is True,
+    }
+
+
+def freg_historical_liquidity() -> dict[str, Any]:
+    """The stored freg pool blocks entry. It does not qualify any other candidate."""
+
+    observation = current_ownership_observation()
+    result = classify_liquidity(
+        {
+            "pool_identity_verified": observation.get("layout_fully_accepted") is True,
+            "base_mint_verified": observation.get("layout_fully_accepted") is True,
+            "quote_mint_verified": observation.get("layout_fully_accepted") is True,
+            "vault_addresses_verified": observation.get("layout_fully_accepted") is True,
+            "decimals_verified": observation.get("layout_fully_accepted") is True,
+            "layout_applicable": observation.get("layout_fully_accepted") is True,
+            "timestamps_compatible": None,
+            "reserve_valuation_supported": False,
+            "provider_reserve_usd": "68816.0215",
+            "vault_reserve_usd": "0.000001614",
+            "historical_case": True,
+            "applies_to_other_candidates": False,
+        }
+    )
+    result["pool"] = FREG_POOL
+    result["security_decision"] = observation.get("current_security_decision")
+    result["beneficial_ownership"] = "UNKNOWN_OWNERSHIP"
+    result["controlling_account_class"] = "NATIVE_SYSTEM_ACCOUNT"
+    result["applicable_swap_fee"] = UNKNOWN
+    result["exit_liquidity"] = UNKNOWN
+    result["used_for_unrelated_candidates"] = False
+    return result
 
 
 def _decimal_cost(value: Any) -> Decimal | None:

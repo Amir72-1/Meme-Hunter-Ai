@@ -19,6 +19,7 @@ from app.services.stage49_paper import (
     MEDIUM_COST,
     SYNTHETIC,
     campaign_proposal,
+    classify_liquidity,
     current_ownership_observation,
     evidence_paper_cost,
     execution_cost_manifest,
@@ -897,6 +898,9 @@ class ProspectiveRunner:
         if drawdown is not None and drawdown >= settings["daily_loss_fraction"]:
             self.connection.execute("UPDATE campaign SET emergency_stop = 1, stop_reason = 'DRAWDOWN' WHERE id = 1")
             return
+        if decision.get("liquidity_blocks") is True:
+            self._set_state(candidate, "INSUFFICIENT_DATA", "unresolved liquidity evidence blocks entry", decision, now)
+            return
         quote = decision["quote"]
         genuine = self._provider_mode() != "mock"
         if genuine:
@@ -1150,7 +1154,13 @@ class ProspectiveRunner:
 
     def _schedule_followup(self, candidate: sqlite3.Row, decision: dict[str, Any], now: datetime) -> None:
         fresh = self.connection.execute("SELECT * FROM candidates WHERE id = ?", (candidate["id"],)).fetchone()
-        if fresh["state"] in {"REJECTED", "POSITION_CLOSED", "EXPIRED", "SECURITY_BLOCKED"}:
+        open_position = self._open_position(fresh["mint"], fresh["pool"])
+        blocked_without_position = open_position is None and (
+            fresh["state"] in {"REJECTED", "SECURITY_BLOCKED"} or decision.get("liquidity_blocks") is True
+        )
+        if fresh["state"] in {"REJECTED", "POSITION_CLOSED", "EXPIRED", "SECURITY_BLOCKED"} or blocked_without_position:
+            if fresh["state"] != "EXPIRED":
+                self._schedule_next_discovery(now)
             return
         interval = _interval(fresh["state"], decision)
         due = _now_text(_parse_time(_now_text(now)) + timedelta(seconds=interval))
@@ -1165,6 +1175,26 @@ class ProspectiveRunner:
             (job_key, kind, priority, due, candidate["id"], candidate["mint"], candidate["pool"]),
         )
         self.connection.execute("UPDATE candidates SET next_deadline = ? WHERE id = ?", (due, candidate["id"]))
+
+    def _schedule_next_discovery(self, now: datetime) -> None:
+        """A blocked or closed candidate leaves the remaining budget for another token."""
+
+        scheduled = self.connection.execute(
+            "SELECT 1 FROM jobs WHERE kind = 'discover' AND status = 'SCHEDULED'"
+        ).fetchone()
+        if scheduled is not None:
+            return
+        count = int(self.connection.execute("SELECT COUNT(*) AS n FROM jobs WHERE kind = 'discover'").fetchone()["n"])
+        if count >= 12:
+            return
+        due = _now_text(_parse_time(_now_text(now)) + timedelta(seconds=300))
+        self.connection.execute(
+            """
+            INSERT OR IGNORE INTO jobs (job_key, kind, provider, priority, due_at, status, candidate_id, mint, pool)
+            VALUES (?, 'discover', 'gecko', 40, ?, 'SCHEDULED', NULL, NULL, NULL)
+            """,
+            (f"discover-{count}", due),
+        )
 
     def _mark_equity(self, now: datetime) -> None:
         portfolio = self.connection.execute("SELECT * FROM portfolio WHERE id = 1").fetchone()
@@ -1241,7 +1271,7 @@ def assess_observation(history: list[dict[str, Any]], payload: dict[str, Any], p
         history,
         security,
         profile,
-        news_match=False,
+        news_match=payload.get("news_match") is True,
         costs_known=costs_for_gate,
         owners_verified=payload.get("owners_verified") is True,
     )
@@ -1277,13 +1307,21 @@ def assess_observation(history: list[dict[str, Any]], payload: dict[str, Any], p
         state = "ENTRY_ELIGIBLE"
     else:
         state = "MONITORING"
+    liquidity = classify_liquidity(payload.get("liquidity") if isinstance(payload.get("liquidity"), dict) else None)
+    if liquidity.get("applies") and liquidity.get("blocks_entry") is True:
+        entry_allowed = False
+        if state == "ENTRY_ELIGIBLE":
+            state = "INSUFFICIENT_DATA"
     priority = 20 if gate["decision"] in {"EMERGENCY_EXIT_REQUIRED", "REJECT_TOKEN"} else 30 if research["opportunity"]["entry_attractiveness"] >= 80 else 40
+    rationale = research["rationale"] if gate["decision"] == "PASS_SECURITY_GATE" else gate["reason"]
+    if liquidity.get("applies") and liquidity.get("blocks_entry") is True and gate["decision"] == "PASS_SECURITY_GATE":
+        rationale = "unresolved liquidity evidence blocks entry"
     return {
         "state": state,
         "entry_allowed": entry_allowed,
         "position_usd": _money(cap) if entry_allowed else "0",
         "quote": quote,
-        "rationale": research["rationale"] if gate["decision"] == "PASS_SECURITY_GATE" else gate["reason"],
+        "rationale": rationale,
         "security_decision": gate["decision"],
         "cost_assessment": cost_assessment,
         "priority": priority,
@@ -1292,6 +1330,8 @@ def assess_observation(history: list[dict[str, Any]], payload: dict[str, Any], p
         "research_decision": research["decision"],
         "opportunity_overrode_security": False,
         "result_class": SYNTHETIC if provider_mode == "mock" else "GENUINE_DATA_PAPER",
+        "liquidity_blocks": liquidity.get("applies") is True and liquidity.get("blocks_entry") is True,
+        "liquidity_classification": liquidity.get("classification"),
     }
 
 
@@ -1869,5 +1909,11 @@ def preliminary_stage49b_manifest() -> dict[str, Any]:
     return payload
 
 
-def dispatch_stage49b(*_args: Any, **_kwargs: Any) -> dict[str, Any]:
-    raise RuntimeError("PILOT_NOT_ACTIVATED")
+def dispatch_stage49b(*_args: Any, **kwargs: Any) -> dict[str, Any]:
+    """The genuine campaign stays disabled. A confirmed isolated run is the only launch path."""
+
+    if kwargs.get("confirm_launch") is not True:
+        raise RuntimeError("PILOT_NOT_ACTIVATED")
+    from app.services.stage49b_launcher import launch_stage49b
+
+    return launch_stage49b(**kwargs)
