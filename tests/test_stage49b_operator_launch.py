@@ -123,6 +123,14 @@ class ScriptedHttp:
         assert campaign_request_permitted(spec)
         assert spec.get("rpc_method") != "sendTransaction"
         self.specs.append(spec)
+        if spec.get("provider") == "news_rss":
+            return {"status": 200, "headers": {}, "body": {"text": "<rss><channel></channel></rss>"}}
+        endpoint = str(spec.get("endpoint") or "")
+        if spec.get("provider") == "gecko" and "new_pools" in endpoint:
+            self.discoveries = getattr(self, "discoveries", 0) + 1
+            if self.discoveries > 1:
+                self.index += 1
+                return {"status": 200, "headers": {}, "body": {"data": []}}
         current = self.index
         self.index += 1
         return self.responses[min(current, len(self.responses) - 1)]
@@ -141,6 +149,19 @@ def _release_lock(path: Path, now: datetime) -> None:
     connection.execute("UPDATE worker_lock SET heartbeat = ?", ((now - timedelta(seconds=31)).isoformat(),))
     connection.commit()
     connection.close()
+
+
+def _completed_campaign_remains() -> None:
+    completed = default_database()
+    if not completed.exists():
+        return
+    import sqlite3
+
+    started = sqlite3.connect(f"file:{completed.resolve().as_posix()}?mode=ro", uri=True).execute(
+        "SELECT started_at, state FROM campaign WHERE id = 1"
+    ).fetchone()
+    assert started[0] == "2026-12-04T18:48:27.772297+00:00"
+    assert started[1] == "EXPIRED"
 
 
 def _authorize(tmp_path: Path, name: str) -> tuple[Path, Path]:
@@ -226,7 +247,7 @@ def test_operator_workflow_enters_monitors_and_exits_on_mocked_http(tmp_path: Pa
             transport=transport,
             disk_free=MIN_FREE_DISK_BYTES,
         )
-    assert default_database().exists() is False
+    _completed_campaign_remains()
 
 
 def test_operator_gates_cover_empty_duplicate_rate_limit_reserve_crash_and_expiry(tmp_path: Path) -> None:
@@ -244,13 +265,12 @@ def test_operator_gates_cover_empty_duplicate_rate_limit_reserve_crash_and_expir
     )
     assert empty["orders"] == 0
     duplicate_db, duplicate_ledger = _authorize(tmp_path, "duplicate.db")
-    first = _body("1", 0)
-    second = _body("1", 1)
+    same = _body("1", 0)
     duplicate_http = ScriptedHttp(
         [
-            {"status": 200, "headers": {}, "body": first},
-            {"status": 200, "headers": {}, "body": second},
-            {"status": 200, "headers": {}, "body": second},
+            {"status": 200, "headers": {}, "body": same},
+            {"status": 200, "headers": {}, "body": same},
+            {"status": 200, "headers": {}, "body": same},
         ]
     )
     launch_operator_campaign(
@@ -380,4 +400,4 @@ def test_operator_gates_cover_empty_duplicate_rate_limit_reserve_crash_and_expir
             disk_free=MIN_FREE_DISK_BYTES - 1,
         )
     assert low_disk.exists() is False
-    assert default_database().exists() is False
+    _completed_campaign_remains()

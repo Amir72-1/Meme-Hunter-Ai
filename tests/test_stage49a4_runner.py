@@ -276,12 +276,12 @@ def test_same_symbol_is_not_the_same_token_and_rate_limit_holds(tmp_path: Path) 
     rows = runner.connection.execute("SELECT mint, symbol FROM candidates").fetchall()
     assert {row["mint"] for row in rows} == {MINT}
     runner.connection.execute(
-        "INSERT INTO jobs (job_key, kind, provider, priority, due_at, status, candidate_id, mint, pool) VALUES ('discover-1', 'discover', 'gecko', 40, ?, 'SCHEDULED', NULL, NULL, NULL)",
+        "INSERT INTO jobs (job_key, kind, provider, priority, due_at, status, candidate_id, mint, pool) VALUES ('discover-spacing', 'discover', 'gecko', 40, ?, 'SCHEDULED', NULL, NULL, NULL)",
         ((START + timedelta(seconds=50)).isoformat(),),
     )
     runner.connection.commit()
     runner.tick(START + timedelta(seconds=50))
-    pending = runner.connection.execute("SELECT status FROM jobs WHERE job_key = 'discover-1'").fetchone()["status"]
+    pending = runner.connection.execute("SELECT status FROM jobs WHERE job_key = 'discover-spacing'").fetchone()["status"]
     assert pending == "SCHEDULED"
     runner.close()
 
@@ -418,7 +418,7 @@ def test_request_crashes_do_not_refund_dispatched_calls_or_double_fill(tmp_path:
     runner.fault = None
     runner.tick(START + timedelta(seconds=1))
     assert runner.status()["budgets"]["gecko"]["consumed"] == consumed
-    assert calls["count"] == 0
+    assert calls["count"] == 1
     unresolved = runner.connection.execute("SELECT status FROM jobs WHERE dispatch_state = 'DISPATCHED'").fetchone()
     assert unresolved["status"] == "UNRESOLVED"
     runner.close()
@@ -432,7 +432,7 @@ def test_request_crashes_do_not_refund_dispatched_calls_or_double_fill(tmp_path:
     assert runner.connection.execute("SELECT response_json FROM jobs").fetchone()["response_json"] is None
     runner.fault = None
     runner.tick(START + timedelta(seconds=1))
-    assert runner.connection.execute("SELECT COUNT(*) AS n FROM provider_calls").fetchone()["n"] == 1
+    assert runner.connection.execute("SELECT COUNT(*) AS n FROM provider_calls WHERE job_key = 'discover-0'").fetchone()["n"] == 1
     runner.close()
 
 

@@ -17,6 +17,20 @@ from app.services.stage48_engine import DEFAULT_PROFILE, PROFILES, STRATEGY_VERS
 from app.services.stage49_holder_intel import security_gate
 from app.services.stage46_gecko_discovery import NEW_POOLS_URL, UNKNOWN as GECKO_UNKNOWN, parse_new_pools
 from app.services.stage47_worker import GECKO_MULTI, SOLANA_RPC
+from app.services.stage49b1_reliability import (
+    DISCOVERY_INTERVAL_SECONDS,
+    DISCOVERY_LIMIT,
+    NEWS_INTERVAL_SECONDS,
+    NEWS_LIMIT,
+    NEWS_SOURCE,
+    UNQUALIFIED_MARKET_LIMIT,
+    apply_mint_evidence,
+    classify_retrieved_observation,
+    holders_from_rpc,
+    observation_record,
+    parse_news_feed,
+    rpc_allows_holder_sample,
+)
 from app.services.stage49_paper import (
     FREG_POOL,
     MEDIUM_COST,
@@ -126,6 +140,25 @@ def _migrate(connection: sqlite3.Connection) -> None:
         connection.execute("ALTER TABLE positions ADD COLUMN rpc_reserve INTEGER NOT NULL DEFAULT 0")
     if "provider_observed_at" not in _column_names(connection, "provider_calls"):
         connection.execute("ALTER TABLE provider_calls ADD COLUMN provider_observed_at TEXT")
+    campaign_columns = _column_names(connection, "campaign")
+    if "scheduler_phase" not in campaign_columns:
+        connection.execute("ALTER TABLE campaign ADD COLUMN scheduler_phase TEXT")
+    if "scheduler_reason" not in campaign_columns:
+        connection.execute("ALTER TABLE campaign ADD COLUMN scheduler_reason TEXT")
+    connection.execute(
+        """
+        CREATE TABLE IF NOT EXISTS news_articles (
+            id INTEGER PRIMARY KEY,
+            fingerprint TEXT NOT NULL UNIQUE,
+            source TEXT NOT NULL,
+            title TEXT NOT NULL,
+            url TEXT NOT NULL,
+            published_at TEXT,
+            retrieved_at TEXT NOT NULL,
+            credibility TEXT NOT NULL
+        )
+        """
+    )
     connection.commit()
 
 
@@ -304,6 +337,7 @@ def initialize_campaign(
     duration_seconds: int = 7200,
     budgets: dict[str, int] | None = None,
     spacing_seconds: int = 0,
+    campaign_id: str = CAMPAIGN_ID,
 ) -> dict[str, Any]:
     """Create the isolated book once. A second call does not reset budgets or cash."""
 
@@ -329,7 +363,7 @@ def initialize_campaign(
                 wallet_connected, spacing_seconds, activated
             ) VALUES (1, ?, 'PAPER_ONLY', ?, ?, 'RUNNING', ?, ?, ?, NULL, 0, 0, 0, ?, 0)
             """,
-            (CAMPAIGN_ID, strategy, STRATEGY_VERSION, provider_mode, started, expires, spacing_seconds),
+            (campaign_id, strategy, STRATEGY_VERSION, provider_mode, started, expires, spacing_seconds),
         )
         connection.execute(
             "INSERT INTO portfolio (id, starting_cash, cash, reserved_cash, realized_pnl, day_loss, peak_equity) VALUES (1, '100', '100', '0', '0', '0', '100')"
@@ -346,6 +380,16 @@ def initialize_campaign(
             """,
             (started,),
         )
+        news_maximum = int(limits.get("news_rss") or 0)
+        for index in range(min(NEWS_LIMIT, news_maximum)):
+            due = _now_text(now + timedelta(seconds=index * NEWS_INTERVAL_SECONDS))
+            connection.execute(
+                """
+                INSERT INTO jobs (job_key, kind, provider, priority, due_at, status, candidate_id, mint, pool)
+                VALUES (?, 'news', 'news_rss', 90, ?, 'SCHEDULED', NULL, NULL, NULL)
+                """,
+                (f"news-{index}", due),
+            )
         connection.commit()
     finally:
         connection.close()
@@ -360,7 +404,12 @@ class ScriptedProvider:
         self.fail_indexes = fail_indexes or set()
         self.index = 0
 
-    def fetch(self, _job: dict[str, Any]) -> dict[str, Any]:
+    def fetch(self, job: dict[str, Any]) -> dict[str, Any]:
+        kind = str(job.get("kind") or "")
+        if kind == "news":
+            return {"articles": [], "source": "scripted-news"}
+        if kind == "holders":
+            return {"accounts": [], "holder_sample": "scripted"}
         current = self.index
         self.index += 1
         if current in self.fail_indexes:
@@ -452,6 +501,15 @@ def campaign_request_spec(job: dict[str, Any]) -> dict[str, Any] | None:
             "params": [mint, {"encoding": "base64"}],
             "follow_redirects": False,
         }
+    if kind == "holders" and mint:
+        return {
+            "provider": "solana_rpc",
+            "method": "POST",
+            "endpoint": SOLANA_RPC,
+            "rpc_method": "getTokenLargestAccounts",
+            "params": [mint],
+            "follow_redirects": False,
+        }
     if kind == "news":
         return {"provider": "news_rss", "method": "GET", "endpoint": "https://www.coindesk.com/arc/outboundfeeds/rss/", "rpc_method": None, "params": None, "follow_redirects": False}
     return None
@@ -510,7 +568,8 @@ def observation_from_campaign_response(job: dict[str, Any], response: dict[str, 
     if isinstance(body.get("data"), list) and body["data"] and isinstance(body["data"][0], dict):
         attributes = body["data"][0].get("attributes") if isinstance(body["data"][0].get("attributes"), dict) else {}
         attribute_time = _provider_timestamp(attributes.get("pool_updated_at"))
-    return {
+    articles = parse_news_feed(body, retrieved_at, source=NEWS_SOURCE) if str(job.get("kind") or "") == "news" else []
+    observation = {
         "result_class": "GENUINE_DATA_PAPER",
         "verified_execution": False,
         "synthetic_cost_model_used": False,
@@ -540,7 +599,16 @@ def observation_from_campaign_response(job: dict[str, Any], response: dict[str, 
         "evidence_records": evidence.get("evidence_records") if isinstance(evidence.get("evidence_records"), dict) else None,
         "news_match": evidence.get("news_match") is True,
         "extensions_present": evidence.get("extensions_present") or [],
+        "articles": articles,
     }
+    if str(job.get("kind") or "") == "security":
+        observation = apply_mint_evidence(observation, body)
+    if str(job.get("kind") or "") == "holders":
+        sample = holders_from_rpc(body)
+        if sample is not None:
+            observation["accounts"] = sample.get("accounts") or []
+            observation["holder_decode_reason"] = sample.get("reason")
+    return observation
 
 
 class GenuineCampaignProvider:
@@ -583,6 +651,7 @@ class ProspectiveRunner:
         self.min_free_disk = min_free_disk
         self.fault = fault
         self.epoch: int | None = None
+        self._defer_discovery = False
         self.connection = _connect(path)
         _migrate(self.connection)
 
@@ -660,6 +729,8 @@ class ProspectiveRunner:
             "execution_ready": False,
             "target_is_not_a_limit_input": True,
             "aspirational_target_usd": format(TARGET_USD, "f"),
+            "scheduler_phase": None if campaign is None else campaign["scheduler_phase"] if "scheduler_phase" in campaign.keys() else None,
+            "scheduler_reason": None if campaign is None else campaign["scheduler_reason"] if "scheduler_reason" in campaign.keys() else None,
         }
 
     def tick(self, now: datetime) -> list[dict[str, Any]]:
@@ -667,12 +738,16 @@ class ProspectiveRunner:
         self._acquire(now)
         self._recover_requests(now)
         self._expire(now)
+        self._defer_discovery = (
+            self.connection.execute("SELECT 1 FROM positions WHERE status != 'CLOSED'").fetchone() is not None
+        )
         processed = []
         for _ in range(12):
             job = self._next_job(now)
             if job is None:
                 break
             processed.append(self._process(job, now))
+        self._recover_schedule(now)
         self._mark_equity(now)
         self.connection.execute("UPDATE campaign SET heartbeat = ? WHERE id = 1", (_now_text(now),))
         self.connection.execute(
@@ -753,11 +828,26 @@ class ProspectiveRunner:
             ).fetchone()
             if last is not None and spacing and (_parse_time(_now_text(now)) - _parse_time(last["at"])).total_seconds() < spacing:
                 continue
+            if row["provider"] == "gecko" and spacing >= 12 and not self._gecko_rolling_window_allows(now):
+                continue
+            if row["kind"] == "discover" and self._defer_discovery:
+                continue
             budget = self.connection.execute("SELECT * FROM budgets WHERE provider = ?", (row["provider"],)).fetchone()
             if budget is None or not self._budget_allows(budget, row):
                 continue
             return row
         return None
+
+    def _gecko_rolling_window_allows(self, now: datetime) -> bool:
+        """At most five GeckoTerminal calls in any rolling minute."""
+
+        recent = self.connection.execute(
+            "SELECT at FROM provider_calls WHERE provider = 'gecko' ORDER BY id DESC LIMIT 5"
+        ).fetchall()
+        if len(recent) < 5:
+            return True
+        oldest = _parse_time(recent[-1]["at"])
+        return (_parse_time(_now_text(now)) - oldest).total_seconds() >= 60
 
     def _budget_allows(self, budget: sqlite3.Row, job: sqlite3.Row) -> bool:
         inflight = int(budget["consumed"]) + int(budget["reserved"])
@@ -926,19 +1016,26 @@ class ProspectiveRunner:
 
     def _apply(self, job: sqlite3.Row, payload: dict[str, Any], now: datetime) -> dict[str, Any]:
         if job["kind"] == "discover":
-            return self._discover(payload, now)
+            result = self._discover(payload, now)
+            self._ensure_discovery(now)
+            return result
+        if job["kind"] == "news":
+            return self._apply_news(payload, now)
+        if job["kind"] == "security":
+            return self._apply_security(job, payload, now)
+        if job["kind"] == "holders":
+            return self._apply_holders(job, payload, now)
         candidate = self._candidate_for(job, payload)
-        if candidate is not None and self._cached_duplicate(candidate, payload):
-            self.connection.execute(
-                "INSERT INTO events (at, kind, detail) VALUES (?, 'cached_observation', ?)",
-                (_now_text(now), "repeated cached payload is not an independent observation"),
-            )
-            return {"job_key": job["job_key"], "status": "CACHED_DUPLICATE", "counted_as_momentum": False, "mint": candidate["mint"]}
         if candidate is None:
+            self._ensure_discovery(now)
             return {"job_key": job["job_key"], "status": "IGNORED"}
-        if self._duplicate(candidate, payload):
-            return {"job_key": job["job_key"], "status": "DUPLICATE", "mint": candidate["mint"]}
-        self._append_history(candidate, payload, now)
+        classification = self._record_market_observation(candidate, payload, now)
+        if classification == "cached_identical":
+            self._schedule_followup(candidate, {"priority": candidate["priority"], "entry_allowed": False, "liquidity_blocks": False}, now)
+            return {"job_key": job["job_key"], "status": "CACHED_DUPLICATE", "counted_as_momentum": False, "mint": candidate["mint"]}
+        if classification == "invalid":
+            self._ensure_discovery(now)
+            return {"job_key": job["job_key"], "status": "INVALID_OBSERVATION", "mint": candidate["mint"]}
         decision = assess_observation(self._history(candidate), payload, self._strategy(), self._provider_mode())
         self._update_candidate(candidate, decision, now)
         if candidate["state"] == "POSITION_OPEN" or self._open_position(candidate["mint"], candidate["pool"]) is not None:
@@ -946,7 +1043,13 @@ class ProspectiveRunner:
         elif decision["entry_allowed"]:
             self._enter(candidate, payload, decision, now)
         self._schedule_followup(candidate, decision, now)
-        return {"job_key": job["job_key"], "status": decision["state"], "mint": candidate["mint"], "decision": decision["rationale"]}
+        return {
+            "job_key": job["job_key"],
+            "status": decision["state"],
+            "mint": candidate["mint"],
+            "decision": decision["rationale"],
+            "observation_class": classification,
+        }
 
     def _discover(self, payload: dict[str, Any], now: datetime) -> dict[str, Any]:
         mint = str(payload.get("mint") or "")
@@ -967,6 +1070,7 @@ class ProspectiveRunner:
             )
             row = self.connection.execute("SELECT * FROM candidates WHERE mint = ? AND pool = ?", (mint, pool)).fetchone()
             self._transition(row, "", "DISCOVERED", "first observation", payload, UNKNOWN, "UNKNOWN", now)
+        self._record_market_observation(row, payload, now)
         self.connection.execute(
             """
             INSERT OR IGNORE INTO jobs (job_key, kind, provider, priority, due_at, status, candidate_id, mint, pool)
@@ -1165,6 +1269,7 @@ class ProspectiveRunner:
                 int(need["rpc"]),
             ),
         )
+        self._defer_discovery = True
         self.connection.execute(
             "UPDATE budgets SET monitoring_reserved = monitoring_reserved + ? WHERE provider = 'gecko'",
             (int(need["gecko"]),),
@@ -1372,19 +1477,210 @@ class ProspectiveRunner:
             (key, amount, result_class, _now_text(now), reason),
         )
 
+    def _record_market_observation(self, candidate: sqlite3.Row, payload: dict[str, Any], now: datetime) -> str:
+        history = self._history(candidate)
+        previous = next((row for row in reversed(history) if row.get("source") == "market"), None)
+        classification = classify_retrieved_observation(previous, payload)
+        if classification == "cached_identical":
+            self.connection.execute(
+                "INSERT INTO events (at, kind, detail) VALUES (?, 'cached_observation', ?)",
+                (_now_text(now), "repeated cached payload is not an independent observation"),
+            )
+            return classification
+        if classification == "invalid":
+            self.connection.execute(
+                "INSERT INTO events (at, kind, detail) VALUES (?, 'invalid_observation', ?)",
+                (_now_text(now), "observation is missing identity and market fields"),
+            )
+            return classification
+        history.append(observation_record(payload, classification, str(payload.get("retrieved_at") or _now_text(now))))
+        self.connection.execute(
+            "UPDATE candidates SET history_json = ? WHERE id = ?",
+            (json.dumps(history), candidate["id"]),
+        )
+        return classification
+
+    def _market_count(self, candidate: sqlite3.Row) -> int:
+        return sum(1 for row in self._history(candidate) if row.get("source") == "market")
+
+    def _apply_security(self, job: sqlite3.Row, payload: dict[str, Any], now: datetime) -> dict[str, Any]:
+        candidate = self._candidate_for(job, payload)
+        if candidate is None:
+            self._ensure_discovery(now)
+            return {"job_key": job["job_key"], "status": "IGNORED"}
+        self._schedule_holder_sample(candidate, payload, now)
+        history = self._history(candidate) or [{"price_usd": payload.get("price_usd"), "reserve_usd": payload.get("reserve_usd")}]
+        decision = assess_observation(history, payload, self._strategy(), self._provider_mode())
+        self._update_candidate(candidate, decision, now)
+        self._schedule_followup(candidate, decision, now)
+        return {"job_key": job["job_key"], "status": decision["state"], "mint": candidate["mint"], "security_decode_reason": payload.get("security_decode_reason")}
+
+    def _apply_holders(self, job: sqlite3.Row, payload: dict[str, Any], now: datetime) -> dict[str, Any]:
+        candidate = self._candidate_for(job, payload)
+        if candidate is None:
+            self._ensure_discovery(now)
+            return {"job_key": job["job_key"], "status": "IGNORED"}
+        accounts = payload.get("accounts") if isinstance(payload.get("accounts"), list) else []
+        supply = _decimal(payload.get("supply"))
+        normalized = []
+        for account in accounts:
+            if not isinstance(account, dict):
+                continue
+            amount = _decimal(account.get("amount"))
+            share = None if supply is None or supply <= 0 or amount is None else format(amount / supply, "f")
+            normalized.append({**account, "share": share, "owner_verified": False})
+        payload = {**payload, "accounts": normalized}
+        evidence = json.loads(candidate["evidence_json"] or "{}")
+        evidence["holder_accounts"] = normalized
+        self.connection.execute("UPDATE candidates SET evidence_json = ? WHERE id = ?", (json.dumps(evidence), candidate["id"]))
+        history = self._history(candidate) or [{"price_usd": payload.get("price_usd"), "reserve_usd": payload.get("reserve_usd")}]
+        decision = assess_observation(history, payload, self._strategy(), self._provider_mode())
+        self._update_candidate(candidate, decision, now)
+        self._schedule_followup(candidate, decision, now)
+        return {"job_key": job["job_key"], "status": decision["state"], "holder_accounts": len(normalized)}
+
+    def _schedule_holder_sample(self, candidate: sqlite3.Row, payload: dict[str, Any], now: datetime) -> None:
+        decoded = payload.get("mint_decode") if isinstance(payload.get("mint_decode"), dict) else {}
+        if decoded.get("decoded") is not True or payload.get("accounts"):
+            return
+        existing = self.connection.execute(
+            "SELECT 1 FROM jobs WHERE kind = 'holders' AND mint = ?",
+            (candidate["mint"],),
+        ).fetchone()
+        if existing is not None:
+            return
+        budget = self.connection.execute("SELECT * FROM budgets WHERE provider = 'solana_rpc'").fetchone()
+        if budget is None or not rpc_allows_holder_sample(int(budget["maximum"]), int(budget["consumed"]), int(budget["reserved"])):
+            return
+        self.connection.execute(
+            """
+            INSERT OR IGNORE INTO jobs (job_key, kind, provider, priority, due_at, status, candidate_id, mint, pool)
+            VALUES (?, 'holders', 'solana_rpc', 30, ?, 'SCHEDULED', ?, ?, ?)
+            """,
+            (f"holders-{candidate['mint']}", _now_text(now), candidate["id"], candidate["mint"], candidate["pool"]),
+        )
+
+    def _apply_news(self, payload: dict[str, Any], now: datetime) -> dict[str, Any]:
+        articles = payload.get("articles") if isinstance(payload.get("articles"), list) else []
+        if not articles and isinstance(payload.get("body"), dict):
+            articles = parse_news_feed(payload["body"], _now_text(now), source=NEWS_SOURCE)
+        inserted = 0
+        for article in articles:
+            if not isinstance(article, dict) or not article.get("fingerprint"):
+                continue
+            cursor = self.connection.execute(
+                """
+                INSERT OR IGNORE INTO news_articles (fingerprint, source, title, url, published_at, retrieved_at, credibility)
+                VALUES (?, ?, ?, ?, ?, ?, ?)
+                """,
+                (
+                    article.get("fingerprint"),
+                    article.get("source") or NEWS_SOURCE,
+                    article.get("title") or "",
+                    article.get("url") or "",
+                    article.get("published_at"),
+                    article.get("retrieved_at") or _now_text(now),
+                    article.get("credibility") or "NAMED_SOURCE",
+                ),
+            )
+            inserted += cursor.rowcount
+        return {"status": "NEWS_RECORDED", "inserted": inserted, "duplicates": len(articles) - inserted}
+
+    def _ensure_discovery(self, now: datetime) -> None:
+        if self.connection.execute("SELECT 1 FROM positions WHERE status != 'CLOSED'").fetchone() is not None:
+            return
+        scheduled = self.connection.execute("SELECT 1 FROM jobs WHERE kind = 'discover' AND status = 'SCHEDULED'").fetchone()
+        if scheduled is not None:
+            return
+        count = int(self.connection.execute("SELECT COUNT(*) AS n FROM jobs WHERE kind = 'discover'").fetchone()["n"])
+        if count >= DISCOVERY_LIMIT:
+            return
+        budget = self.connection.execute("SELECT * FROM budgets WHERE provider = 'gecko'").fetchone()
+        if budget is None:
+            return
+        inflight = int(budget["consumed"]) + int(budget["reserved"])
+        if inflight >= int(budget["maximum"]) or inflight + int(budget["monitoring_reserved"]) >= int(budget["maximum"]):
+            return
+        last = self.connection.execute(
+            "SELECT at FROM provider_calls WHERE provider = 'gecko' AND job_key LIKE 'discover-%' ORDER BY id DESC LIMIT 1"
+        ).fetchone()
+        due = _parse_time(_now_text(now))
+        if last is not None:
+            due = max(due, _parse_time(last["at"]) + timedelta(seconds=DISCOVERY_INTERVAL_SECONDS))
+        self.connection.execute(
+            """
+            INSERT OR IGNORE INTO jobs (job_key, kind, provider, priority, due_at, status, candidate_id, mint, pool)
+            VALUES (?, 'discover', 'gecko', 40, ?, 'SCHEDULED', NULL, NULL, NULL)
+            """,
+            (f"discover-{count}", _now_text(due)),
+        )
+
+    def _recover_schedule(self, now: datetime) -> None:
+        campaign = self.connection.execute("SELECT state, expires_at FROM campaign WHERE id = 1").fetchone()
+        phase, reason = self._scheduler_phase(now)
+        if phase == "SCHEDULER_STALLED" and campaign and campaign["state"] == "RUNNING":
+            self._ensure_discovery(now)
+            phase, reason = self._scheduler_phase(now)
+            if phase == "SCHEDULER_STALLED":
+                reason = reason or "no permitted job fits the remaining budget and reserves"
+        self.connection.execute(
+            "UPDATE campaign SET scheduler_phase = ?, scheduler_reason = ? WHERE id = 1",
+            (phase, reason),
+        )
+
+    def _scheduler_phase(self, now: datetime) -> tuple[str, str]:
+        campaign = self.connection.execute("SELECT state, expires_at, stop_reason FROM campaign WHERE id = 1").fetchone()
+        if campaign is None or campaign["state"] != "RUNNING" or _parse_time(_now_text(now)) >= _parse_time(campaign["expires_at"]):
+            return "EXPIRED", str(campaign["stop_reason"] if campaign else "missing campaign")
+        scheduled = self.connection.execute("SELECT kind, provider, due_at FROM jobs WHERE status = 'SCHEDULED'").fetchall()
+        if not scheduled:
+            gecko = self.connection.execute("SELECT * FROM budgets WHERE provider = 'gecko'").fetchone()
+            news = self.connection.execute("SELECT * FROM budgets WHERE provider = 'news_rss'").fetchone()
+            discover_count = int(self.connection.execute("SELECT COUNT(*) AS n FROM jobs WHERE kind = 'discover'").fetchone()["n"])
+            news_count = int(self.connection.execute("SELECT COUNT(*) AS n FROM jobs WHERE kind = 'news'").fetchone()["n"])
+            gecko_left = 0 if gecko is None else int(gecko["maximum"]) - int(gecko["consumed"]) - int(gecko["reserved"]) - int(gecko["monitoring_reserved"])
+            news_left = 0 if news is None else int(news["maximum"]) - int(news["consumed"]) - int(news["reserved"])
+            if gecko_left <= 0 and news_left <= 0:
+                return "BUDGET_EXHAUSTED", "provider budgets are consumed or reserved"
+            if discover_count >= DISCOVERY_LIMIT and news_count >= min(NEWS_LIMIT, int(news["maximum"]) if news else 0):
+                return "SCHEDULER_STALLED", "discovery allowance and news allowance are already used"
+            return "SCHEDULER_STALLED", "campaign time and provider budget remain, but no job is scheduled"
+        clock = _parse_time(_now_text(now))
+        due = [row for row in scheduled if _parse_time(row["due_at"]) <= clock]
+        if due and all(self._provider_is_cooling(row["provider"], now) for row in due):
+            return "PROVIDER_COOLDOWN", "Retry-After is still active"
+        open_positions = self.connection.execute("SELECT COUNT(*) AS n FROM positions WHERE status != 'CLOSED'").fetchone()["n"]
+        kinds = {row["kind"] for row in scheduled}
+        if open_positions and kinds & {"monitor", "exit_check"}:
+            return "MONITORING_POSITION", "an open position has a scheduled check"
+        if "monitor" in kinds or "exit_check" in kinds:
+            return "MONITORING_CANDIDATES", "a candidate has a scheduled check"
+        if "discover" in kinds:
+            return "ACTIVE_DISCOVERY", "discovery remains scheduled inside the allowance"
+        return "WAITING_FOR_NEXT_JOB", "the next permitted job is not due yet"
+
+    def _provider_is_cooling(self, provider: str, now: datetime) -> bool:
+        cooldown = self.connection.execute("SELECT until_at FROM provider_cooldown WHERE provider = ?", (provider,)).fetchone()
+        return cooldown is not None and _parse_time(cooldown["until_at"]) > _parse_time(_now_text(now))
+
     def _schedule_followup(self, candidate: sqlite3.Row, decision: dict[str, Any], now: datetime) -> None:
         fresh = self.connection.execute("SELECT * FROM candidates WHERE id = ?", (candidate["id"],)).fetchone()
         open_position = self._open_position(fresh["mint"], fresh["pool"])
         blocked_without_position = open_position is None and (
             fresh["state"] in {"REJECTED", "SECURITY_BLOCKED"} or decision.get("liquidity_blocks") is True
         )
-        if fresh["state"] in {"REJECTED", "POSITION_CLOSED", "EXPIRED", "SECURITY_BLOCKED"} or blocked_without_position:
+        if fresh["state"] in {"REJECTED", "POSITION_CLOSED", "EXPIRED", "SECURITY_BLOCKED", "INSUFFICIENT_DATA"} or blocked_without_position:
             if fresh["state"] != "EXPIRED":
-                self._schedule_next_discovery(now)
+                self._ensure_discovery(now)
+            return
+        if open_position is None and not decision.get("entry_allowed") and self._market_count(fresh) >= UNQUALIFIED_MARKET_LIMIT:
+            if fresh["state"] != "INSUFFICIENT_DATA":
+                self._set_state(fresh, "INSUFFICIENT_DATA", "unqualified candidate has no further scheduled checks", decision, now)
+            self._ensure_discovery(now)
             return
         interval = _interval(fresh["state"], decision)
         due = _now_text(_parse_time(_now_text(now)) + timedelta(seconds=interval))
-        priority = 10 if fresh["state"] in {"POSITION_OPEN", "EXIT_PENDING"} else decision["priority"]
+        priority = 10 if fresh["state"] in {"POSITION_OPEN", "EXIT_PENDING"} else int(decision.get("priority") or 40)
         kind = "exit_check" if fresh["state"] in {"POSITION_OPEN", "EXIT_PENDING"} else "monitor"
         job_key = f"{kind}-{candidate['mint']}-{candidate['pool']}-{payload_stamp(decision)}"
         self.connection.execute(
@@ -1456,6 +1752,7 @@ def _observation_fingerprint(payload: dict[str, Any]) -> str:
             "price_usd": None if price is None else format(price, "f"),
             "reserve_usd": None if reserve is None else format(reserve, "f"),
             "provider_observed_at": _provider_timestamp(payload.get("provider_observed_at")),
+            "observed_at": None if payload.get("observed_at") in (None, "", UNKNOWN) else payload.get("observed_at"),
         },
         sort_keys=True,
     )
@@ -1512,9 +1809,14 @@ def assess_observation(history: list[dict[str, Any]], payload: dict[str, Any], p
         "largest_account_share": None if share is None else format(share, "f"),
         "security_blocked": gate["decision"] in {"BLOCK_ENTRY", "REJECT_TOKEN", "EMERGENCY_EXIT_REQUIRED"},
     }
-    independent_history = [row for row in history if row.get("cached_duplicate") is not True]
+    independent_history = [
+        row
+        for row in history
+        if row.get("cached_duplicate") is not True and row.get("independent_momentum") is not False
+    ]
+    research_history = independent_history or (history[-1:] if history else [{"price_usd": None, "reserve_usd": None, "transactions": {}}])
     research = evaluate_checkpoint(
-        independent_history or history,
+        research_history,
         security,
         profile,
         news_match=payload.get("news_match") is True,

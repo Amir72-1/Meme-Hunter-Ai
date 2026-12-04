@@ -9,9 +9,11 @@ from pathlib import Path
 
 from app.services.stage49b_launcher import (
     AUTHORIZATION_PHRASE,
+    STAGE49B1_PHRASE,
     authorization_ledger_path,
     authorize_stage49b,
     emergency_stop_stage49b,
+    final_stage49b1_manifest,
     final_stage49b_manifest,
     launch_operator_campaign,
     logs_stage49b,
@@ -57,9 +59,10 @@ def main(argv: list[str] | None = None) -> None:
             print(json.dumps({"authorized": True, "launched": False, "ledger": record}, indent=2))
             return
         if args.launch:
-            if not args.confirm_launch or args.phrase != AUTHORIZATION_PHRASE or not args.manifest_hash:
+            if not args.confirm_launch or args.phrase not in {AUTHORIZATION_PHRASE, STAGE49B1_PHRASE} or not args.manifest_hash:
                 raise SystemExit("LAUNCH_NOT_CONFIRMED")
-            if args.manifest_hash != final_stage49b_manifest()["manifest_sha256"]:
+            expected = final_stage49b1_manifest() if args.phrase == STAGE49B1_PHRASE else final_stage49b_manifest()
+            if args.manifest_hash != expected["manifest_sha256"]:
                 raise SystemExit("MANIFEST_HASH_MISMATCH")
             database = Path(args.database) if args.database else default_database()
             ledger = Path(args.ledger) if args.ledger else authorization_ledger_path()

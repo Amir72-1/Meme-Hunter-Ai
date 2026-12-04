@@ -182,7 +182,7 @@ def test_launcher_mock_campaign_enters_and_a_blocked_candidate_does_not_stop_the
         confirm_launch=True,
         database=continued,
         now=START,
-        ticks=5,
+        ticks=7,
         responses=[
             _obs(liquidity=blocked_liquidity, observed_at=0),
             _obs(liquidity=blocked_liquidity, observed_at=1),
@@ -206,6 +206,28 @@ def test_launcher_mock_campaign_enters_and_a_blocked_candidate_does_not_stop_the
     assert report["evidence_reset"] is False
     with pytest.raises(SystemExit, match="LAUNCH_NOT_CONFIRMED"):
         main(["--launch", "--confirm-launch", "--phrase", AUTHORIZATION_PHRASE])
+    missing_ledger = tmp_path / "missing-ledger.json"
+    missing_database = tmp_path / "must-not-launch.db"
     with pytest.raises(SystemExit, match="AUTHORIZATION_LEDGER_MISSING"):
-        main(["--launch", "--confirm-launch", "--phrase", AUTHORIZATION_PHRASE, "--manifest-hash", manifest["manifest_sha256"]])
-    assert default_database().exists() is False
+        main([
+            "--launch",
+            "--confirm-launch",
+            "--phrase",
+            AUTHORIZATION_PHRASE,
+            "--manifest-hash",
+            manifest["manifest_sha256"],
+            "--ledger",
+            str(missing_ledger),
+            "--database",
+            str(missing_database),
+        ])
+    assert missing_database.exists() is False
+    completed = default_database()
+    if completed.exists():
+        import sqlite3
+
+        started = sqlite3.connect(f"file:{completed.resolve().as_posix()}?mode=ro", uri=True).execute(
+            "SELECT started_at, state FROM campaign WHERE id = 1"
+        ).fetchone()
+        assert started[0] == "2026-12-04T18:48:27.772297+00:00"
+        assert started[1] == "EXPIRED"

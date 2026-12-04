@@ -1,0 +1,59 @@
+{
+  "campaign_id": "stage49b1-prospective-paper",
+  "revision": "stage49b1-operational-proposal",
+  "preserves_completed_campaign": "stage49b-prospective-paper",
+  "preserves_sha256": [
+    "6593298dd89e10c69244d75669df2f76149156baa70f675e0316ee4f38ba8d59"
+  ],
+  "replaces_prior_manifests": false,
+  "activated": false,
+  "mode": "PAPER_ONLY",
+  "orders_enabled": false,
+  "wallet_connected": false,
+  "execution_ready": false,
+  "duration_seconds": 7200,
+  "starting_virtual_usd": "100",
+  "strategy": "balanced",
+  "maximum_simultaneous_positions": 1,
+  "zero_trades_is_success": true,
+  "trades_guaranteed": false,
+  "authorization_phrase": "AUTHORIZE STAGE49B1 PROSPECTIVE PAPER",
+  "budgets": {
+    "gecko": 258,
+    "solana_rpc": 29,
+    "news_rss": 4,
+    "social": 0,
+    "combined": 291
+  },
+  "budgets_applied": false,
+  "ceilings_increased_beyond_proposal": false,
+  "provider_requests_sent": 0,
+  "gecko_pacing": {
+    "rolling_requests_per_minute": 5,
+    "minimum_spacing_seconds": 12,
+    "public_endpoint_cache_seconds": 60,
+    "ceiling_unchanged": true
+  },
+  "discovery_schedule": {
+    "allowance": 12,
+    "interval_seconds": 600,
+    "independent_of_one_candidate": true
+  },
+  "news_schedule": {
+    "allowance": 4,
+    "interval_seconds": 1800,
+    "independent_of_entry": true
+  },
+  "rpc_limitation": "29 Solana RPC calls support one complete assessment: a 20-call holder package, 6 execution-cost reads, and a 3-call post-entry reserve. A second complete assessment does not fit. Another candidate can be partially evaluated only when an earlier candidate stops before that package is spent.",
+  "fully_investigated_candidates_supported": 1,
+  "second_complete_assessment_supported": false,
+  "database": "data/stage49b1_offline/prospective.db",
+  "ledger": "data/stage49_offline/stage49b1_authorization.json",
+  "commands": {
+    "preflight": "python -m tools.stage49b_launcher --preflight",
+    "authorization": "python -m tools.stage49b_launcher --authorize --phrase \"AUTHORIZE STAGE49B1 PROSPECTIVE PAPER\" --manifest-hash <stage49b1_manifest_sha256> --deadline <short-iso-deadline> --ledger data/stage49_offline/stage49b1_authorization.json --database data/stage49b1_offline/prospective.db",
+    "launch": "python -m tools.stage49b_launcher --launch --confirm-launch --phrase \"AUTHORIZE STAGE49B1 PROSPECTIVE PAPER\" --manifest-hash <stage49b1_manifest_sha256> --ledger data/stage49_offline/stage49b1_authorization.json --database data/stage49b1_offline/prospective.db",
+    "status": "python -m tools.stage49b_launcher --status --database data/stage49b1_offline/prospective.db"
+  },
+  "manifest_sha256": "df62b18abf98a2e75ec4e949e9b07e804cd712a14acafdc245f3571b22d437ad"
+}

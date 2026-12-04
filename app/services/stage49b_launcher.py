@@ -28,6 +28,7 @@ from app.services.stage49a4_runner import (
 from app.services.stage49_paper import campaign_proposal
 
 AUTHORIZATION_PHRASE = "AUTHORIZE STAGE49B PROSPECTIVE PAPER"
+STAGE49B1_PHRASE = "AUTHORIZE STAGE49B1 PROSPECTIVE PAPER"
 PROTECTED_DATABASES = {"meme_hunter.db", "prospective.db"}
 
 
@@ -108,6 +109,59 @@ def final_stage49b_manifest() -> dict[str, Any]:
         },
     }
     payload["manifest_sha256"] = _sha(payload)
+    return payload
+
+
+def final_stage49b1_manifest() -> dict[str, Any]:
+    """Unactivated reliability correction. It does not replace or relaunch Stage 49B."""
+
+    payload: dict[str, Any] = {
+        "campaign_id": "stage49b1-prospective-paper",
+        "revision": "stage49b1-operational-proposal",
+        "preserves_completed_campaign": "stage49b-prospective-paper",
+        "preserves_sha256": [final_stage49b_manifest()["manifest_sha256"]],
+        "replaces_prior_manifests": False,
+        "activated": False,
+        "mode": "PAPER_ONLY",
+        "orders_enabled": False,
+        "wallet_connected": False,
+        "execution_ready": False,
+        "duration_seconds": 7200,
+        "starting_virtual_usd": "100",
+        "strategy": "balanced",
+        "maximum_simultaneous_positions": 1,
+        "zero_trades_is_success": True,
+        "trades_guaranteed": False,
+        "authorization_phrase": STAGE49B1_PHRASE,
+        "budgets": {"gecko": 258, "solana_rpc": 29, "news_rss": 4, "social": 0, "combined": 291},
+        "budgets_applied": False,
+        "ceilings_increased_beyond_proposal": False,
+        "provider_requests_sent": 0,
+        "gecko_pacing": {
+            "rolling_requests_per_minute": 5,
+            "minimum_spacing_seconds": 12,
+            "public_endpoint_cache_seconds": 60,
+            "ceiling_unchanged": True,
+        },
+        "discovery_schedule": {"allowance": 12, "interval_seconds": 600, "independent_of_one_candidate": True},
+        "news_schedule": {"allowance": 4, "interval_seconds": 1800, "independent_of_entry": True},
+        "rpc_limitation": (
+            "29 Solana RPC calls support one complete assessment: a 20-call holder package, "
+            "6 execution-cost reads, and a 3-call post-entry reserve. A second complete assessment does not fit. "
+            "Another candidate can be partially evaluated only when an earlier candidate stops before that package is spent."
+        ),
+        "fully_investigated_candidates_supported": 1,
+        "second_complete_assessment_supported": False,
+        "database": "data/stage49b1_offline/prospective.db",
+        "ledger": "data/stage49_offline/stage49b1_authorization.json",
+        "commands": {
+            "preflight": "python -m tools.stage49b_launcher --preflight",
+            "authorization": "python -m tools.stage49b_launcher --authorize --phrase \"AUTHORIZE STAGE49B1 PROSPECTIVE PAPER\" --manifest-hash <stage49b1_manifest_sha256> --deadline <short-iso-deadline> --ledger data/stage49_offline/stage49b1_authorization.json --database data/stage49b1_offline/prospective.db",
+            "launch": "python -m tools.stage49b_launcher --launch --confirm-launch --phrase \"AUTHORIZE STAGE49B1 PROSPECTIVE PAPER\" --manifest-hash <stage49b1_manifest_sha256> --ledger data/stage49_offline/stage49b1_authorization.json --database data/stage49b1_offline/prospective.db",
+            "status": "python -m tools.stage49b_launcher --status --database data/stage49b1_offline/prospective.db",
+        },
+    }
+    payload["manifest_sha256"] = _sha({key: value for key, value in payload.items() if key != "manifest_sha256"})
     return payload
 
 
@@ -397,9 +451,9 @@ def launch_operator_campaign(
 
     if confirm_launch is not True:
         raise RuntimeError("LAUNCH_NOT_CONFIRMED")
-    if phrase != AUTHORIZATION_PHRASE:
+    if phrase not in {AUTHORIZATION_PHRASE, STAGE49B1_PHRASE}:
         raise RuntimeError("PILOT_NOT_AUTHORIZED")
-    manifest = final_stage49b_manifest()
+    manifest = final_stage49b1_manifest() if phrase == STAGE49B1_PHRASE else final_stage49b_manifest()
     if manifest_hash != manifest["manifest_sha256"] or manifest["mode"] != "PAPER_ONLY" or manifest["activated"] is not False:
         raise RuntimeError("MANIFEST_HASH_MISMATCH")
     if manifest["orders_enabled"] is not False or manifest["wallet_connected"] is not False:
@@ -441,7 +495,8 @@ def launch_operator_campaign(
         strategy="balanced",
         duration_seconds=int(manifest["duration_seconds"]),
         budgets={"gecko": 258, "solana_rpc": 29, "news_rss": 4},
-        spacing_seconds=10,
+        spacing_seconds=12,
+        campaign_id=str(manifest["campaign_id"]) if phrase == STAGE49B1_PHRASE else "stage49a4-prospective-paper",
     )
     record["state"] = "PAPER_LAUNCHED"
     record["activated"] = False
