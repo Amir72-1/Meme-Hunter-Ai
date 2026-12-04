@@ -128,6 +128,8 @@ type Stage49A4Research = {
   emergency_stop?: boolean;
   heartbeat?: string | null;
   orders_enabled?: boolean;
+  orders?: number;
+  unresolved_positions?: string[];
   execution_ready?: boolean;
   budgets?: Record<string, { maximum?: number; consumed?: number; reserved?: number }>;
   candidates?: { symbol?: string; state?: string; security_decision?: string; rationale?: string }[];
@@ -662,7 +664,12 @@ export function OpportunitiesPage() {
           </p>
           <p className="mt-1 text-xs text-zinc-300">
             Emergency stop {stage49a4.data?.emergency_stop ? "on" : "off"}. Stopping the runner does not liquidate positions. Heartbeat{" "}
-            {displayValue(stage49a4.data?.heartbeat ?? "none")}. Campaign deadline {displayValue(stage49a4.data?.expires_at ?? "not started")}.
+            {displayValue(stage49a4.data?.heartbeat ?? "none")}. Campaign deadline {displayValue(stage49a4.data?.expires_at ?? "not started")}. Orders{" "}
+            {displayValue(stage49a4.data?.orders ?? 0)}. Unresolved positions{" "}
+            {(stage49a4.data?.unresolved_positions ?? []).length
+              ? (stage49a4.data?.unresolved_positions ?? []).join(", ")
+              : "none"}
+            . Realized PnL {displayValue(stage49a4.data?.realized_pnl ?? "0")}. This card cannot enable a wallet, a signature, or a live order.
           </p>
           <p className="mt-1 text-xs text-zinc-400">
             {(stage49a4.data?.candidates ?? []).length

@@ -10,7 +10,19 @@
       "swap_reconstruction_limitations": "inner instructions and CPI swaps not fully decoded in Stage 44; FAILED_TRANSACTION if err set",
       "wallet_coverage": "any valid pubkey the RPC indexes; empty is not proof of inactivity",
       "request_efficiency": "1 signature page + 1 getTransaction per signature",
-      "known_rate_limits": "local retry/cooldown policy exists; published RPC SLA UNKNOWN",
+      "known_rate_limits": {
+        "documentation_url": "https://solana.com/docs/references/clusters",
+        "documentation_checked_on": "2026-12-01",
+        "documented_mainnet_endpoint": "https://api.mainnet.solana.com",
+        "configured_endpoint": "https://api.mainnet-beta.solana.com",
+        "requests_per_10_seconds_per_ip": 100,
+        "requests_per_10_seconds_per_ip_single_method": 40,
+        "limits_may_change": true,
+        "public_rpc_intended_for_production": false,
+        "http_429": "Use the Retry-After header. Do not retry a request that was already consumed.",
+        "applicability": "The numeric caps are published for https://api.mainnet.solana.com. This campaign sends public reads to https://api.mainnet-beta.solana.com. The cluster page does not restate those caps for the beta hostname, so the campaign keeps its own ceiling of 29 and does not treat the public cap as extra budget.",
+        "live_probe": false
+      },
       "known_pricing": "UNKNOWN",
       "required_credentials": "SOLANA_RPC_URL; no wallet private key",
       "stage44_executed": false
@@ -22,7 +34,22 @@
       "swap_reconstruction_limitations": "pool tape, not wallet inventory",
       "wallet_coverage": "none",
       "request_efficiency": "1 GET per pool",
-      "known_rate_limits": "UNKNOWN",
+      "known_rate_limits": {
+        "documentation_url": "https://api.geckoterminal.com/docs/index.html",
+        "documentation_checked_on": "2026-12-01",
+        "calls_per_minute_approximate": 10,
+        "limits_may_fluctuate": true,
+        "public_endpoint_cache_seconds": 60,
+        "configured_base": "https://api.geckoterminal.com/api/v2",
+        "applicability": "Configured new-pool, multi-pool, and token-price reads use this public base URL, so the approximate 10-call minute limit and one-minute response cache apply. A 30-second poll does not guarantee a new observation.",
+        "additional_published_limit": {
+          "documentation_url": "https://docs.coingecko.com/docs/keyless-public-api",
+          "documentation_checked_on": "2026-12-01",
+          "calls_per_minute_approximate": 5,
+          "note": "The CoinGecko keyless page publishes a lower approximate limit for the same host. The campaign ceiling is not raised to either figure."
+        },
+        "live_probe": false
+      },
       "known_pricing": "UNKNOWN",
       "required_credentials": "none for public API",
       "stage44_executed": false

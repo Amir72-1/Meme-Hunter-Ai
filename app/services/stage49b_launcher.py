@@ -3,15 +3,21 @@
 from __future__ import annotations
 
 import json
+import shutil
+import sqlite3
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any
 
+from app.services.stage47_continuous_agent import MIN_FREE_DISK_BYTES
+from app.services.stage47_worker import GECKO_MULTI, SOLANA_RPC
 from app.services.stage49a4_evidence import evidence_ledger_path
 from app.services.stage49a4_runner import (
+    GenuineCampaignProvider,
     ProspectiveRunner,
     ScriptedProvider,
     _sha,
+    campaign_request_permitted,
     campaign_status,
     gecko_request_ceiling_source,
     initialize_campaign,
@@ -142,10 +148,25 @@ def preflight_stage49b(manifest_hash: str | None = None) -> dict[str, Any]:
         "provider_requests_sent": 0,
         "genuine_launch": False,
         "evidence": evidence_preservation(),
+        "published_provider_limits": published_provider_limits(),
+        "gecko_cache_seconds": 60,
+        "minimum_provider_spacing_seconds": 10,
     }
 
 
-def authorize_stage49b(phrase: str, ledger_path: Path, manifest_hash: str) -> dict[str, Any]:
+def authorization_ledger_path() -> Path:
+    return Path(__file__).resolve().parents[2] / "data" / "stage49_offline" / "stage49b_authorization.json"
+
+
+def authorize_stage49b(
+    phrase: str,
+    ledger_path: Path,
+    manifest_hash: str,
+    *,
+    deadline: str | None = None,
+    database: Path | None = None,
+    now: datetime | None = None,
+) -> dict[str, Any]:
     """Record authorization only. This does not launch and does not send."""
 
     manifest = final_stage49b_manifest()
@@ -153,6 +174,16 @@ def authorize_stage49b(phrase: str, ledger_path: Path, manifest_hash: str) -> di
         raise RuntimeError("PILOT_NOT_AUTHORIZED")
     if manifest["activated"] is not False or manifest["mode"] != "PAPER_ONLY":
         raise RuntimeError("PILOT_NOT_ACTIVATED")
+    clock = now or datetime.now(timezone.utc)
+    if deadline is not None:
+        try:
+            deadline_at = datetime.fromisoformat(deadline)
+        except ValueError as exc:
+            raise RuntimeError("AUTHORIZATION_DEADLINE_INVALID") from exc
+        if deadline_at.tzinfo is None:
+            deadline_at = deadline_at.replace(tzinfo=timezone.utc)
+        if clock >= deadline_at:
+            raise RuntimeError("AUTHORIZATION_DEADLINE_INVALID")
     record = {
         "campaign_id": manifest["campaign_id"],
         "manifest_sha256": manifest_hash,
@@ -162,6 +193,9 @@ def authorize_stage49b(phrase: str, ledger_path: Path, manifest_hash: str) -> di
         "wallet_connected": False,
         "mode": "PAPER_ONLY",
         "provider_requests_sent": 0,
+        "deadline": deadline,
+        "database": None if database is None else str(database),
+        "authorized_at": clock.isoformat(),
     }
     ledger_path.parent.mkdir(parents=True, exist_ok=True)
     ledger_path.write_text(json.dumps(record, indent=2) + "\n", encoding="utf-8")
@@ -260,6 +294,200 @@ def emergency_stop_stage49b(path: Path, now: datetime) -> dict[str, Any]:
     runner = _runner(path)
     try:
         return runner.emergency_stop(now, "operator emergency stop")
+    finally:
+        runner.close()
+
+
+def published_provider_limits() -> dict[str, Any]:
+    """Documented public limits. This does not probe either provider."""
+
+    from app.services.stage44_sti_foundation import provider_capability_matrix
+
+    matrix = provider_capability_matrix()
+    gecko = matrix["sources"]["geckoterminal_pool_trades"]["known_rate_limits"]
+    rpc = matrix["sources"]["solana_rpc_signatures_and_transactions"]["known_rate_limits"]
+    if not isinstance(gecko, dict) or not isinstance(rpc, dict):
+        raise RuntimeError("PROVIDER_CONFIGURATION_INVALID")
+    if gecko.get("configured_base") not in GECKO_MULTI or rpc.get("configured_endpoint") != SOLANA_RPC:
+        raise RuntimeError("PROVIDER_CONFIGURATION_INVALID")
+    if gecko.get("public_endpoint_cache_seconds") != 60 or gecko.get("live_probe") is not False or rpc.get("live_probe") is not False:
+        raise RuntimeError("PROVIDER_CONFIGURATION_INVALID")
+    return {"geckoterminal": gecko, "solana_rpc": rpc, "live_probe": False}
+
+
+def default_campaign_transport(spec: dict[str, Any]) -> dict[str, Any]:
+    """One read-only HTTP call for an authorized paper campaign. No retry and no transaction method."""
+
+    if not campaign_request_permitted(spec):
+        raise RuntimeError("REJECTED_ENDPOINT")
+    import httpx
+
+    timeout = httpx.Timeout(20.0, connect=5.0)
+    try:
+        if spec["method"] == "POST":
+            payload = {"jsonrpc": "2.0", "id": 1, "method": spec["rpc_method"], "params": spec["params"]}
+            response = httpx.post(spec["endpoint"], json=payload, timeout=timeout, follow_redirects=False)
+        else:
+            response = httpx.get(spec["endpoint"], timeout=timeout, follow_redirects=False, headers={"Accept": "application/json"})
+    except httpx.TimeoutException as exc:
+        return {"status": 0, "error_class": "TIMEOUT", "headers": {}, "body": {"error": type(exc).__name__}, "retried": False}
+    except httpx.TransportError as exc:
+        return {"status": 0, "error_class": "NETWORK", "headers": {}, "body": {"error": type(exc).__name__}, "retried": False}
+    raw = response.text or ""
+    try:
+        parsed: Any = json.loads(raw) if raw else None
+    except json.JSONDecodeError:
+        parsed = {"text": raw[:4000]}
+    return {
+        "status": response.status_code,
+        "headers": dict(response.headers),
+        "body": parsed if isinstance(parsed, dict) else {"value": parsed},
+        "retried": False,
+        "followed_redirect": False,
+    }
+
+
+def _load_authorization(path: Path) -> dict[str, Any]:
+    if not path.is_file():
+        raise RuntimeError("AUTHORIZATION_LEDGER_MISSING")
+    loaded = json.loads(path.read_text(encoding="utf-8"))
+    if not isinstance(loaded, dict):
+        raise RuntimeError("AUTHORIZATION_LEDGER_INVALID")
+    return loaded
+
+
+def _production_database(path: Path) -> None:
+    if path.name == "meme_hunter.db":
+        raise RuntimeError("PRODUCTION_PORTFOLIO_PROTECTED")
+
+
+def _reject_concurrent_worker(path: Path, now: datetime) -> None:
+    if not path.is_file():
+        return
+    connection = sqlite3.connect(path)
+    try:
+        tables = {row[0] for row in connection.execute("SELECT name FROM sqlite_master WHERE type = 'table'")}
+        if "worker_lock" not in tables:
+            return
+        row = connection.execute("SELECT token, heartbeat FROM worker_lock WHERE id = 1").fetchone()
+        if row is None:
+            return
+        age = (now - datetime.fromisoformat(row[1])).total_seconds()
+        if age < 30:
+            raise RuntimeError("WORKER_LOCK_HELD")
+    finally:
+        connection.close()
+
+
+def launch_operator_campaign(
+    *,
+    phrase: str,
+    manifest_hash: str,
+    confirm_launch: bool,
+    database: Path,
+    ledger_path: Path,
+    now: datetime | None = None,
+    ticks: int = 0,
+    step_seconds: int = 300,
+    transport: Any = None,
+    disk_free: int | None = None,
+    fault: str | None = None,
+) -> dict[str, Any]:
+    """Start the guarded paper campaign. Every failed gate stops before a provider call."""
+
+    if confirm_launch is not True:
+        raise RuntimeError("LAUNCH_NOT_CONFIRMED")
+    if phrase != AUTHORIZATION_PHRASE:
+        raise RuntimeError("PILOT_NOT_AUTHORIZED")
+    manifest = final_stage49b_manifest()
+    if manifest_hash != manifest["manifest_sha256"] or manifest["mode"] != "PAPER_ONLY" or manifest["activated"] is not False:
+        raise RuntimeError("MANIFEST_HASH_MISMATCH")
+    if manifest["orders_enabled"] is not False or manifest["wallet_connected"] is not False:
+        raise RuntimeError("PILOT_NOT_ACTIVATED")
+    if manifest["budgets"] != {"gecko": 258, "solana_rpc": 29, "news_rss": 4, "social": 0, "combined": 291}:
+        raise RuntimeError("BUDGET_MISMATCH")
+    published_provider_limits()
+    record = _load_authorization(ledger_path)
+    if record.get("state") == "PAPER_LAUNCHED":
+        raise RuntimeError("CAMPAIGN_ALREADY_LAUNCHED")
+    if record.get("state") != "AUTHORIZED_NOT_LAUNCHED" or record.get("manifest_sha256") != manifest_hash or record.get("mode") != "PAPER_ONLY":
+        raise RuntimeError("AUTHORIZATION_LEDGER_INVALID")
+    if record.get("orders_enabled") is True or record.get("wallet_connected") is True or record.get("activated") is True:
+        raise RuntimeError("AUTHORIZATION_LEDGER_INVALID")
+    clock = now or datetime.now(timezone.utc)
+    if clock.tzinfo is None:
+        clock = clock.replace(tzinfo=timezone.utc)
+    try:
+        deadline = datetime.fromisoformat(str(record.get("deadline") or ""))
+    except ValueError as exc:
+        raise RuntimeError("AUTHORIZATION_DEADLINE_INVALID") from exc
+    if deadline.tzinfo is None:
+        deadline = deadline.replace(tzinfo=timezone.utc)
+    if clock >= deadline:
+        raise RuntimeError("AUTHORIZATION_DEADLINE_INVALID")
+    if record.get("database") != str(database):
+        raise RuntimeError("DATABASE_NOT_AUTHORIZED")
+    _production_database(database)
+    free = shutil.disk_usage(database.parent if database.parent.exists() else Path.cwd()).free if disk_free is None else disk_free
+    if free < MIN_FREE_DISK_BYTES:
+        raise RuntimeError("LOW_DISK")
+    _reject_concurrent_worker(database, clock)
+    if database.is_file():
+        raise RuntimeError("CAMPAIGN_ALREADY_STARTED")
+    initialize_campaign(
+        database,
+        now=clock,
+        provider_mode="genuine",
+        strategy="balanced",
+        duration_seconds=int(manifest["duration_seconds"]),
+        budgets={"gecko": 258, "solana_rpc": 29, "news_rss": 4},
+        spacing_seconds=10,
+    )
+    record["state"] = "PAPER_LAUNCHED"
+    record["activated"] = False
+    record["provider_requests_sent"] = 0
+    ledger_path.write_text(json.dumps(record, indent=2) + "\n", encoding="utf-8")
+    status = run_campaign_ticks(
+        database,
+        transport if transport is not None else default_campaign_transport,
+        clock,
+        ticks,
+        step_seconds=step_seconds,
+        disk_free=free,
+        fault=fault,
+    )
+    status["genuine_launch"] = True
+    status["activated"] = False
+    status["manifest_sha256"] = manifest_hash
+    status["paper_only"] = True
+    return status
+
+
+def run_campaign_ticks(
+    database: Path,
+    transport: Any,
+    now: datetime,
+    ticks: int,
+    *,
+    step_seconds: int = 300,
+    disk_free: int | None = None,
+    fault: str | None = None,
+) -> dict[str, Any]:
+    """Continue the same genuine runner. This does not authorize a second campaign."""
+
+    _production_database(database)
+    runner = ProspectiveRunner(
+        database,
+        GenuineCampaignProvider(transport),
+        disk_free=disk_free if disk_free is not None else MIN_FREE_DISK_BYTES,
+        fault=fault,
+    )
+    clock = now
+    try:
+        for _ in range(ticks):
+            runner.tick(clock)
+            clock += timedelta(seconds=step_seconds)
+        return runner.status()
     finally:
         runner.close()
 

@@ -1159,6 +1159,123 @@ def freg_historical_liquidity() -> dict[str, Any]:
     return result
 
 
+def fresh_pool_paper_cost(
+    records: dict[str, Any] | None,
+    *,
+    pool: str,
+    size: Decimal,
+    reserve_usd: Any = None,
+    liquidity: dict[str, Any] | None = None,
+) -> dict[str, Any]:
+    """Price a newly collected pool from its own evidence. freg records are not reused."""
+
+    missing: list[str] = []
+    row = records if isinstance(records, dict) else {}
+    if pool in ("", FREG_POOL) or row.get("pool") != pool:
+        missing.append("pool_specific_evidence")
+    fees = row.get("fee_bps") if isinstance(row.get("fee_bps"), dict) else None
+    fee_values: dict[str, Decimal] = {}
+    if fees is None:
+        missing.append("applicable_fee_bps")
+    else:
+        for name in ("dex", "protocol", "creator"):
+            value = fees.get(name)
+            if isinstance(value, bool) or not isinstance(value, int) or value < 0:
+                missing.append("applicable_fee_bps")
+                break
+            fee_values[name] = Decimal(value)
+    sol = _decimal_cost(row.get("sol_usd"))
+    if sol is None or sol <= 0:
+        missing.append("sol_usd")
+        sol = None
+    reserve = _decimal_cost(reserve_usd if reserve_usd not in (None, "", UNKNOWN) else row.get("reserve_usd"))
+    if reserve is None or reserve <= 0:
+        missing.append("reserve_usd")
+        reserve = None
+    samples = row.get("priority_samples")
+    priority = None
+    priority_source = "MISSING"
+    if isinstance(samples, list) and samples and all(isinstance(item, int) and not isinstance(item, bool) for item in samples):
+        if all(item == 0 for item in samples):
+            priority = Decimal("0")
+            priority_source = "ZERO_RATE_SENSITIVITY_ESTIMATE"
+        else:
+            missing.append("priority_fee_usd")
+            priority_source = "POSITIVE_SAMPLE_WITHOUT_SINGLE_POOL_COMPUTE_LIMIT"
+    else:
+        missing.append("priority_fee_usd")
+    snapshot = liquidity if isinstance(liquidity, dict) else row.get("liquidity") if isinstance(row.get("liquidity"), dict) else None
+    liquidity_result = classify_liquidity(snapshot)
+    if liquidity_result.get("classification") != "VERIFIED_LIQUIDITY":
+        missing.append("verified_liquidity")
+    unique_missing = list(dict.fromkeys(missing))
+    blocked = {
+        "status": UNKNOWN,
+        "verified": False,
+        "verified_execution": False,
+        "entry_supported": False,
+        "permanent_cost_usd": UNKNOWN,
+        "failed_attempt_usd": UNKNOWN,
+        "impact_within_tolerance": False,
+        "missing_critical": unique_missing,
+        "fee_source": "FRESH_POOL_EVIDENCE" if "applicable_fee_bps" not in unique_missing else "MISSING",
+        "recoverable_rent_usd": UNKNOWN,
+        "rent_counted_as_permanent_cost": False,
+        "slippage_counted_as_cost": False,
+        "slippage_tolerance_source": "STRATEGY_LIMIT_NOT_OBSERVED",
+        "synthetic_cost_model_used": False,
+        "result_class": "GENUINE_DATA_PAPER",
+        "orders_enabled": False,
+        "wallet_connected": False,
+        "priority_fee_source": priority_source,
+        "priority_fee_guarantees_future_samples": False,
+        "priority_fee_is_incurred_transaction_fee": False,
+        "compute_unit_limit": "NOT_ESTABLISHED",
+        "liquidity": liquidity_result,
+        "used_freg_evidence": False,
+    }
+    if unique_missing or sol is None or priority is None or reserve is None or size <= 0 or len(fee_values) != 3:
+        return blocked
+    assumptions = {
+        "label": "fresh-pool-evidence",
+        "dex_fee_bps_per_side": fee_values["dex"],
+        "protocol_fee_bps_per_side": fee_values["protocol"],
+        "creator_fee_bps_per_side": fee_values["creator"],
+        "slippage_tolerance_bps": _STRATEGY_SLIPPAGE_BPS,
+        "priority_fee_usd": priority,
+        "assumed_sol_usd": sol,
+        "signatures_per_attempt": 1,
+        "new_account_sol": Decimal("0"),
+    }
+    quote = quote_trade(size, reserve, assumptions, opening_account=False)
+    supported = quote.get("impact_within_tolerance") is True and quote.get("permanent_cost_usd") not in (None, UNKNOWN)
+    quote.update(
+        {
+            "status": "GENUINE_EVIDENCE" if supported else UNKNOWN,
+            "verified": False,
+            "verified_execution": False,
+            "entry_supported": supported,
+            "missing_critical": [] if supported else ["impact_outside_tolerance"],
+            "fee_source": "FRESH_POOL_EVIDENCE",
+            "recoverable_rent_usd": UNKNOWN,
+            "rent_counted_as_permanent_cost": False,
+            "slippage_tolerance_source": "STRATEGY_LIMIT_NOT_OBSERVED",
+            "synthetic_cost_model_used": False,
+            "result_class": "GENUINE_DATA_PAPER",
+            "orders_enabled": False,
+            "wallet_connected": False,
+            "priority_fee_source": priority_source,
+            "priority_fee_guarantees_future_samples": False,
+            "priority_fee_is_incurred_transaction_fee": False,
+            "compute_unit_limit": "NOT_ESTABLISHED",
+            "sol_price_is_assumed": False,
+            "liquidity": liquidity_result,
+            "used_freg_evidence": False,
+        }
+    )
+    return quote
+
+
 def _decimal_cost(value: Any) -> Decimal | None:
     if isinstance(value, bool) or value in (None, "", UNKNOWN):
         return None

@@ -15,7 +15,10 @@ from uuid import uuid4
 from app.services.stage47_continuous_agent import MIN_FREE_DISK_BYTES, UNKNOWN
 from app.services.stage48_engine import DEFAULT_PROFILE, PROFILES, STRATEGY_VERSION, evaluate_checkpoint
 from app.services.stage49_holder_intel import security_gate
+from app.services.stage46_gecko_discovery import NEW_POOLS_URL, UNKNOWN as GECKO_UNKNOWN, parse_new_pools
+from app.services.stage47_worker import GECKO_MULTI, SOLANA_RPC
 from app.services.stage49_paper import (
+    FREG_POOL,
     MEDIUM_COST,
     SYNTHETIC,
     campaign_proposal,
@@ -23,6 +26,7 @@ from app.services.stage49_paper import (
     current_ownership_observation,
     evidence_paper_cost,
     execution_cost_manifest,
+    fresh_pool_paper_cost,
     ownership_followup_manifest,
     quote_trade,
     sol_usd_manifest,
@@ -120,6 +124,8 @@ def _migrate(connection: sqlite3.Connection) -> None:
         connection.execute("ALTER TABLE jobs ADD COLUMN accounting_applied INTEGER NOT NULL DEFAULT 0")
     if "rpc_reserve" not in _column_names(connection, "positions"):
         connection.execute("ALTER TABLE positions ADD COLUMN rpc_reserve INTEGER NOT NULL DEFAULT 0")
+    if "provider_observed_at" not in _column_names(connection, "provider_calls"):
+        connection.execute("ALTER TABLE provider_calls ADD COLUMN provider_observed_at TEXT")
     connection.commit()
 
 
@@ -207,7 +213,13 @@ def _schema(connection: sqlite3.Connection) -> None:
             job_key TEXT NOT NULL UNIQUE,
             provider TEXT NOT NULL,
             status TEXT NOT NULL,
-            at TEXT NOT NULL
+            at TEXT NOT NULL,
+            provider_observed_at TEXT
+        );
+        CREATE TABLE IF NOT EXISTS provider_cooldown (
+            provider TEXT PRIMARY KEY,
+            until_at TEXT NOT NULL,
+            reason TEXT NOT NULL
         );
         CREATE TABLE IF NOT EXISTS portfolio (
             id INTEGER PRIMARY KEY CHECK (id = 1),
@@ -394,6 +406,163 @@ class GenuineProvider:
         }
 
 
+class ProviderRateLimit(RuntimeError):
+    """A provider refused the call. The consumed request is not sent again."""
+
+    def __init__(self, retry_after_seconds: int) -> None:
+        super().__init__("RATE_LIMITED")
+        self.retry_after_seconds = max(int(retry_after_seconds), 0)
+
+
+_READ_RPC = frozenset(
+    {
+        "getAccountInfo",
+        "getTokenAccountBalance",
+        "getTokenLargestAccounts",
+        "getRecentPrioritizationFees",
+        "getMinimumBalanceForRentExemption",
+    }
+)
+_FORBIDDEN_RPC = frozenset({"sendTransaction", "simulateTransaction", "requestAirdrop", "signTransaction"})
+
+
+def campaign_request_spec(job: dict[str, Any]) -> dict[str, Any] | None:
+    """One read-only request for a fresh candidate. It does not name a historical pool."""
+
+    kind = str(job.get("kind") or "")
+    pool = str(job.get("pool") or "")
+    mint = str(job.get("mint") or "")
+    if kind == "discover":
+        return {"provider": "gecko", "method": "GET", "endpoint": NEW_POOLS_URL, "rpc_method": None, "params": None, "follow_redirects": False}
+    if kind in {"monitor", "exit_check"} and pool:
+        return {
+            "provider": "gecko",
+            "method": "GET",
+            "endpoint": GECKO_MULTI + pool,
+            "rpc_method": None,
+            "params": None,
+            "follow_redirects": False,
+        }
+    if kind == "security" and mint:
+        return {
+            "provider": "solana_rpc",
+            "method": "POST",
+            "endpoint": SOLANA_RPC,
+            "rpc_method": "getAccountInfo",
+            "params": [mint, {"encoding": "base64"}],
+            "follow_redirects": False,
+        }
+    if kind == "news":
+        return {"provider": "news_rss", "method": "GET", "endpoint": "https://www.coindesk.com/arc/outboundfeeds/rss/", "rpc_method": None, "params": None, "follow_redirects": False}
+    return None
+
+
+def campaign_request_permitted(spec: dict[str, Any]) -> bool:
+    if spec.get("follow_redirects") is True or spec.get("rpc_method") in _FORBIDDEN_RPC:
+        return False
+    endpoint = str(spec.get("endpoint") or "")
+    if spec.get("method") == "GET" and spec.get("provider") == "gecko":
+        return endpoint == NEW_POOLS_URL or endpoint.startswith(GECKO_MULTI)
+    if spec.get("method") == "POST" and spec.get("provider") == "solana_rpc":
+        return endpoint == SOLANA_RPC and spec.get("rpc_method") in _READ_RPC and isinstance(spec.get("params"), list)
+    if spec.get("method") == "GET" and spec.get("provider") == "news_rss":
+        return endpoint.startswith("https://")
+    return False
+
+
+def _retry_after_seconds(response: dict[str, Any]) -> int:
+    headers = response.get("headers") if isinstance(response.get("headers"), dict) else {}
+    raw = headers.get("Retry-After", headers.get("retry-after", "10"))
+    try:
+        return max(int(raw), 0)
+    except (TypeError, ValueError):
+        return 10
+
+
+def _provider_timestamp(value: Any) -> str | None:
+    if isinstance(value, str) and value and value not in {UNKNOWN, GECKO_UNKNOWN}:
+        return value
+    return None
+
+
+def observation_from_campaign_response(job: dict[str, Any], response: dict[str, Any], retrieved_at: str) -> dict[str, Any]:
+    """Normalize one HTTP body. Retrieval time is never stored as a provider timestamp."""
+
+    body = response.get("body") if isinstance(response.get("body"), dict) else {}
+    evidence = body.get("campaign_evidence") if isinstance(body.get("campaign_evidence"), dict) else {}
+    parsed: dict[str, Any] = {}
+    if isinstance(body.get("data"), list):
+        parsed_pools = parse_new_pools(body, retrieved_at=retrieved_at)
+        records = [row for row in parsed_pools.get("records") or [] if isinstance(row, dict)]
+        wanted = str(job.get("pool") or "")
+        chosen = next((row for row in records if wanted and row.get("pool_address") == wanted), records[0] if records else None)
+        if isinstance(chosen, dict):
+            parsed = {
+                "pool": None if chosen.get("pool_address") in (None, GECKO_UNKNOWN) else chosen.get("pool_address"),
+                "mint": None if chosen.get("base_token_mint") in (None, GECKO_UNKNOWN) else chosen.get("base_token_mint"),
+                "symbol": "" if chosen.get("token_symbol") in (None, GECKO_UNKNOWN) else chosen.get("token_symbol"),
+                "price_usd": None if chosen.get("price_usd") in (None, GECKO_UNKNOWN) else chosen.get("price_usd"),
+                "reserve_usd": None if chosen.get("reserve_in_usd") in (None, GECKO_UNKNOWN) else chosen.get("reserve_in_usd"),
+                "transactions": chosen.get("transactions"),
+            }
+    provider_observed_at = _provider_timestamp(evidence.get("provider_observed_at"))
+    attribute_time = None
+    if isinstance(body.get("data"), list) and body["data"] and isinstance(body["data"][0], dict):
+        attributes = body["data"][0].get("attributes") if isinstance(body["data"][0].get("attributes"), dict) else {}
+        attribute_time = _provider_timestamp(attributes.get("pool_updated_at"))
+    return {
+        "result_class": "GENUINE_DATA_PAPER",
+        "verified_execution": False,
+        "synthetic_cost_model_used": False,
+        "orders_enabled": False,
+        "wallet_connected": False,
+        "retrieved_at": retrieved_at,
+        "provider_observed_at": provider_observed_at or attribute_time,
+        "http_status": response.get("status"),
+        "mint": parsed.get("mint") or evidence.get("mint") or job.get("mint"),
+        "pool": parsed.get("pool") or evidence.get("pool") or job.get("pool"),
+        "symbol": parsed.get("symbol") or evidence.get("symbol") or "",
+        "price_usd": parsed.get("price_usd") if parsed.get("price_usd") is not None else evidence.get("price_usd", UNKNOWN),
+        "reserve_usd": parsed.get("reserve_usd") if parsed.get("reserve_usd") is not None else evidence.get("reserve_usd", UNKNOWN),
+        "buys": evidence.get("buys", 0),
+        "sells": evidence.get("sells", 0),
+        "buyers": evidence.get("buyers", 0),
+        "observed_at": evidence.get("observed_at"),
+        "security_available": evidence.get("security_available") is True,
+        "identity_verified": evidence.get("identity_verified") is True,
+        "owners_verified": evidence.get("owners_verified") is True,
+        "mint_authority": evidence.get("mint_authority", UNKNOWN),
+        "freeze_authority": evidence.get("freeze_authority", UNKNOWN),
+        "liquidity_withdraw_authority": evidence.get("liquidity_withdraw_authority", UNKNOWN),
+        "supply": evidence.get("supply", UNKNOWN),
+        "accounts": evidence.get("accounts") or [],
+        "liquidity": evidence.get("liquidity") if isinstance(evidence.get("liquidity"), dict) else None,
+        "evidence_records": evidence.get("evidence_records") if isinstance(evidence.get("evidence_records"), dict) else None,
+        "news_match": evidence.get("news_match") is True,
+        "extensions_present": evidence.get("extensions_present") or [],
+    }
+
+
+class GenuineCampaignProvider:
+    """Read-only transport for a fresh paper campaign. It builds no transactions."""
+
+    def __init__(self, transport: Any) -> None:
+        self.transport = transport
+
+    def fetch(self, job: dict[str, Any]) -> dict[str, Any]:
+        spec = campaign_request_spec(job)
+        if spec is None or not campaign_request_permitted(spec) or self.transport is None:
+            raise RuntimeError("REJECTED_ENDPOINT")
+        response = self.transport(spec)
+        if not isinstance(response, dict):
+            raise RuntimeError("PROVIDER_FAILURE")
+        if response.get("status") == 429:
+            raise ProviderRateLimit(_retry_after_seconds(response))
+        if response.get("status") != 200:
+            raise RuntimeError("PROVIDER_FAILURE")
+        return observation_from_campaign_response(job, response, retrieved_at="")
+
+
 class ProspectiveRunner:
     def __init__(
         self,
@@ -464,7 +633,8 @@ class ProspectiveRunner:
             "heartbeat": None if campaign is None else campaign["heartbeat"],
             "emergency_stop": bool(campaign["emergency_stop"]) if campaign else False,
             "stop_liquidates_positions": False,
-            "unresolved_open_positions": unresolved,
+            "unresolved_positions": unresolved,
+        "unresolved_open_positions": unresolved,
             "orders_enabled": False,
             "wallet_connected": False,
             "activated": False,
@@ -571,6 +741,12 @@ class ProspectiveRunner:
             (_now_text(now),),
         ).fetchall()
         for row in rows:
+            cooldown = self.connection.execute(
+                "SELECT until_at FROM provider_cooldown WHERE provider = ?",
+                (row["provider"],),
+            ).fetchone()
+            if cooldown is not None and _parse_time(cooldown["until_at"]) > _parse_time(_now_text(now)):
+                continue
             last = self.connection.execute(
                 "SELECT at FROM provider_calls WHERE provider = ? ORDER BY id DESC LIMIT 1",
                 (row["provider"],),
@@ -693,9 +869,10 @@ class ProspectiveRunner:
             "UPDATE jobs SET response_json = ?, status = 'RESPONDED' WHERE job_key = ?",
             (json.dumps(payload, default=str), job["job_key"]),
         )
+        observed = payload.get("provider_observed_at") if isinstance(payload, dict) else None
         self.connection.execute(
-            "UPDATE provider_calls SET status = 'CONSUMED', at = ? WHERE job_key = ?",
-            (_now_text(now), job["job_key"]),
+            "UPDATE provider_calls SET status = 'CONSUMED', at = ?, provider_observed_at = ? WHERE job_key = ?",
+            (_now_text(now), _provider_timestamp(observed), job["job_key"]),
         )
         self.connection.commit()
 
@@ -723,9 +900,17 @@ class ProspectiveRunner:
         self._mark_dispatched(job, now)
         try:
             payload = self.provider.fetch(dict(job))
+        except ProviderRateLimit as exc:
+            self._persist_failure(job, now, exc)
+            self._set_cooldown(job["provider"], now, exc.retry_after_seconds)
+            return {"job_key": job["job_key"], "status": "FAILED", "error": "RATE_LIMITED", "retried": False}
         except Exception as exc:
             self._persist_failure(job, now, exc)
             return {"job_key": job["job_key"], "status": "FAILED", "error": str(exc)}
+        if isinstance(payload, dict):
+            payload["retrieved_at"] = _now_text(now)
+            if not _provider_timestamp(payload.get("provider_observed_at")):
+                payload["provider_observed_at"] = None
         if self.fault == "before_response":
             self.fault = None
             raise RuntimeError("INJECTED_CRASH")
@@ -743,6 +928,12 @@ class ProspectiveRunner:
         if job["kind"] == "discover":
             return self._discover(payload, now)
         candidate = self._candidate_for(job, payload)
+        if candidate is not None and self._cached_duplicate(candidate, payload):
+            self.connection.execute(
+                "INSERT INTO events (at, kind, detail) VALUES (?, 'cached_observation', ?)",
+                (_now_text(now), "repeated cached payload is not an independent observation"),
+            )
+            return {"job_key": job["job_key"], "status": "CACHED_DUPLICATE", "counted_as_momentum": False, "mint": candidate["mint"]}
         if candidate is None:
             return {"job_key": job["job_key"], "status": "IGNORED"}
         if self._duplicate(candidate, payload):
@@ -792,6 +983,23 @@ class ProspectiveRunner:
             return None
         return self.connection.execute("SELECT * FROM candidates WHERE mint = ? AND pool = ?", (mint, pool)).fetchone()
 
+    def _cached_duplicate(self, candidate: sqlite3.Row, payload: dict[str, Any]) -> bool:
+        history = self._history(candidate)
+        if not history:
+            return False
+        return _observation_fingerprint(history[-1]) == _observation_fingerprint(payload)
+
+    def _set_cooldown(self, provider: str, now: datetime, seconds: int) -> None:
+        until = _now_text(_parse_time(_now_text(now)) + timedelta(seconds=max(int(seconds), 10)))
+        self.connection.execute(
+            """
+            INSERT INTO provider_cooldown (provider, until_at, reason) VALUES (?, ?, 'RETRY_AFTER')
+            ON CONFLICT(provider) DO UPDATE SET until_at = excluded.until_at, reason = excluded.reason
+            """,
+            (provider, until),
+        )
+        self.connection.commit()
+
     def _duplicate(self, candidate: sqlite3.Row, payload: dict[str, Any]) -> bool:
         observed = payload.get("observed_at")
         history = json.loads(candidate["history_json"])
@@ -812,6 +1020,8 @@ class ProspectiveRunner:
                 "reserve_usd": payload.get("reserve_usd"),
                 "transactions": {"m5": {"buys": payload.get("buys", 0), "sells": payload.get("sells", 0), "buyers": payload.get("buyers", 0)}},
                 "observed_at": payload.get("observed_at"),
+                "provider_observed_at": _provider_timestamp(payload.get("provider_observed_at")),
+                "retrieved_at": payload.get("retrieved_at") or _now_text(now),
                 "file": f"runner-{payload.get('observed_at')}",
                 "recorded_at": _now_text(now),
             }
@@ -885,8 +1095,10 @@ class ProspectiveRunner:
         price = _decimal(payload.get("price_usd"))
         if size is None or price is None or price <= 0 or size > Decimal(portfolio["cash"]):
             return
+        genuine = self._provider_mode() != "mock"
         open_rows = self.connection.execute("SELECT cost_basis FROM positions WHERE status != 'CLOSED'").fetchall()
-        if len(open_rows) >= int(settings["max_positions"]):
+        position_cap = 1 if genuine else int(settings["max_positions"])
+        if len(open_rows) >= position_cap:
             self._set_state(candidate, "MONITORING", "open-position limit reached", decision, now)
             return
         exposure = sum((Decimal(row["cost_basis"]) for row in open_rows), Decimal("0"))
@@ -902,7 +1114,6 @@ class ProspectiveRunner:
             self._set_state(candidate, "INSUFFICIENT_DATA", "unresolved liquidity evidence blocks entry", decision, now)
             return
         quote = decision["quote"]
-        genuine = self._provider_mode() != "mock"
         if genuine:
             if quote.get("entry_supported") is not True or quote.get("synthetic_cost_model_used") is True or quote.get("permanent_cost_usd") in (None, UNKNOWN):
                 self._set_state(candidate, "INSUFFICIENT_DATA", "verified execution cost is unavailable", decision, now)
@@ -1004,12 +1215,21 @@ class ProspectiveRunner:
         genuine = self._provider_mode() != "mock"
         notional = None if price is None else quantity * price
         if genuine:
-            quote = evidence_paper_cost(
-                payload.get("evidence_records") if isinstance(payload.get("evidence_records"), list) else [],
-                pool=str(candidate["pool"]),
-                size=notional if notional is not None and notional > 0 else Decimal("1"),
-                reserve_usd=payload.get("reserve_usd"),
-            )
+            if str(candidate["pool"]) == FREG_POOL:
+                quote = evidence_paper_cost(
+                    payload.get("evidence_records") if isinstance(payload.get("evidence_records"), list) else [],
+                    pool=str(candidate["pool"]),
+                    size=notional if notional is not None and notional > 0 else Decimal("1"),
+                    reserve_usd=payload.get("reserve_usd"),
+                )
+            else:
+                quote = fresh_pool_paper_cost(
+                    payload.get("evidence_records") if isinstance(payload.get("evidence_records"), dict) else None,
+                    pool=str(candidate["pool"]),
+                    size=notional if notional is not None and notional > 0 else Decimal("1"),
+                    reserve_usd=payload.get("reserve_usd"),
+                    liquidity=payload.get("liquidity") if isinstance(payload.get("liquidity"), dict) else None,
+                )
             result_class = "GENUINE_DATA_PAPER"
             known_failure = quote.get("failed_attempt_usd")
         else:
@@ -1226,6 +1446,21 @@ class ProspectiveRunner:
         )
 
 
+def _observation_fingerprint(payload: dict[str, Any]) -> str:
+    price = _decimal(payload.get("price_usd"))
+    reserve = _decimal(payload.get("reserve_usd"))
+    if reserve is None:
+        reserve = _decimal(payload.get("reserve_in_usd"))
+    return json.dumps(
+        {
+            "price_usd": None if price is None else format(price, "f"),
+            "reserve_usd": None if reserve is None else format(reserve, "f"),
+            "provider_observed_at": _provider_timestamp(payload.get("provider_observed_at")),
+        },
+        sort_keys=True,
+    )
+
+
 def payload_stamp(decision: dict[str, Any]) -> str:
     return str(decision.get("observed_at") or decision.get("priority") or "next")
 
@@ -1247,8 +1482,18 @@ def assess_observation(history: list[dict[str, Any]], payload: dict[str, Any], p
     cap = Decimal("100") * settings["max_position_fraction"]
     genuine_cost = None
     if provider_mode != "mock":
-        records = payload.get("evidence_records") if isinstance(payload.get("evidence_records"), list) else []
-        genuine_cost = evidence_paper_cost(records, pool=str(payload.get("pool") or ""), size=cap, reserve_usd=payload.get("reserve_usd"))
+        pool = str(payload.get("pool") or "")
+        if pool == FREG_POOL:
+            records = payload.get("evidence_records") if isinstance(payload.get("evidence_records"), list) else []
+            genuine_cost = evidence_paper_cost(records, pool=pool, size=cap, reserve_usd=payload.get("reserve_usd"))
+        else:
+            genuine_cost = fresh_pool_paper_cost(
+                payload.get("evidence_records") if isinstance(payload.get("evidence_records"), dict) else None,
+                pool=pool,
+                size=cap,
+                reserve_usd=payload.get("reserve_usd"),
+                liquidity=payload.get("liquidity") if isinstance(payload.get("liquidity"), dict) else None,
+            )
     synthetic_costs = provider_mode == "mock" and payload.get("costs_known") is True
     genuine_ready = isinstance(genuine_cost, dict) and genuine_cost.get("entry_supported") is True
     costs_for_gate = synthetic_costs or genuine_ready
@@ -1267,8 +1512,9 @@ def assess_observation(history: list[dict[str, Any]], payload: dict[str, Any], p
         "largest_account_share": None if share is None else format(share, "f"),
         "security_blocked": gate["decision"] in {"BLOCK_ENTRY", "REJECT_TOKEN", "EMERGENCY_EXIT_REQUIRED"},
     }
+    independent_history = [row for row in history if row.get("cached_duplicate") is not True]
     research = evaluate_checkpoint(
-        history,
+        independent_history or history,
         security,
         profile,
         news_match=payload.get("news_match") is True,
@@ -1408,6 +1654,7 @@ def campaign_status(path: Path) -> dict[str, Any]:
             "prospective_status": "NOT_STARTED",
             "freg_decision": "BLOCK_ENTRY",
             "candidates": [],
+            "unresolved_positions": [],
         }
     runner = ProspectiveRunner(path, GenuineProvider(), token="status-reader", min_free_disk=0, disk_free=MIN_FREE_DISK_BYTES)
     try:
@@ -1453,7 +1700,11 @@ def research_stage49a4_payload(root: Path | None = None) -> dict[str, Any]:
         "drawdown": status.get("drawdown"),
         "budgets": status.get("budgets") or {},
         "candidates": status.get("candidates") or [],
+        "unresolved_positions": status.get("unresolved_positions") or status.get("unresolved_open_positions") or [],
         "result_class": status.get("result_class") or "prospective",
+        "stage49b_manifest_sha256": "6593298dd89e10c69244d75669df2f76149156baa70f675e0316ee4f38ba8d59",
+        "stage49b_activated": False,
+        "trading_controls_enabled": False,
         "synthetic_separated": True,
         "pending_evidence_requests": plan["combined_maximum"],
         "pending_evidence_consumed": plan["combined_consumed"],

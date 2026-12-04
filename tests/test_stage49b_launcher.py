@@ -204,8 +204,8 @@ def test_launcher_mock_campaign_enters_and_a_blocked_candidate_does_not_stop_the
     report = report_stage49b(empty)
     assert report["activated"] is False
     assert report["evidence_reset"] is False
-    with pytest.raises(SystemExit, match="PILOT_NOT_ACTIVATED"):
+    with pytest.raises(SystemExit, match="LAUNCH_NOT_CONFIRMED"):
         main(["--launch", "--confirm-launch", "--phrase", AUTHORIZATION_PHRASE])
-    with pytest.raises(SystemExit, match="GENUINE_CAMPAIGN_NOT_ACTIVATED"):
+    with pytest.raises(SystemExit, match="AUTHORIZATION_LEDGER_MISSING"):
         main(["--launch", "--confirm-launch", "--phrase", AUTHORIZATION_PHRASE, "--manifest-hash", manifest["manifest_sha256"]])
     assert default_database().exists() is False

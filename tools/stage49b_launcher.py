@@ -9,10 +9,11 @@ from pathlib import Path
 
 from app.services.stage49b_launcher import (
     AUTHORIZATION_PHRASE,
-    PROTECTED_DATABASES,
+    authorization_ledger_path,
     authorize_stage49b,
     emergency_stop_stage49b,
     final_stage49b_manifest,
+    launch_operator_campaign,
     logs_stage49b,
     preflight_stage49b,
     report_stage49b,
@@ -37,26 +38,42 @@ def main(argv: list[str] | None = None) -> None:
     parser.add_argument("--manifest-hash", default="")
     parser.add_argument("--database", default="")
     parser.add_argument("--ledger", default="")
+    parser.add_argument("--deadline", default="")
     args = parser.parse_args(argv)
     try:
         if args.preflight:
             print(json.dumps(preflight_stage49b(), indent=2, default=str))
             return
         if args.authorize:
-            if not args.ledger or not args.manifest_hash:
+            if not args.ledger or not args.manifest_hash or not args.deadline or not args.database:
                 raise SystemExit("PILOT_NOT_ACTIVATED")
-            record = authorize_stage49b(args.phrase, Path(args.ledger), args.manifest_hash)
+            record = authorize_stage49b(
+                args.phrase,
+                Path(args.ledger),
+                args.manifest_hash,
+                deadline=args.deadline,
+                database=Path(args.database),
+            )
             print(json.dumps({"authorized": True, "launched": False, "ledger": record}, indent=2))
             return
         if args.launch:
             if not args.confirm_launch or args.phrase != AUTHORIZATION_PHRASE or not args.manifest_hash:
-                raise SystemExit("PILOT_NOT_ACTIVATED")
+                raise SystemExit("LAUNCH_NOT_CONFIRMED")
             if args.manifest_hash != final_stage49b_manifest()["manifest_sha256"]:
                 raise SystemExit("MANIFEST_HASH_MISMATCH")
-            raise SystemExit("GENUINE_CAMPAIGN_NOT_ACTIVATED")
+            database = Path(args.database) if args.database else default_database()
+            ledger = Path(args.ledger) if args.ledger else authorization_ledger_path()
+            print(json.dumps(launch_operator_campaign(
+                phrase=args.phrase,
+                manifest_hash=args.manifest_hash,
+                confirm_launch=True,
+                database=database,
+                ledger_path=ledger,
+            ), indent=2, default=str))
+            return
         path = Path(args.database) if args.database else default_database()
-        if path.name in PROTECTED_DATABASES and (args.logs or args.stop or args.emergency_stop):
-            raise SystemExit("GENUINE_CAMPAIGN_NOT_ACTIVATED")
+        if path.name == "meme_hunter.db" and (args.logs or args.stop or args.emergency_stop):
+            raise SystemExit("PRODUCTION_PORTFOLIO_PROTECTED")
         if args.logs:
             print(json.dumps(logs_stage49b(path), indent=2))
             return
