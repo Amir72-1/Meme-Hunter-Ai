@@ -119,7 +119,10 @@ def final_stage49b1_manifest() -> dict[str, Any]:
         "campaign_id": "stage49b1-prospective-paper",
         "revision": "stage49b1-operational-proposal",
         "preserves_completed_campaign": "stage49b-prospective-paper",
-        "preserves_sha256": [final_stage49b_manifest()["manifest_sha256"]],
+        "preserves_sha256": [
+            final_stage49b_manifest()["manifest_sha256"],
+            "df62b18abf98a2e75ec4e949e9b07e804cd712a14acafdc245f3571b22d437ad",
+        ],
         "replaces_prior_manifests": False,
         "activated": False,
         "mode": "PAPER_ONLY",
@@ -146,10 +149,20 @@ def final_stage49b1_manifest() -> dict[str, Any]:
         "discovery_schedule": {"allowance": 12, "interval_seconds": 600, "independent_of_one_candidate": True},
         "news_schedule": {"allowance": 4, "interval_seconds": 1800, "independent_of_entry": True},
         "rpc_limitation": (
-            "29 Solana RPC calls support one complete assessment: a 20-call holder package, "
+            "29 Solana RPC calls support one complete unbatched assessment: a 20-call holder package, "
             "6 execution-cost reads, and a 3-call post-entry reserve. A second complete assessment does not fit. "
+            "Supported getMultipleAccounts batching keeps the same account evidence and reduces one qualification "
+            "to 11 RPC reads, with 3 RPC calls reserved for post-entry monitoring. "
             "Another candidate can be partially evaluated only when an earlier candidate stops before that package is spent."
         ),
+        "qualification": {
+            "ranking_minimum": 40,
+            "missing_data_is_favorable": False,
+            "rpc_reads_per_complete_candidate": 11,
+            "post_entry_rpc_reserve": 3,
+            "gecko_sol_usd_reads": 1,
+            "batched_method": "getMultipleAccounts",
+        },
         "fully_investigated_candidates_supported": 1,
         "second_complete_assessment_supported": False,
         "database": "data/stage49b1_offline/prospective.db",

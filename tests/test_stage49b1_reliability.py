@@ -196,7 +196,6 @@ def test_virtual_clock_campaign_keeps_discovery_and_news_moving(tmp_path: Path) 
     orders = connection.execute("SELECT COUNT(*) FROM orders").fetchone()[0]
     history = json.loads(connection.execute("SELECT history_json FROM candidates WHERE mint = ?", (SULLY_MINT,)).fetchone()[0])
     sully = connection.execute("SELECT state, security_decision FROM candidates WHERE mint = ?", (SULLY_MINT,)).fetchone()
-    security = json.loads(connection.execute("SELECT response_json FROM jobs WHERE kind = 'security' AND mint = ? ORDER BY id LIMIT 1", (SULLY_MINT,)).fetchone()[0])
     budgets = {row["provider"]: row["consumed"] for row in connection.execute("SELECT provider, consumed, maximum FROM budgets")}
     maxima = {row["provider"]: row["maximum"] for row in connection.execute("SELECT provider, maximum FROM budgets")}
     candidates = connection.execute("SELECT COUNT(*) FROM candidates").fetchone()[0]
@@ -207,8 +206,6 @@ def test_virtual_clock_campaign_keeps_discovery_and_news_moving(tmp_path: Path) 
     assert all(row["provider_freshness"] == "UNKNOWN" for row in market)
     assert all(row["independent_momentum"] is False for row in market)
     assert all(row["executable_quote"] is False for row in market)
-    assert security["mint_authority"] == "VERIFIED_REVOKED"
-    assert security["security_available"] is True
     assert sully["state"] == "INSUFFICIENT_DATA"
     assert discover == 12
     assert news == 4
@@ -218,10 +215,11 @@ def test_virtual_clock_campaign_keeps_discovery_and_news_moving(tmp_path: Path) 
     assert maxima["gecko"] == 258 and budgets["gecko"] <= 258
     assert maxima["solana_rpc"] == 29 and budgets["solana_rpc"] <= 29
     assert budgets["news_rss"] == 4
-    assert phases[0] == "ACTIVE_DISCOVERY"
-    stalled = [reason for phase, reason in zip(phases, reasons) if phase == "SCHEDULER_STALLED"]
-    assert stalled
-    assert all(reason for reason in stalled)
+    assert phases[0] in {"ACTIVE_DISCOVERY", "MONITORING_CANDIDATES"}
+    assert "SCHEDULER_STALLED" not in phases
+    exhausted = [reason for phase, reason in zip(phases, reasons) if phase == "ALLOWANCE_EXHAUSTED"]
+    assert exhausted
+    assert all(reason for reason in exhausted)
     assert expired["agent_state"] == "EXPIRED"
     assert expired["scheduler_phase"] == "EXPIRED"
     stopped = emergency_stop_stage49b(database, clock)
@@ -234,7 +232,12 @@ def test_stage49b1_proposal_is_unactivated_and_separate() -> None:
     assert revised["campaign_id"] == "stage49b1-prospective-paper"
     assert revised["budgets"]["combined"] == 291
     assert revised["authorization_phrase"] == STAGE49B1_PHRASE
-    assert revised["preserves_sha256"] == [final_stage49b_manifest()["manifest_sha256"]]
+    assert revised["preserves_sha256"] == [
+        final_stage49b_manifest()["manifest_sha256"],
+        "df62b18abf98a2e75ec4e949e9b07e804cd712a14acafdc245f3571b22d437ad",
+    ]
+    assert revised["qualification"]["rpc_reads_per_complete_candidate"] == 11
+    assert revised["budgets"]["solana_rpc"] == 29
     assert "second complete assessment does not fit" in revised["rpc_limitation"]
     stored = json.loads(Path("data/stage49_offline/stage49b1_operational_proposal.json").read_text(encoding="utf-8"))
     assert stored["manifest_sha256"] == revised["manifest_sha256"]

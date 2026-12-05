@@ -1,0 +1,440 @@
+"""Candidate ranking and genuine qualification. Importing this module sends nothing."""
+
+from __future__ import annotations
+
+import base64
+from datetime import datetime
+from decimal import Decimal
+from typing import Any
+
+from app.services.pumpswap_feeconfig_layout import (
+    PUMP_FEE_PROGRAM_ID,
+    decode_fee_config,
+    pump_amm_fee_config_pda,
+    pump_bonding_fee_config_pda,
+)
+from app.services.pumpswap_liquidity import PUMPSWAP_PROGRAM, SPL_TOKEN_ACCOUNT_SIZE
+from app.services.pumpswap_pool_layout import inspect_pumpswap_pool_layout
+from app.services.pumpswap_sdk_reference import WSOL_MINT
+from app.services.solana_pda import b58encode
+from app.services.stage47_continuous_agent import SEIZURE_EXTENSIONS, TRADING_CONTROL_EXTENSIONS, UNKNOWN
+from app.services.stage49b1_reliability import TOKEN_PROGRAM
+
+QUALIFICATION_SCORE_MINIMUM = 40
+FRESHNESS_SECONDS = 60
+RPC_QUALIFICATION_READS = 11
+RPC_POST_ENTRY_RESERVE = 3
+GECKO_SOL_USD_READS = 1
+SOL_USD_URL = "https://api.geckoterminal.com/api/v2/simple/networks/solana/token_price/" + WSOL_MINT
+SYSTEM_PROGRAM = "11111111111111111111111111111111"
+QUALIFY_RPC_KINDS = frozenset(
+    {"security", "holders", "pool", "token_accounts", "owners", "fees", "vaults", "priority", "rent"}
+)
+QUALIFY_KINDS = QUALIFY_RPC_KINDS | {"sol_usd"}
+BATCHED_EQUIVALENT = (
+    "getMultipleAccounts carries the same account bytes or jsonParsed fields as the individual "
+    "getAccountInfo reads it replaces. Ten token-account reads and five owner reads become two "
+    "batched reads. The two fee-config accounts become one batched read, and the two vaults become one. "
+    "Three largest-account snapshots stay separate because they are observations at different times."
+)
+
+
+def rank_market_observation(payload: dict[str, Any], *, retrieved_at: str | None = None) -> dict[str, Any]:
+    """Score one market observation. A missing field adds nothing."""
+
+    components: dict[str, int] = {}
+    missing: list[str] = []
+    price = _decimal(payload.get("price_usd"))
+    reserve = _decimal(payload.get("reserve_usd"))
+    if reserve is None:
+        reserve = _decimal(payload.get("reserve_in_usd"))
+    buys = _count(payload.get("buys"))
+    sells = _count(payload.get("sells"))
+    buyers = _count(payload.get("buyers"))
+    provider_time = _text(payload.get("provider_observed_at"))
+    if price is None:
+        missing.append("price_usd")
+        components["price"] = 0
+    else:
+        components["price"] = 5
+    if reserve is None:
+        missing.append("liquidity")
+        components["liquidity"] = 0
+    else:
+        components["liquidity"] = 20 if reserve >= Decimal("500") else 0
+    if buys is None or sells is None or buyers is None:
+        missing.append("trade_activity")
+        components["activity"] = 0
+    else:
+        components["activity"] = 20 if buys > sells and buyers > 1 else 0
+    if provider_time is None:
+        missing.append("provider_observed_at")
+        components["freshness"] = 0
+        components["momentum"] = 0
+    else:
+        components["freshness"] = 10 if _recent(provider_time, retrieved_at) else 0
+        step = _decimal(payload.get("price_step"))
+        components["momentum"] = 20 if step is not None and step > 1 else 0
+    if payload.get("news_match") is True:
+        components["news"] = 10
+    else:
+        missing.append("news_relevance")
+        components["news"] = 0
+    names = payload.get("extension_names") if isinstance(payload.get("extension_names"), list) else []
+    if names:
+        components["extension_risk"] = -100
+    else:
+        missing.append("extension_review")
+        components["extension_risk"] = 0
+    score = sum(components.values())
+    return {
+        "score": score,
+        "components": components,
+        "missing_not_scored": missing,
+        "qualifies_for_rpc": score >= QUALIFICATION_SCORE_MINIMUM and components["extension_risk"] == 0,
+        "missing_data_treated_as_favorable": False,
+    }
+
+
+def freshness_decision(provider_observed_at: Any, retrieved_at: Any) -> dict[str, Any]:
+    """Retrieval time never becomes a provider timestamp."""
+
+    provider_time = _text(provider_observed_at)
+    retrieved = _text(retrieved_at)
+    if provider_time is None:
+        return {
+            "executable": False,
+            "provider_observed_at": None,
+            "retrieved_at": retrieved,
+            "reason": "PROVIDER_OBSERVATION_TIME_MISSING",
+            "limitation": (
+                "The supported GeckoTerminal field is attributes.pool_updated_at. "
+                "When it is absent, retrieval time stays a retrieval time and a changed cached payload is not an executable quote."
+            ),
+            "bounded_alternative": "Require pool_updated_at on the pool response and keep it inside the 60-second cache window.",
+        }
+    stale = retrieved is not None and not _recent(provider_time, retrieved)
+    return {
+        "executable": not stale,
+        "provider_observed_at": provider_time,
+        "retrieved_at": retrieved,
+        "reason": "PROVIDER_TIMESTAMP_STALE" if stale else "PROVIDER_TIMESTAMP_PRESENT",
+        "limitation": None if not stale else "pool_updated_at is older than the 60-second GeckoTerminal cache window.",
+        "bounded_alternative": None,
+    }
+
+
+def extension_block(decoded: dict[str, Any]) -> str | None:
+    """A Token-2022 header without decoded extension semantics does not pass."""
+
+    if decoded.get("decoded") is not True:
+        return None
+    names = decoded.get("extension_names") if isinstance(decoded.get("extension_names"), list) else []
+    if decoded.get("extension_verification_complete") is True and not names:
+        return None
+    if names or decoded.get("extension_verification_complete") is False:
+        return "TOKEN2022_EXTENSION_SEMANTICS_NOT_VERIFIED"
+    return None
+
+
+def dangerous_extension_names(decoded: dict[str, Any]) -> list[str]:
+    names = decoded.get("extension_names") if isinstance(decoded.get("extension_names"), list) else []
+    blocked = TRADING_CONTROL_EXTENSIONS | SEIZURE_EXTENSIONS
+    return sorted(str(name) for name in names if name in blocked)
+
+
+def qualification_plan() -> dict[str, Any]:
+    amm, _amm_bump = pump_amm_fee_config_pda()
+    bonding, _bonding_bump = pump_bonding_fee_config_pda()
+    return {
+        "rpc_reads": RPC_QUALIFICATION_READS,
+        "post_entry_rpc_reserve": RPC_POST_ENTRY_RESERVE,
+        "gecko_sol_usd_reads": GECKO_SOL_USD_READS,
+        "unbatched_complete_assessment_rpc": 29,
+        "second_unbatched_assessment_fits": False,
+        "batched_reads": BATCHED_EQUIVALENT,
+        "fee_accounts": [amm, bonding],
+        "steps": [
+            "security",
+            "holders",
+            "pool",
+            "token_accounts",
+            "owners",
+            "fees",
+            "vaults",
+            "priority",
+            "rent",
+            "sol_usd",
+            "holders",
+            "holders",
+        ],
+    }
+
+
+def discovered_pools_from_body(body: dict[str, Any], retrieved_at: str) -> list[dict[str, Any]]:
+    from app.services.stage46_gecko_discovery import parse_new_pools
+
+    parsed = parse_new_pools(body, retrieved_at=retrieved_at)
+    records = [row for row in parsed.get("records") or [] if isinstance(row, dict)]
+    raw_rows = body.get("data") if isinstance(body.get("data"), list) else []
+    pools = []
+    for index, record in enumerate(records):
+        raw = raw_rows[index] if index < len(raw_rows) and isinstance(raw_rows[index], dict) else {}
+        attributes = raw.get("attributes") if isinstance(raw.get("attributes"), dict) else {}
+        window = record.get("transactions") if isinstance(record.get("transactions"), dict) else {}
+        m5 = window.get("m5") if isinstance(window.get("m5"), dict) else {}
+        pools.append(
+            {
+                "mint": None if record.get("base_token_mint") in (None, UNKNOWN) else record.get("base_token_mint"),
+                "pool": None if record.get("pool_address") in (None, UNKNOWN) else record.get("pool_address"),
+                "symbol": "" if record.get("token_symbol") in (None, UNKNOWN) else record.get("token_symbol"),
+                "price_usd": None if record.get("price_usd") in (None, UNKNOWN) else record.get("price_usd"),
+                "reserve_usd": None if record.get("reserve_in_usd") in (None, UNKNOWN) else record.get("reserve_in_usd"),
+                "buys": m5.get("buys") if isinstance(m5.get("buys"), int) else None,
+                "sells": m5.get("sells") if isinstance(m5.get("sells"), int) else None,
+                "buyers": m5.get("buyers") if isinstance(m5.get("buyers"), int) else None,
+                "provider_observed_at": _text(attributes.get("pool_updated_at")),
+                "retrieved_at": retrieved_at,
+            }
+        )
+    return [row for row in pools if row.get("mint") and row.get("pool")]
+
+
+def parse_multiple_accounts(body: dict[str, Any]) -> list[dict[str, Any] | None]:
+    if not isinstance(body, dict) or body.get("error"):
+        return []
+    result = body.get("result") if isinstance(body.get("result"), dict) else {}
+    value = result.get("value")
+    if not isinstance(value, list):
+        return []
+    return [row if isinstance(row, dict) else None for row in value]
+
+
+def token_account_fields(account: dict[str, Any] | None) -> dict[str, Any]:
+    if not isinstance(account, dict):
+        return {"decoded": False, "reason": "ACCOUNT_MISSING"}
+    data = account.get("data")
+    if isinstance(data, dict):
+        info = data.get("parsed", {}).get("info", {}) if isinstance(data.get("parsed"), dict) else {}
+        amount = info.get("tokenAmount", {}).get("amount") if isinstance(info.get("tokenAmount"), dict) else None
+        return {
+            "decoded": bool(info.get("owner")),
+            "owner": info.get("owner"),
+            "mint": info.get("mint"),
+            "amount": amount,
+            "executable": account.get("executable") is True,
+        }
+    if isinstance(data, list) and data and isinstance(data[0], str):
+        try:
+            raw = base64.b64decode(data[0], validate=True)
+        except (ValueError, TypeError):
+            return {"decoded": False, "reason": "BASE64_DECODE_FAILED"}
+        if len(raw) < 72:
+            return {"decoded": False, "reason": "TOKEN_ACCOUNT_TOO_SHORT"}
+        return {
+            "decoded": True,
+            "mint": b58encode(raw[0:32]),
+            "owner": b58encode(raw[32:64]),
+            "amount": str(int.from_bytes(raw[64:72], "little")),
+            "executable": account.get("executable") is True,
+            "account_owner": str(account.get("owner") or ""),
+        }
+    return {"decoded": False, "reason": "UNSUPPORTED_ACCOUNT_ENCODING"}
+
+
+def owner_wallet_status(account: dict[str, Any] | None) -> dict[str, Any]:
+    if not isinstance(account, dict):
+        return {"verified": False, "reason": "OWNER_ACCOUNT_MISSING", "beneficial_ownership": UNKNOWN}
+    executable = account.get("executable") is True
+    program = str(account.get("owner") or "")
+    if executable or program != SYSTEM_PROGRAM:
+        return {
+            "verified": False,
+            "reason": "OWNER_IS_NOT_A_SYSTEM_WALLET",
+            "beneficial_ownership": "PROGRAM_CONTROLLED" if executable else UNKNOWN,
+            "executable": executable,
+        }
+    return {"verified": True, "reason": None, "beneficial_ownership": "WALLET_ACCOUNT", "executable": False}
+
+
+def fee_bps_from_accounts(accounts: list[dict[str, Any] | None]) -> dict[str, Any]:
+    amm_address, _bump = pump_amm_fee_config_pda()
+    if not accounts:
+        return {"supported": False, "reason": "FEE_CONFIG_MISSING"}
+    decoded = []
+    for account in accounts:
+        if not isinstance(account, dict) or str(account.get("owner") or "") != PUMP_FEE_PROGRAM_ID:
+            decoded.append({"status": "REJECTED", "reject_reason": "WRONG_PROGRAM"})
+            continue
+        data = account.get("data")
+        raw = None
+        if isinstance(data, list) and data and isinstance(data[0], str):
+            try:
+                raw = base64.b64decode(data[0], validate=True)
+            except (ValueError, TypeError):
+                raw = None
+        decoded.append(decode_fee_config(raw))
+    amm = decoded[0] if decoded else {}
+    fees = amm.get("fields", {}).get("flat_fees") if isinstance(amm.get("fields"), dict) else None
+    if amm.get("reject_reason") or fees is None:
+        return {"supported": False, "reason": amm.get("reject_reason") or "FEE_CONFIG_UNSUPPORTED", "accounts": decoded}
+    return {
+        "supported": True,
+        "reason": None,
+        "fee_bps": {"dex": int(fees.lp_fee_bps), "protocol": int(fees.protocol_fee_bps), "creator": int(fees.creator_fee_bps)},
+        "fee_account": amm_address,
+        "bonding_fee_config_is_not_the_swap_fee": True,
+    }
+
+
+def priority_samples(body: dict[str, Any]) -> dict[str, Any]:
+    if not isinstance(body, dict) or body.get("error"):
+        return {"supported": False, "reason": "PRIORITY_FEE_UNAVAILABLE", "samples": []}
+    result = body.get("result")
+    rows = result.get("value") if isinstance(result, dict) else result
+    if not isinstance(rows, list) or not rows:
+        return {"supported": False, "reason": "PRIORITY_FEE_UNAVAILABLE", "samples": []}
+    samples = []
+    for row in rows:
+        if isinstance(row, dict) and isinstance(row.get("prioritizationFee"), int) and not isinstance(row.get("prioritizationFee"), bool):
+            samples.append(int(row["prioritizationFee"]))
+    if not samples:
+        return {"supported": False, "reason": "PRIORITY_FEE_UNAVAILABLE", "samples": []}
+    if any(item > 0 for item in samples):
+        return {
+            "supported": False,
+            "reason": "POSITIVE_SAMPLE_WITHOUT_SINGLE_POOL_COMPUTE_LIMIT",
+            "samples": samples,
+        }
+    return {"supported": True, "reason": "ZERO_RATE_SENSITIVITY_ESTIMATE", "samples": samples}
+
+
+def rent_exemption(body: dict[str, Any]) -> dict[str, Any]:
+    if not isinstance(body, dict) or body.get("error"):
+        return {"supported": False, "reason": "RENT_EXEMPTION_UNAVAILABLE"}
+    result = body.get("result")
+    if isinstance(result, bool) or not isinstance(result, int):
+        return {"supported": False, "reason": "RENT_EXEMPTION_UNAVAILABLE"}
+    return {
+        "supported": True,
+        "reason": None,
+        "lamports": result,
+        "account_size": SPL_TOKEN_ACCOUNT_SIZE,
+        "counted_as_permanent_cost": False,
+    }
+
+
+def sol_usd_from_gecko(body: dict[str, Any]) -> dict[str, Any]:
+    data = body.get("data") if isinstance(body, dict) else None
+    attributes = data.get("attributes") if isinstance(data, dict) else {}
+    prices = attributes.get("token_prices") if isinstance(attributes, dict) else None
+    raw = prices.get(WSOL_MINT) if isinstance(prices, dict) else None
+    price = _decimal(raw)
+    if price is None or price <= 0:
+        return {"supported": False, "reason": "SOL_USD_UNAVAILABLE"}
+    return {"supported": True, "reason": None, "sol_usd": format(price, "f"), "mint": WSOL_MINT}
+
+
+def pool_liquidity(account: dict[str, Any] | None, *, pool: str, mint: str, provider_reserve: Any, sol_usd: Any, retrieved_at: Any, provider_time: Any) -> dict[str, Any]:
+    inspection = inspect_pumpswap_pool_layout(account, pool)
+    identity = inspection.documented_identity
+    base_vault = None if identity is None else identity.pool_base_token_account
+    quote_vault = None if identity is None else identity.pool_quote_token_account
+    base_mint = None if identity is None else identity.base_mint
+    quote_mint = None if identity is None else identity.quote_mint
+    fresh = freshness_decision(provider_time, retrieved_at)
+    timestamps_compatible: bool | None
+    if fresh["provider_observed_at"] is None:
+        timestamps_compatible = None
+    else:
+        timestamps_compatible = fresh["executable"] is True
+    return {
+        "supported": inspection.reject_reason is None,
+        "reason": inspection.reject_reason,
+        "base_vault": base_vault,
+        "quote_vault": quote_vault,
+        "base_mint_matches": base_mint == mint,
+        "quote_mint_is_wsol": quote_mint == WSOL_MINT,
+        "extra_undocumented_bytes": inspection.extra_undocumented_bytes,
+        "timestamps_compatible": timestamps_compatible,
+        "provider_reserve_usd": provider_reserve,
+        "sol_usd": sol_usd,
+    }
+
+
+def liquidity_snapshot(evidence: dict[str, Any], vaults: list[dict[str, Any]]) -> dict[str, Any]:
+    quote = next((row for row in vaults if row.get("role") == "quote"), None)
+    sol = _decimal(evidence.get("sol_usd"))
+    amount = _decimal(quote.get("amount") if isinstance(quote, dict) else None)
+    vault_usd = None if sol is None or amount is None else amount / Decimal("1000000000") * sol
+    provider = _decimal(evidence.get("provider_reserve_usd"))
+    flags = {
+        "pool_identity_verified": evidence.get("pool_supported") is True and evidence.get("base_mint_matches") is True,
+        "base_mint_verified": evidence.get("base_mint_matches") is True,
+        "quote_mint_verified": evidence.get("quote_mint_is_wsol") is True,
+        "vault_addresses_verified": evidence.get("base_vault") not in (None, "") and evidence.get("quote_vault") not in (None, ""),
+        "decimals_verified": isinstance(evidence.get("decimals"), int) and quote is not None and quote.get("mint") == WSOL_MINT,
+        "layout_applicable": evidence.get("pool_supported") is True,
+        "timestamps_compatible": evidence.get("timestamps_compatible"),
+        "reserve_valuation_supported": vault_usd is not None,
+        "provider_reserve_usd": None if provider is None else format(provider, "f"),
+        "vault_reserve_usd": None if vault_usd is None else format(vault_usd, "f"),
+    }
+    return flags
+
+
+def sanitized_raw_response(response: dict[str, Any]) -> dict[str, Any]:
+    body = response.get("body") if isinstance(response.get("body"), dict) else {}
+    error = body.get("error") if isinstance(body.get("error"), dict) else None
+    encoded = _bounded(body)
+    return {
+        "http_status": response.get("status"),
+        "jsonrpc_error": error is not None,
+        "jsonrpc_error_code": None if error is None else error.get("code"),
+        "body": encoded,
+    }
+
+
+def _bounded(body: dict[str, Any]) -> dict[str, Any]:
+    import json
+
+    text = json.dumps(body, default=str)
+    if len(text) <= 8000:
+        return body
+    return {"truncated": True, "bytes": len(text)}
+
+
+def _decimal(value: Any) -> Decimal | None:
+    if isinstance(value, bool) or value in (None, "", UNKNOWN):
+        return None
+    try:
+        return Decimal(str(value))
+    except Exception:
+        return None
+
+
+def _count(value: Any) -> int | None:
+    if isinstance(value, bool) or not isinstance(value, int):
+        return None
+    return value
+
+
+def _text(value: Any) -> str | None:
+    if not isinstance(value, str) or not value or value == UNKNOWN:
+        return None
+    return value
+
+
+def _recent(provider_time: str, retrieved_at: str | None) -> bool:
+    if retrieved_at is None:
+        return True
+    try:
+        provider = datetime.fromisoformat(provider_time.replace("Z", "+00:00"))
+        retrieved = datetime.fromisoformat(retrieved_at.replace("Z", "+00:00"))
+    except ValueError:
+        return False
+    return abs((retrieved - provider).total_seconds()) <= FRESHNESS_SECONDS
+
+
+def wallet_owner_is_token_program(owner: str) -> bool:
+    return owner in {TOKEN_PROGRAM, "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb"}

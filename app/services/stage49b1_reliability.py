@@ -14,6 +14,39 @@ from app.services.stage47_worker import content_fingerprint
 
 TOKEN_PROGRAM = "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
 TOKEN_2022_PROGRAM = "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb"
+TOKEN2022_EXTENSION_NAMES = {
+    1: "transferFeeConfig",
+    2: "transferFeeAmount",
+    3: "mintCloseAuthority",
+    4: "confidentialTransferMint",
+    5: "confidentialTransferAccount",
+    6: "defaultAccountState",
+    7: "immutableOwner",
+    8: "memoTransfer",
+    9: "nonTransferable",
+    10: "interestBearingConfig",
+    11: "cpiGuard",
+    12: "permanentDelegate",
+    13: "nonTransferableAccount",
+    14: "transferHook",
+    15: "transferHookAccount",
+    16: "confidentialTransferFeeConfig",
+    17: "confidentialTransferFeeAmount",
+    18: "metadataPointer",
+    19: "tokenMetadata",
+    20: "groupPointer",
+    21: "tokenGroup",
+    22: "groupMemberPointer",
+    23: "tokenGroupMember",
+}
+
+
+def _token2022_extension_name(label: str) -> str:
+    try:
+        type_id = int(str(label).rsplit("-", 1)[-1])
+    except ValueError:
+        return "unknownExtension"
+    return TOKEN2022_EXTENSION_NAMES.get(type_id, f"unknownExtension-{type_id}")
 MINT_HEADER_BYTES = 82
 DISCOVERY_LIMIT = 12
 DISCOVERY_INTERVAL_SECONDS = 600
@@ -85,6 +118,7 @@ def decode_base64_mint(data: bytes, owner: str) -> dict[str, Any]:
                 break
             extensions.append(f"token2022-type-{extension_type}")
             cursor += length
+    names = [_token2022_extension_name(label) for label in extensions]
     return {
         "decoded": True,
         "reason": None,
@@ -97,7 +131,9 @@ def decode_base64_mint(data: bytes, owner: str) -> dict[str, Any]:
         "token_program": owner,
         "token_standard": "token-2022" if owner == TOKEN_2022_PROGRAM else "spl-token",
         "extensions_present": extensions,
+        "extension_names": names,
         "extension_semantics_decoded": False,
+        "extension_verification_complete": owner != TOKEN_2022_PROGRAM or not extensions,
         "authorities_assumed_revoked": False,
         "encoding": "base64",
     }
