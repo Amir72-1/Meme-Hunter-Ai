@@ -236,9 +236,17 @@ def test_stage49b1_proposal_is_unactivated_and_separate() -> None:
         final_stage49b_manifest()["manifest_sha256"],
         "df62b18abf98a2e75ec4e949e9b07e804cd712a14acafdc245f3571b22d437ad",
         "a7f934571905bcfadfb01299b6bfc730acbefca71923c79e0671f101539af5f2",
+        "e8da9d9925919868e5fcc4244c69a1283961d28f039fc6233c89d5fe8c5cd654",
     ]
-    assert revised["request_allocation"]["gecko_total"] == 258
-    assert revised["request_allocation"]["shortfall"] is None
+    allocation = revised["request_allocation"]
+    assert allocation["gecko_total"] == 258
+    assert allocation["gecko_liquidity_refreshes"] == 0
+    assert allocation["gecko_sol_usd_fill_refreshes"] == 3
+    assert allocation["solana_rpc_pre_entry_liquidity"] == 2
+    assert allocation["solana_rpc_exit_liquidity"] == 8
+    assert allocation["solana_rpc_total"] == 29
+    assert allocation["combined"] == 291
+    assert allocation["shortfall"] is None
     assert revised["qualification"]["rpc_reads_per_complete_candidate"] == 11
     assert revised["budgets"]["solana_rpc"] == 29
     assert "second complete assessment does not fit" in revised["rpc_limitation"]

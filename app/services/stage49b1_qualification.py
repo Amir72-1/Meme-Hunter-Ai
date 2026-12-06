@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import base64
-from datetime import datetime
+from datetime import datetime, timezone
 from decimal import Decimal
 from typing import Any
 
@@ -25,6 +25,9 @@ FRESHNESS_SECONDS = 60
 RPC_QUALIFICATION_READS = 11
 RPC_POST_ENTRY_RESERVE = 3
 GECKO_SOL_USD_READS = 1
+GECKO_SOL_USD_FILL_REFRESHES = 3
+LIQUIDITY_REFRESH_RPC = 2
+EXIT_LIQUIDITY_REFRESHES = 4
 SOL_USD_URL = "https://api.geckoterminal.com/api/v2/simple/networks/solana/token_price/" + WSOL_MINT
 TRADES_URL_PREFIX = "https://api.geckoterminal.com/api/v2/networks/solana/pools/"
 TRADES_URL_SUFFIX = "/trades"
@@ -402,7 +405,88 @@ def sol_usd_from_gecko(body: dict[str, Any]) -> dict[str, Any]:
     price = _decimal(raw)
     if price is None or price <= 0:
         return {"supported": False, "reason": "SOL_USD_UNAVAILABLE"}
-    return {"supported": True, "reason": None, "sol_usd": format(price, "f"), "mint": WSOL_MINT}
+    return {
+        "supported": True,
+        "reason": None,
+        "sol_usd": format(price, "f"),
+        "mint": WSOL_MINT,
+        "provider_observed_at": None,
+        "provider_time_supported": False,
+    }
+
+
+def rpc_context_slot(body: dict[str, Any]) -> int | None:
+    result = body.get("result") if isinstance(body, dict) else None
+    context = result.get("context") if isinstance(result, dict) else None
+    slot = context.get("slot") if isinstance(context, dict) else None
+    if isinstance(slot, bool) or not isinstance(slot, int) or slot < 0:
+        return None
+    return slot
+
+
+def block_time_from_rpc(body: dict[str, Any]) -> str | None:
+    """getBlockTime returns a Unix second. Retrieval time is not a substitute."""
+
+    if not isinstance(body, dict) or body.get("error"):
+        return None
+    result = body.get("result")
+    if isinstance(result, bool) or not isinstance(result, int):
+        return None
+    try:
+        stamp = datetime.fromtimestamp(result, timezone.utc)
+    except (OverflowError, OSError, ValueError):
+        return None
+    return stamp.isoformat()
+
+
+def _clock(value: Any) -> datetime | None:
+    text = _text(value)
+    if text is None:
+        return None
+    try:
+        parsed = datetime.fromisoformat(text.replace("Z", "+00:00"))
+    except ValueError:
+        return None
+    if parsed.tzinfo is None:
+        parsed = parsed.replace(tzinfo=timezone.utc)
+    return parsed.astimezone(timezone.utc)
+
+
+def retrieval_is_current(retrieved_at: Any, now: Any) -> bool | None:
+    """A retrieval bound is not a provider observation time."""
+
+    retrieved = _clock(retrieved_at)
+    decision = _clock(now)
+    if retrieved is None or decision is None:
+        return None
+    age = (decision - retrieved).total_seconds()
+    if age < 0:
+        return False
+    return age <= FRESHNESS_SECONDS
+
+
+def liquidity_timestamps_compatible(evidence: dict[str, Any], now: Any) -> bool | None:
+    """Vault block time is the liquidity clock. A trade timestamp is not accepted."""
+
+    if not isinstance(evidence, dict):
+        return None
+    slot = evidence.get("vault_slot")
+    timed_slot = evidence.get("liquidity_time_slot")
+    if not isinstance(slot, int) or isinstance(slot, bool) or slot != timed_slot:
+        return None
+    block = _clock(evidence.get("liquidity_block_time"))
+    decision = _clock(now)
+    if block is None or decision is None:
+        return None
+    age = (decision - block).total_seconds()
+    if age < 0 or age > FRESHNESS_SECONDS:
+        return False
+    conversion = retrieval_is_current(evidence.get("sol_usd_retrieved_at"), now)
+    if conversion is None:
+        return None
+    if conversion is not True:
+        return False
+    return True
 
 
 def pool_liquidity(account: dict[str, Any] | None, *, pool: str, mint: str, provider_reserve: Any, sol_usd: Any, retrieved_at: Any, provider_time: Any) -> dict[str, Any]:

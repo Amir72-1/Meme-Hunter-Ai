@@ -18,12 +18,16 @@ from app.services.stage49_holder_intel import security_gate
 from app.services.stage46_gecko_discovery import NEW_POOLS_URL, UNKNOWN as GECKO_UNKNOWN, parse_new_pools
 from app.services.stage47_worker import GECKO_MULTI, SOLANA_RPC
 from app.services.stage49b1_qualification import (
+    EXIT_LIQUIDITY_REFRESHES,
+    GECKO_SOL_USD_FILL_REFRESHES,
     GECKO_SOL_USD_READS,
+    LIQUIDITY_REFRESH_RPC,
     QUALIFY_KINDS,
     QUALIFY_RPC_KINDS,
     RPC_POST_ENTRY_RESERVE,
     RPC_QUALIFICATION_READS,
     SOL_USD_URL,
+    block_time_from_rpc,
     campaign_trade_from_body,
     trades_endpoint,
     trades_endpoint_permitted,
@@ -33,11 +37,14 @@ from app.services.stage49b1_qualification import (
     fee_bps_from_accounts,
     freshness_decision,
     liquidity_snapshot,
+    liquidity_timestamps_compatible,
     owner_wallet_status,
     parse_multiple_accounts,
     pool_liquidity,
     priority_samples,
     rank_market_observation,
+    retrieval_is_current,
+    rpc_context_slot,
     rent_exemption,
     sanitized_raw_response,
     sol_usd_from_gecko,
@@ -514,6 +521,7 @@ _READ_RPC = frozenset(
         "getRecentPrioritizationFees",
         "getMinimumBalanceForRentExemption",
         "getMultipleAccounts",
+        "getBlockTime",
     }
 )
 _FORBIDDEN_RPC = frozenset({"sendTransaction", "simulateTransaction", "requestAirdrop", "signTransaction"})
@@ -536,7 +544,7 @@ def campaign_request_spec(job: dict[str, Any]) -> dict[str, Any] | None:
             "params": None,
             "follow_redirects": False,
         }
-    if kind == "security" and mint:
+    if kind in {"security", "mint_screen"} and mint:
         return {
             "provider": "solana_rpc",
             "method": "POST",
@@ -563,12 +571,37 @@ def campaign_request_spec(job: dict[str, Any]) -> dict[str, Any] | None:
         if not addresses:
             return None
         encoding = "jsonParsed" if kind == "token_accounts" else "base64"
+        options = {"encoding": encoding, "commitment": "confirmed"}
         return {
             "provider": "solana_rpc",
             "method": "POST",
             "endpoint": SOLANA_RPC,
             "rpc_method": "getMultipleAccounts",
-            "params": [addresses, {"encoding": encoding}],
+            "params": [addresses, options],
+            "follow_redirects": False,
+        }
+    if kind == "liquidity_refresh":
+        addresses = job.get("addresses") if isinstance(job.get("addresses"), list) else []
+        if not addresses:
+            return None
+        return {
+            "provider": "solana_rpc",
+            "method": "POST",
+            "endpoint": SOLANA_RPC,
+            "rpc_method": "getMultipleAccounts",
+            "params": [addresses, {"encoding": "base64", "commitment": "confirmed"}],
+            "follow_redirects": False,
+        }
+    if kind == "liquidity_time":
+        slot = job.get("slot")
+        if isinstance(slot, bool) or not isinstance(slot, int):
+            return None
+        return {
+            "provider": "solana_rpc",
+            "method": "POST",
+            "endpoint": SOLANA_RPC,
+            "rpc_method": "getBlockTime",
+            "params": [slot],
             "follow_redirects": False,
         }
     if kind == "priority":
@@ -582,7 +615,7 @@ def campaign_request_spec(job: dict[str, Any]) -> dict[str, Any] | None:
             "params": [165],
             "follow_redirects": False,
         }
-    if kind == "sol_usd":
+    if kind in {"sol_usd", "sol_usd_refresh"}:
         return {"provider": "gecko", "method": "GET", "endpoint": SOL_USD_URL, "rpc_method": None, "params": None, "follow_redirects": False}
     return None
 
@@ -706,7 +739,7 @@ def observation_from_campaign_response(job: dict[str, Any], response: dict[str, 
             observation["trade_id"] = trade["trade_id"]
         else:
             observation["trade_reject_reason"] = trade.get("reason")
-    if str(job.get("kind") or "") == "security":
+    if str(job.get("kind") or "") in {"security", "mint_screen"}:
         observation = apply_mint_evidence(observation, body)
     if str(job.get("kind") or "") == "holders":
         sample = holders_from_rpc(body)
@@ -844,6 +877,14 @@ class ProspectiveRunner:
         self._acquire(now)
         self._recover_requests(now)
         self._expire(now)
+        if self.connection.execute("SELECT state FROM campaign WHERE id = 1").fetchone()["state"] != "RUNNING":
+            self.connection.execute(
+                "UPDATE campaign SET scheduler_phase = 'EXPIRED', scheduler_reason = COALESCE(stop_reason, 'deadline'), heartbeat = ? WHERE id = 1",
+                (_now_text(now),),
+            )
+            self.connection.execute("UPDATE worker_lock SET heartbeat = ? WHERE token = ?", (_now_text(now), self.token))
+            self.connection.commit()
+            return []
         self._defer_discovery = (
             self.connection.execute("SELECT 1 FROM positions WHERE status != 'CLOSED'").fetchone() is not None
         )
@@ -958,11 +999,11 @@ class ProspectiveRunner:
     def _budget_allows(self, budget: sqlite3.Row, job: sqlite3.Row) -> bool:
         held = int(budget["qualification_reserved"]) if "qualification_reserved" in budget.keys() else 0
         inflight = int(budget["consumed"]) + int(budget["reserved"])
-        if job["kind"] in QUALIFY_KINDS and held > 0:
+        if (job["kind"] in QUALIFY_KINDS or job["kind"] == "sol_usd_refresh") and held > 0:
             return inflight < int(budget["maximum"])
         if inflight + held >= int(budget["maximum"]):
             return False
-        if job["kind"] in {"monitor", "exit_check"}:
+        if job["kind"] in {"monitor", "exit_check", "liquidity_refresh", "liquidity_time"}:
             return True
         return inflight + held + int(budget["monitoring_reserved"]) < int(budget["maximum"])
 
@@ -1033,10 +1074,14 @@ class ProspectiveRunner:
             """,
             (job["provider"],),
         )
-        if job["kind"] in {"monitor", "exit_check"}:
+        if job["kind"] in {"monitor", "exit_check", "liquidity_refresh", "liquidity_time"}:
             self.connection.execute(
                 "UPDATE budgets SET monitoring_reserved = MAX(monitoring_reserved - 1, 0) WHERE provider = ? AND monitoring_reserved > 0",
                 (job["provider"],),
+            )
+        if job["kind"] == "sol_usd_refresh":
+            self.connection.execute(
+                "UPDATE budgets SET qualification_reserved = MAX(qualification_reserved - 1, 0) WHERE provider = 'gecko' AND qualification_reserved > 0"
             )
         if job["kind"] in QUALIFY_KINDS:
             self.connection.execute(
@@ -1177,10 +1222,18 @@ class ProspectiveRunner:
             return self._apply_news(payload, now)
         if job["kind"] == "security":
             return self._apply_security(job, payload, now)
+        if job["kind"] == "mint_screen":
+            return self._apply_mint_screen(job, payload, now)
         if job["kind"] == "holders":
             return self._apply_holders(job, payload, now)
         if job["kind"] in {"pool", "token_accounts", "owners", "fees", "vaults", "priority", "rent", "sol_usd"}:
             return self._apply_qualification_step(job, payload, now)
+        if job["kind"] == "liquidity_refresh":
+            return self._apply_liquidity_refresh(job, payload, now)
+        if job["kind"] == "liquidity_time":
+            return self._apply_liquidity_time(job, payload, now)
+        if job["kind"] == "sol_usd_refresh":
+            return self._apply_sol_refresh(job, payload, now)
         candidate = self._candidate_for(job, payload)
         if candidate is not None:
             payload = self._with_qualification(candidate, payload)
@@ -1199,15 +1252,29 @@ class ProspectiveRunner:
             self._ensure_discovery(now)
             return {"job_key": job["job_key"], "status": "INVALID_OBSERVATION", "mint": candidate["mint"]}
         decision = assess_observation(self._history(candidate), payload, self._strategy(), self._provider_mode())
+        if (
+            self._provider_mode() != "mock"
+            and payload.get("synthetic_campaign_evidence") is not True
+            and payload.get("trade_id")
+            and not self._liquidity_ready(candidate, now)
+            and isinstance(self._evidence(candidate).get("qualification"), dict)
+            and self._evidence(candidate)["qualification"].get("status") == "COMPLETE"
+        ):
+            self._schedule_liquidity_cycle(candidate, now, "pre-entry")
         self._update_candidate(candidate, decision, now)
         if candidate["state"] == "POSITION_OPEN" or self._open_position(candidate["mint"], candidate["pool"]) is not None:
             self._manage_position(candidate, payload, decision, now)
         elif decision["entry_allowed"]:
             if self._provider_mode() != "mock" and payload.get("synthetic_campaign_evidence") is not True:
-                fresh = freshness_decision(payload.get("provider_observed_at"), payload.get("retrieved_at"))
-                if fresh["executable"] is not True:
-                    decision = {**decision, "entry_allowed": False, "state": "INSUFFICIENT_DATA", "rationale": fresh["reason"]}
+                if not self._liquidity_ready(candidate, now):
+                    self._schedule_liquidity_cycle(candidate, now, "pre-entry")
+                    decision = {**decision, "entry_allowed": False, "state": "MONITORING", "rationale": "liquidity evidence is not fresh"}
                     self._update_candidate(candidate, decision, now)
+                else:
+                    fresh = freshness_decision(payload.get("provider_observed_at"), payload.get("retrieved_at"))
+                    if fresh["executable"] is not True:
+                        decision = {**decision, "entry_allowed": False, "state": "INSUFFICIENT_DATA", "rationale": fresh["reason"]}
+                        self._update_candidate(candidate, decision, now)
             if decision["entry_allowed"]:
                 self._enter(candidate, payload, decision, now)
         self._schedule_followup(candidate, decision, now)
@@ -1389,7 +1456,7 @@ class ProspectiveRunner:
         if campaign["emergency_stop"] or campaign["state"] != "RUNNING" or _parse_time(_now_text(now)) >= _parse_time(campaign["expires_at"]):
             self._set_state(candidate, "MONITORING", "campaign is not accepting entries", decision, now)
             return
-        need = self._monitoring_need(now)
+        need = self._position_need(now)
         if not self._monitoring_capacity(need):
             self._set_state(candidate, "INSUFFICIENT_DATA", "remaining budget cannot monitor an entry for its holding window", decision, now)
             return
@@ -1477,7 +1544,7 @@ class ProspectiveRunner:
             "UPDATE budgets SET monitoring_reserved = monitoring_reserved + ? WHERE provider = 'gecko'",
             (int(need["gecko"]),),
         )
-        self._release_qualification_hold()
+        self._release_qualification_hold(keep_gecko=GECKO_SOL_USD_FILL_REFRESHES)
         self.connection.execute(
             "UPDATE budgets SET monitoring_reserved = monitoring_reserved + ? WHERE provider = 'solana_rpc'",
             (int(need["rpc"]),),
@@ -1514,6 +1581,12 @@ class ProspectiveRunner:
         elif held >= settings["max_hold_seconds"]:
             reason = "maximum hold"
         if reason is None:
+            return
+        if self._provider_mode() != "mock" and payload.get("synthetic_campaign_evidence") is not True and not self._liquidity_ready(candidate, now):
+            scheduled = self._schedule_liquidity_cycle(candidate, now, "exit")
+            self.connection.execute("UPDATE positions SET status = 'EXIT_PENDING' WHERE id = ?", (position["id"],))
+            detail = "exit liquidity refresh scheduled" if scheduled else "insufficient liquidity refresh budget"
+            self._set_state(candidate, "EXIT_PENDING", detail, decision, now)
             return
         self._attempt_exit(candidate, position, payload, reason, fraction, decision, now)
 
@@ -1621,6 +1694,152 @@ class ProspectiveRunner:
             (mint, pool),
         ).fetchone()
 
+    def _position_need(self, now: datetime) -> dict[str, Any]:
+        need = self._monitoring_need(now)
+        if self._provider_mode() == "mock":
+            return need
+        return {**need, "rpc": int(need["rpc"]) + EXIT_LIQUIDITY_REFRESHES * LIQUIDITY_REFRESH_RPC}
+
+    def _liquidity_ready(self, candidate: sqlite3.Row, now: datetime) -> bool:
+        return liquidity_timestamps_compatible(self._evidence(candidate), _now_text(now)) is True
+
+    def _store_vault_observation(self, evidence: dict[str, Any], body: dict[str, Any], retrieved_at: Any) -> None:
+        evidence["vault_slot"] = rpc_context_slot(body)
+        evidence["vault_retrieved_at"] = retrieved_at
+        evidence["liquidity_block_time"] = None
+        evidence["liquidity_time_slot"] = None
+        evidence["timestamps_compatible"] = None
+
+    def _schedule_liquidity_cycle(self, candidate: sqlite3.Row, now: datetime, purpose: str) -> bool:
+        evidence = self._evidence(candidate)
+        rpc = self.connection.execute("SELECT * FROM budgets WHERE provider = 'solana_rpc'").fetchone()
+        gecko = self.connection.execute("SELECT * FROM budgets WHERE provider = 'gecko'").fetchone()
+        if rpc is None or gecko is None:
+            return False
+        pending = self.connection.execute(
+            """
+            SELECT 1 FROM jobs
+            WHERE candidate_id = ? AND kind IN ('liquidity_refresh', 'liquidity_time') AND status = 'SCHEDULED'
+            """,
+            (candidate["id"],),
+        ).fetchone()
+        if pending is not None:
+            return True
+        rpc_free = int(rpc["maximum"]) - int(rpc["consumed"]) - int(rpc["reserved"]) - int(rpc["qualification_reserved"]) - int(rpc["monitoring_reserved"])
+        if rpc_free < LIQUIDITY_REFRESH_RPC and int(rpc["monitoring_reserved"]) < LIQUIDITY_REFRESH_RPC:
+            self.connection.execute(
+                "INSERT INTO events (at, kind, detail) VALUES (?, 'liquidity_refresh_unfunded', ?)",
+                (_now_text(now), purpose),
+            )
+            return False
+        due = _now_text(now)
+        self.connection.execute(
+            """
+            INSERT OR IGNORE INTO jobs (job_key, kind, provider, priority, due_at, status, candidate_id, mint, pool)
+            VALUES (?, 'liquidity_refresh', 'solana_rpc', 15, ?, 'SCHEDULED', ?, ?, ?)
+            """,
+            (f"liquidity-refresh-{candidate['mint']}-{purpose}-{due}", due, candidate["id"], candidate["mint"], candidate["pool"]),
+        )
+        if retrieval_is_current(evidence.get("sol_usd_retrieved_at"), due) is not True:
+            self.connection.execute(
+                """
+                INSERT OR IGNORE INTO jobs (job_key, kind, provider, priority, due_at, status, candidate_id, mint, pool)
+                VALUES (?, 'sol_usd_refresh', 'gecko', 16, ?, 'SCHEDULED', ?, ?, ?)
+                """,
+                (f"sol-usd-refresh-{candidate['mint']}-{purpose}-{due}", due, candidate["id"], candidate["mint"], candidate["pool"]),
+            )
+        return True
+
+    def _apply_liquidity_refresh(self, job: sqlite3.Row, payload: dict[str, Any], now: datetime) -> dict[str, Any]:
+        candidate = self._candidate_for(job, payload)
+        if candidate is None:
+            return {"job_key": job["job_key"], "status": "IGNORED"}
+        evidence = self._evidence(candidate)
+        body = payload.get("raw_provider", {}).get("body") if isinstance(payload.get("raw_provider"), dict) else {}
+        rows = []
+        for index, account in enumerate(parse_multiple_accounts(body)):
+            fields = token_account_fields(account)
+            if fields.get("decoded") is not True:
+                self._set_state(candidate, "EXIT_PENDING" if self._open_position(candidate["mint"], candidate["pool"]) else candidate["state"], "vault refresh did not decode", {"security_decision": UNKNOWN}, now)
+                return {"job_key": job["job_key"], "status": "VAULT_BALANCE_UNAVAILABLE"}
+            fields["role"] = "base" if index == 0 else "quote"
+            rows.append(fields)
+        if len(rows) != 2 or rpc_context_slot(body) is None:
+            return {"job_key": job["job_key"], "status": "VAULT_CONTEXT_MISSING"}
+        evidence["vaults"] = rows
+        self._store_vault_observation(evidence, body, payload.get("retrieved_at"))
+        self._save_evidence(candidate, evidence)
+        self.connection.execute(
+            """
+            INSERT OR IGNORE INTO jobs (job_key, kind, provider, priority, due_at, status, candidate_id, mint, pool)
+            VALUES (?, 'liquidity_time', 'solana_rpc', 14, ?, 'SCHEDULED', ?, ?, ?)
+            """,
+            (f"liquidity-time-{candidate['mint']}-{evidence['vault_slot']}-{_now_text(now)}", _now_text(now), candidate["id"], candidate["mint"], candidate["pool"]),
+        )
+        return {"job_key": job["job_key"], "status": "LIQUIDITY_SLOT_STORED", "slot": evidence["vault_slot"]}
+
+    def _apply_liquidity_time(self, job: sqlite3.Row, payload: dict[str, Any], now: datetime) -> dict[str, Any]:
+        candidate = self._candidate_for(job, payload)
+        if candidate is None:
+            return {"job_key": job["job_key"], "status": "IGNORED"}
+        evidence = self._evidence(candidate)
+        body = payload.get("raw_provider", {}).get("body") if isinstance(payload.get("raw_provider"), dict) else {}
+        observed = block_time_from_rpc(body)
+        evidence["liquidity_block_time"] = observed
+        evidence["liquidity_time_slot"] = evidence.get("vault_slot") if observed else None
+        self._save_evidence(candidate, evidence)
+        self._reconsider_fill(candidate, now)
+        return {"job_key": job["job_key"], "status": "LIQUIDITY_TIME_STORED", "fresh": self._liquidity_ready(candidate, now)}
+
+    def _apply_sol_refresh(self, job: sqlite3.Row, payload: dict[str, Any], now: datetime) -> dict[str, Any]:
+        candidate = self._candidate_for(job, payload)
+        if candidate is None:
+            return {"job_key": job["job_key"], "status": "IGNORED"}
+        evidence = self._evidence(candidate)
+        body = payload.get("raw_provider", {}).get("body") if isinstance(payload.get("raw_provider"), dict) else {}
+        price = sol_usd_from_gecko(body)
+        if price["supported"] is not True:
+            return {"job_key": job["job_key"], "status": price["reason"]}
+        evidence["sol_usd"] = price["sol_usd"]
+        evidence["sol_usd_provider_observed_at"] = None
+        evidence["sol_usd_retrieved_at"] = payload.get("retrieved_at")
+        self._save_evidence(candidate, evidence)
+        self._reconsider_fill(candidate, now)
+        return {"job_key": job["job_key"], "status": "SOL_USD_REFRESHED", "provider_time_supported": False}
+
+    def _latest_trade(self, candidate: sqlite3.Row, now: datetime) -> dict[str, Any] | None:
+        for row in reversed(self._history(candidate)):
+            if not row.get("trade_id"):
+                continue
+            fresh = freshness_decision(row.get("provider_observed_at"), _now_text(now))
+            if fresh["executable"] is True:
+                return row
+        return None
+
+    def _reconsider_fill(self, candidate: sqlite3.Row, now: datetime) -> None:
+        if not self._liquidity_ready(candidate, now):
+            return
+        trade = self._latest_trade(candidate, now)
+        if trade is None:
+            return
+        payload = {
+            **trade,
+            "retrieved_at": _now_text(now),
+            "mint": candidate["mint"],
+            "pool": candidate["pool"],
+            "executable_fill": False,
+        }
+        payload = self._with_qualification(candidate, payload)
+        decision = assess_observation(self._history(candidate), payload, self._strategy(), self._provider_mode())
+        position = self._open_position(candidate["mint"], candidate["pool"])
+        if position is not None:
+            self._manage_position(candidate, payload, decision, now)
+            return
+        if decision.get("entry_allowed") is True:
+            fresh = freshness_decision(payload.get("provider_observed_at"), payload.get("retrieved_at"))
+            if fresh["executable"] is True:
+                self._enter(candidate, payload, decision, now)
+
     def _monitoring_need(self, now: datetime) -> dict[str, Any]:
         campaign = self.connection.execute("SELECT expires_at FROM campaign WHERE id = 1").fetchone()
         remaining = int((_parse_time(campaign["expires_at"]) - _parse_time(_now_text(now))).total_seconds())
@@ -1713,6 +1932,31 @@ class ProspectiveRunner:
 
     def _market_count(self, candidate: sqlite3.Row) -> int:
         return sum(1 for row in self._history(candidate) if row.get("source") == "market")
+
+    def _apply_mint_screen(self, job: sqlite3.Row, payload: dict[str, Any], now: datetime) -> dict[str, Any]:
+        candidate = self._candidate_for(job, payload)
+        if candidate is None:
+            return {"job_key": job["job_key"], "status": "IGNORED"}
+        evidence = self._evidence(candidate)
+        decoded = payload.get("mint_decode") if isinstance(payload.get("mint_decode"), dict) else {}
+        reason = None
+        if decoded.get("decoded") is not True:
+            reason = str(decoded.get("reason") or "MINT_ACCOUNT_NOT_DECODED")
+        elif dangerous_extension_names(decoded):
+            reason = "DANGEROUS_EXTENSION"
+        elif extension_block(decoded):
+            reason = extension_block(decoded)
+        elif decoded.get("mint_authority") == "VERIFIED_PRESENT":
+            reason = "MINT_AUTHORITY_PRESENT"
+        if reason in {"MINT_AUTHORITY_PRESENT", "DANGEROUS_EXTENSION"} or (reason and reason.startswith("TOKEN2022")):
+            evidence["mint_screen"] = reason
+            self._save_evidence(candidate, evidence)
+            self._set_state(candidate, "REJECTED", reason, {"security_decision": "REJECT_TOKEN", "cost_assessment": UNKNOWN}, now)
+            self._ensure_discovery(now)
+            return {"job_key": job["job_key"], "status": reason, "mint": candidate["mint"]}
+        evidence["mint_screen"] = reason or "CLEAR"
+        self._save_evidence(candidate, evidence)
+        return {"job_key": job["job_key"], "status": evidence["mint_screen"], "mint": candidate["mint"]}
 
     def _apply_security(self, job: sqlite3.Row, payload: dict[str, Any], now: datetime) -> dict[str, Any]:
         candidate = self._candidate_for(job, payload)
@@ -1917,11 +2161,15 @@ class ProspectiveRunner:
         )
 
     def _schedule_market_followup(self, candidate: sqlite3.Row, now: datetime) -> None:
-        qualification = self._evidence(candidate).get("qualification") if isinstance(self._evidence(candidate).get("qualification"), dict) else {}
+        evidence = self._evidence(candidate)
+        qualification = evidence.get("qualification") if isinstance(evidence.get("qualification"), dict) else {}
+        rank = evidence.get("rank") if isinstance(evidence.get("rank"), dict) else {}
+        waiting_for_qualification = rank.get("qualifies_for_rpc") is True and not qualification
         if (
             self._market_count(candidate) >= UNQUALIFIED_MARKET_LIMIT
             and not self._qualification_active(candidate)
             and qualification.get("status") != "COMPLETE"
+            and not waiting_for_qualification
         ):
             return
         due = _now_text(_parse_time(_now_text(now)) + timedelta(seconds=300))
@@ -1965,7 +2213,8 @@ class ProspectiveRunner:
         need = RPC_QUALIFICATION_READS + RPC_POST_ENTRY_RESERVE
         rpc_free = int(rpc["maximum"]) - int(rpc["consumed"]) - int(rpc["reserved"]) - int(rpc["monitoring_reserved"]) - int(rpc["qualification_reserved"])
         gecko_free = int(gecko["maximum"]) - int(gecko["consumed"]) - int(gecko["reserved"]) - int(gecko["monitoring_reserved"]) - int(gecko["qualification_reserved"])
-        if rpc_free < need or gecko_free < GECKO_SOL_USD_READS:
+        evidence = self._evidence(candidate)
+        if rpc_free < need or gecko_free < GECKO_SOL_USD_READS + GECKO_SOL_USD_FILL_REFRESHES:
             self.connection.execute(
                 "INSERT INTO events (at, kind, detail) VALUES (?, 'qualification_deferred', ?)",
                 (
@@ -1973,6 +2222,16 @@ class ProspectiveRunner:
                     "the strongest candidate waits because one complete assessment and the post-entry reserve do not both fit",
                 ),
             )
+            if rpc_free >= 1 and not evidence.get("mint_screen"):
+                evidence["mint_screen"] = "SCHEDULED"
+                self._save_evidence(candidate, evidence)
+                self.connection.execute(
+                    """
+                    INSERT OR IGNORE INTO jobs (job_key, kind, provider, priority, due_at, status, candidate_id, mint, pool)
+                    VALUES (?, 'mint_screen', 'solana_rpc', 20, ?, 'SCHEDULED', ?, ?, ?)
+                    """,
+                    (f"mint-screen-{candidate['mint']}", _now_text(now), candidate["id"], candidate["mint"], candidate["pool"]),
+                )
             return
         self.connection.execute(
             "UPDATE budgets SET qualification_reserved = qualification_reserved + ? WHERE provider = 'solana_rpc'",
@@ -1980,9 +2239,8 @@ class ProspectiveRunner:
         )
         self.connection.execute(
             "UPDATE budgets SET qualification_reserved = qualification_reserved + ? WHERE provider = 'gecko'",
-            (GECKO_SOL_USD_READS,),
+            (GECKO_SOL_USD_READS + GECKO_SOL_USD_FILL_REFRESHES,),
         )
-        evidence = self._evidence(candidate)
         evidence["qualification"] = {"status": "ACTIVE", "step": "security", "snapshots": 0}
         self._save_evidence(candidate, evidence)
         self._schedule_qualification_job(candidate, "security", now)
@@ -2000,8 +2258,12 @@ class ProspectiveRunner:
             (f"{step}-{candidate['mint']}{suffix}", step, provider, due, candidate["id"], candidate["mint"], candidate["pool"]),
         )
 
-    def _release_qualification_hold(self) -> None:
-        self.connection.execute("UPDATE budgets SET qualification_reserved = 0")
+    def _release_qualification_hold(self, *, keep_gecko: int = 0) -> None:
+        self.connection.execute("UPDATE budgets SET qualification_reserved = 0 WHERE provider != 'gecko'")
+        self.connection.execute(
+            "UPDATE budgets SET qualification_reserved = ? WHERE provider = 'gecko'",
+            (max(int(keep_gecko), 0),),
+        )
 
     def _stop_qualification(self, candidate: sqlite3.Row, reason: str, now: datetime, *, reject: bool = False) -> None:
         evidence = self._evidence(candidate)
@@ -2022,6 +2284,8 @@ class ProspectiveRunner:
             self._release_qualification_hold()
             self._ensure_discovery(now)
             return {"job_key": job["job_key"], "status": "IGNORED"}
+        if candidate["state"] in {"REJECTED", "SECURITY_BLOCKED"}:
+            return {"job_key": job["job_key"], "status": candidate["state"], "mint": candidate["mint"]}
         evidence = self._evidence(candidate)
         qualification = evidence.get("qualification") if isinstance(evidence.get("qualification"), dict) else {}
         body = payload.get("raw_provider", {}).get("body") if isinstance(payload.get("raw_provider"), dict) else {}
@@ -2100,8 +2364,9 @@ class ProspectiveRunner:
                 provider_reserve=self._latest_reserve(candidate),
                 sol_usd=evidence.get("sol_usd"),
                 retrieved_at=payload.get("retrieved_at"),
-                provider_time=self._latest_provider_time(candidate),
+                provider_time=None,
             )
+            parsed["timestamps_compatible"] = None
             if parsed["supported"] is not True or parsed["base_mint_matches"] is not True or parsed["quote_mint_is_wsol"] is not True:
                 return str(parsed.get("reason") or "POOL_LAYOUT_UNSUPPORTED")
             evidence.update(parsed)
@@ -2152,6 +2417,7 @@ class ProspectiveRunner:
             if len(rows) != 2:
                 return "VAULT_BALANCE_UNAVAILABLE"
             evidence["vaults"] = rows
+            self._store_vault_observation(evidence, body, payload.get("retrieved_at"))
             qualification["step"] = step
             return None
         if step == "priority":
@@ -2173,6 +2439,8 @@ class ProspectiveRunner:
             if price["supported"] is not True:
                 return str(price["reason"])
             evidence["sol_usd"] = price["sol_usd"]
+            evidence["sol_usd_provider_observed_at"] = None
+            evidence["sol_usd_retrieved_at"] = payload.get("retrieved_at")
             qualification["step"] = step
             return None
         return "UNSUPPORTED_QUALIFICATION_STEP"
@@ -2213,8 +2481,10 @@ class ProspectiveRunner:
             from app.services.stage49b1_qualification import qualification_plan
 
             payload["addresses"] = qualification_plan()["fee_accounts"]
-        elif job["kind"] == "vaults":
+        elif job["kind"] in {"vaults", "liquidity_refresh"}:
             payload["addresses"] = [evidence.get("base_vault"), evidence.get("quote_vault")]
+        elif job["kind"] == "liquidity_time":
+            payload["slot"] = evidence.get("vault_slot")
         spec = campaign_request_spec(payload)
         if isinstance(spec, dict):
             payload["rpc_method"] = spec.get("rpc_method")
@@ -2259,7 +2529,7 @@ class ProspectiveRunner:
             {
                 **evidence,
                 "provider_reserve_usd": reserve,
-                "timestamps_compatible": evidence.get("timestamps_compatible"),
+                "timestamps_compatible": liquidity_timestamps_compatible(evidence, payload.get("retrieved_at")),
             },
             vaults,
         )
@@ -2318,6 +2588,10 @@ class ProspectiveRunner:
         if fresh["state"] in {"REJECTED", "POSITION_CLOSED", "EXPIRED", "SECURITY_BLOCKED", "INSUFFICIENT_DATA"} or blocked_without_position:
             if fresh["state"] != "EXPIRED":
                 self._ensure_discovery(now)
+            return
+        rank = self._evidence(fresh).get("rank") if isinstance(self._evidence(fresh).get("rank"), dict) else {}
+        if rank.get("qualifies_for_rpc") is True and not qualification:
+            self._schedule_market_followup(fresh, now)
             return
         if open_position is None and not decision.get("entry_allowed") and self._market_count(fresh) >= UNQUALIFIED_MARKET_LIMIT:
             if fresh["state"] != "INSUFFICIENT_DATA":

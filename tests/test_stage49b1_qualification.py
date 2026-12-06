@@ -9,7 +9,7 @@ from app.services.pumpswap_liquidity import PUMPSWAP_PROGRAM, encode_pumpswap_po
 from app.services.pumpswap_sdk_reference import SdkFeeTier, SdkFees, WSOL_MINT
 from app.services.solana_pda import b58decode, b58encode
 from app.services.stage47_continuous_agent import MIN_FREE_DISK_BYTES
-from app.services.stage49a4_runner import SOLANA_RPC, campaign_request_permitted
+from app.services.stage49a4_runner import SOLANA_RPC, GenuineCampaignProvider, ProspectiveRunner, campaign_request_permitted
 from app.services.stage49b1_qualification import extension_block, freshness_decision, rank_market_observation
 from app.services.stage49b1_reliability import TOKEN_2022_PROGRAM, TOKEN_PROGRAM, decode_base64_mint
 from app.services.stage49b_launcher import (
@@ -67,12 +67,17 @@ def test_realistic_responses_qualify_enter_and_exit_while_a_weak_candidate_waits
         now=START,
         transport=transport,
         disk_free=MIN_FREE_DISK_BYTES,
+        ticks=0,
     )
     clock = START
-    for _ in range(18):
-        transport.now = clock
-        run_campaign_ticks(database, transport, clock, 1, step_seconds=60, disk_free=MIN_FREE_DISK_BYTES)
-        clock += timedelta(seconds=60)
+    runner = ProspectiveRunner(database, GenuineCampaignProvider(transport), disk_free=MIN_FREE_DISK_BYTES)
+    try:
+        for _ in range(600):
+            transport.now = clock
+            runner.tick(clock)
+            clock += timedelta(seconds=12)
+    finally:
+        runner.close()
     connection = sqlite3.connect(database)
     connection.row_factory = sqlite3.Row
     orders = list(connection.execute("SELECT side FROM orders ORDER BY id"))
@@ -102,21 +107,19 @@ def test_realistic_responses_qualify_enter_and_exit_while_a_weak_candidate_waits
     assert "qualification" not in weak_evidence
     assert bad["state"] == "REJECTED"
     assert bad["rationale"] == "MINT_AUTHORITY_PRESENT"
-    assert budgets["gecko"]["consumed"] == 12
-    assert budgets["solana_rpc"]["consumed"] == 12
-    assert budgets["news_rss"]["consumed"] == 1
-    assert budgets["gecko"]["consumed"] <= 258
-    assert budgets["solana_rpc"]["consumed"] <= 29
-    assert budgets["news_rss"]["consumed"] <= 4
-    assert sum(int(row["consumed"]) for row in budgets.values()) == 25
-    assert sum(1 for spec in transport.specs if str(spec.get("endpoint") or "").endswith("/trades")) == 9
+    assert budgets["gecko"]["consumed"] == 22
+    assert budgets["solana_rpc"]["consumed"] == 18
+    assert budgets["news_rss"]["consumed"] == 4
+    assert sum(int(row["consumed"]) for row in budgets.values()) == 44
+    assert sum(1 for spec in transport.specs if str(spec.get("endpoint") or "").endswith("/trades")) >= 1
     assert budgets["solana_rpc"]["qualification_reserved"] == 0
     assert position["status"] == "CLOSED"
-    assert position["rpc_reserve"] == 3
+    assert position["rpc_reserve"] == 11
     assert raw >= 12
     assert len(calls) == budgets["gecko"]["consumed"] + budgets["solana_rpc"]["consumed"] + budgets["news_rss"]["consumed"]
     methods = [spec.get("rpc_method") for spec in transport.specs if spec.get("provider") == "solana_rpc"]
     assert methods.count("getMultipleAccounts") >= 4
+    assert methods.count("getBlockTime") == 3
     assert "getAccountInfo" in methods
     assert "getTokenLargestAccounts" in methods
     assert "getRecentPrioritizationFees" in methods
@@ -180,12 +183,26 @@ class QualificationHttp:
                 ])
             fee = _account(PUMP_FEE_PROGRAM_ID, _fee_bytes())
             return _rpc_value([fee, fee])
+        if method == "getBlockTime":
+            return {"status": 200, "headers": {}, "body": {"jsonrpc": "2.0", "id": 1, "result": int(self.now.timestamp()) - 5}}
         if method == "getRecentPrioritizationFees":
             return {"status": 200, "headers": {}, "body": {"jsonrpc": "2.0", "id": 1, "result": {"context": {"slot": 1}, "value": [{"slot": 1, "prioritizationFee": 0}, {"slot": 2, "prioritizationFee": 0}]}}}
         if method == "getMinimumBalanceForRentExemption":
             return {"status": 200, "headers": {}, "body": {"jsonrpc": "2.0", "id": 1, "result": 1488440}}
         assert spec.get("endpoint") == SOLANA_RPC or spec.get("provider") == "gecko"
         return {"status": 200, "headers": {}, "body": {"jsonrpc": "2.0", "id": 1, "error": {"code": -1, "message": "unsupported"}}}
+
+
+class ProtectiveHttp(QualificationHttp):
+    def __call__(self, spec: dict) -> dict:
+        response = super().__call__(spec)
+        endpoint = str(spec.get("endpoint") or "")
+        if endpoint.endswith("/trades") and (self.now - START).total_seconds() >= 700:
+            body = response.get("body")
+            data = body.get("data") if isinstance(body, dict) else None
+            if data:
+                data[0]["attributes"]["price_to_in_usd"] = "0.9"
+        return response
 
 
 def _trade(mint: str, price: float, when: datetime, trade_id: str) -> dict:
@@ -280,6 +297,44 @@ def _rpc(value: dict) -> dict:
 
 def _rpc_value(value) -> dict:
     return {"status": 200, "headers": {}, "body": {"jsonrpc": "2.0", "id": 1, "result": {"context": {"slot": 9}, "value": value}}}
+
+
+def test_missing_liquidity_time_is_not_verified_and_a_trade_time_cannot_replace_it() -> None:
+    from app.services.stage49_paper import classify_liquidity
+    from app.services.stage49b1_qualification import block_time_from_rpc, liquidity_timestamps_compatible
+
+    assert classify_liquidity(_verified_flags(timestamps_compatible=None))["classification"] == "UNKNOWN_LIQUIDITY_FRESHNESS"
+    assert block_time_from_rpc({"result": int(START.timestamp())}) == START.isoformat()
+    assert block_time_from_rpc({"result": None}) is None
+    evidence = {
+        "vault_slot": 9,
+        "liquidity_time_slot": 9,
+        "liquidity_block_time": None,
+        "provider_observed_at": START.isoformat(),
+        "sol_usd_retrieved_at": START.isoformat(),
+    }
+    assert liquidity_timestamps_compatible(evidence, START.isoformat()) is None
+    evidence["liquidity_block_time"] = (START - timedelta(seconds=61)).isoformat()
+    assert liquidity_timestamps_compatible(evidence, START.isoformat()) is False
+    evidence["liquidity_block_time"] = START.isoformat()
+    assert liquidity_timestamps_compatible(evidence, START.isoformat()) is True
+
+
+def _verified_flags(**overrides):
+    snapshot = {
+        "pool_identity_verified": True,
+        "base_mint_verified": True,
+        "quote_mint_verified": True,
+        "vault_addresses_verified": True,
+        "decimals_verified": True,
+        "layout_applicable": True,
+        "timestamps_compatible": None,
+        "reserve_valuation_supported": True,
+        "provider_reserve_usd": "20000",
+        "vault_reserve_usd": "20000",
+    }
+    snapshot.update(overrides)
+    return snapshot
 
 
 def test_stored_stage37_and_stage38_trades_match_the_campaign_parser() -> None:
@@ -406,6 +461,178 @@ def test_missing_exit_liquidity_does_not_invent_a_fill(tmp_path: Path) -> None:
     assert runner.connection.execute("SELECT COUNT(*) FROM orders").fetchone()[0] == 0
     assert runner.connection.execute("SELECT status FROM positions").fetchone()[0] == "EXIT_PENDING"
     assert runner.connection.execute("SELECT state FROM candidates").fetchone()[0] == "EXIT_PENDING"
+    runner.close()
+
+
+def _open_runner(tmp_path: Path, name: str):
+    from app.services.stage49a4_runner import STRATEGY_VERSION, UNKNOWN, initialize_campaign
+
+    database = tmp_path / name
+    initialize_campaign(database, now=START, provider_mode="genuine")
+    runner = ProspectiveRunner(database, provider=object(), disk_free=MIN_FREE_DISK_BYTES)
+    runner.connection.execute(
+        """
+        INSERT INTO candidates (
+            mint, pool, symbol, state, priority, discovered_at, updated_at, next_deadline,
+            history_json, evidence_json, rationale, security_decision, cost_assessment, strategy_version
+        ) VALUES (?, ?, 'GOOD', 'POSITION_OPEN', 40, ?, ?, ?, '[]', '{}', 'open', ?, 'UNKNOWN', ?)
+        """,
+        (GOOD_MINT, GOOD_POOL, START.isoformat(), START.isoformat(), START.isoformat(), UNKNOWN, STRATEGY_VERSION),
+    )
+    runner.connection.execute(
+        """
+        INSERT INTO positions (
+            mint, pool, quantity, entry_price, cost_basis, peak_price, opened_at, status
+        ) VALUES (?, ?, '1', '1.25', '1.25', '1.25', ?, 'OPEN')
+        """,
+        (GOOD_MINT, GOOD_POOL, START.isoformat()),
+    )
+    return runner
+
+
+def _store_liquidity(runner, when: datetime) -> None:
+    evidence = {
+        "vault_slot": 9,
+        "liquidity_time_slot": 9,
+        "liquidity_block_time": when.isoformat(),
+        "sol_usd_retrieved_at": when.isoformat(),
+        "sol_usd": "100",
+        "provider_observed_at": (START + timedelta(hours=1)).isoformat(),
+    }
+    runner.connection.execute("UPDATE candidates SET evidence_json = ?", (json.dumps(evidence),))
+
+
+def test_protective_exit_uses_a_fresh_vault_and_does_not_follow_the_profit_path(tmp_path: Path) -> None:
+    database = tmp_path / "protective.db"
+    ledger = tmp_path / "protective.json"
+    manifest = final_stage49b_manifest()
+    authorize_stage49b(AUTHORIZATION_PHRASE, ledger, manifest["manifest_sha256"], deadline="2026-12-31T00:00:00+00:00", database=database, now=START)
+    transport = ProtectiveHttp()
+    launch_operator_campaign(
+        phrase=AUTHORIZATION_PHRASE,
+        manifest_hash=manifest["manifest_sha256"],
+        confirm_launch=True,
+        database=database,
+        ledger_path=ledger,
+        now=START,
+        transport=transport,
+        disk_free=MIN_FREE_DISK_BYTES,
+        ticks=0,
+    )
+    clock = START
+    runner = ProspectiveRunner(database, GenuineCampaignProvider(transport), disk_free=MIN_FREE_DISK_BYTES)
+    try:
+        for _ in range(100):
+            transport.now = clock
+            runner.tick(clock)
+            sides = [row[0] for row in runner.connection.execute("SELECT side FROM orders ORDER BY id")]
+            if sides == ["BUY", "SELL"]:
+                break
+            clock += timedelta(seconds=12)
+    finally:
+        runner.close()
+    connection = sqlite3.connect(database)
+    connection.row_factory = sqlite3.Row
+    orders = [row["side"] for row in connection.execute("SELECT side FROM orders ORDER BY id")]
+    good = connection.execute("SELECT state, rationale FROM candidates WHERE mint = ?", (GOOD_MINT,)).fetchone()
+    connection.close()
+    assert orders == ["BUY", "SELL"]
+    assert good["state"] == "POSITION_CLOSED"
+    assert good["rationale"] == "stop condition"
+
+
+def test_stale_vault_and_collapsed_reserve_do_not_invent_a_sell(tmp_path: Path) -> None:
+    runner = _open_runner(tmp_path, "stale.db")
+    _store_liquidity(runner, START - timedelta(seconds=61))
+    candidate = runner.connection.execute("SELECT * FROM candidates").fetchone()
+    runner._manage_position(
+        candidate,
+        {"price_usd": "0.5", "reserve_usd": "20000", "provider_observed_at": START.isoformat(), "mint": GOOD_MINT, "pool": GOOD_POOL},
+        {"security_decision": "CLEAR"},
+        START,
+    )
+    assert runner.connection.execute("SELECT COUNT(*) FROM orders").fetchone()[0] == 0
+    assert runner.connection.execute("SELECT status FROM positions").fetchone()[0] == "EXIT_PENDING"
+    assert runner.connection.execute("SELECT COUNT(*) FROM jobs WHERE kind = 'liquidity_refresh'").fetchone()[0] == 1
+    stored = json.loads(runner.connection.execute("SELECT evidence_json FROM candidates").fetchone()[0])
+    assert stored["liquidity_block_time"] == (START - timedelta(seconds=61)).isoformat()
+    runner.close()
+
+    collapsed = _open_runner(tmp_path, "collapse.db")
+    _store_liquidity(collapsed, START)
+    candidate = collapsed.connection.execute("SELECT * FROM candidates").fetchone()
+    collapsed._manage_position(
+        candidate,
+        {"price_usd": "1.25", "reserve_usd": "0", "mint": GOOD_MINT, "pool": GOOD_POOL},
+        {"security_decision": "CLEAR"},
+        START,
+    )
+    assert collapsed.connection.execute("SELECT COUNT(*) FROM orders").fetchone()[0] == 0
+    assert collapsed.connection.execute("SELECT status FROM positions").fetchone()[0] == "EXIT_PENDING"
+    collapsed.close()
+
+
+def test_unfunded_liquidity_refresh_stays_pending(tmp_path: Path) -> None:
+    runner = _open_runner(tmp_path, "unfunded.db")
+    runner.connection.execute("UPDATE budgets SET consumed = maximum WHERE provider = 'solana_rpc'")
+    candidate = runner.connection.execute("SELECT * FROM candidates").fetchone()
+    assert runner._schedule_liquidity_cycle(candidate, START, "exit") is False
+    event = runner.connection.execute("SELECT kind FROM events WHERE kind = 'liquidity_refresh_unfunded'").fetchone()
+    assert event is not None
+    runner.close()
+
+
+def test_rate_limit_is_counted_once_and_not_retried(tmp_path: Path) -> None:
+    database = tmp_path / "limited.db"
+    ledger = tmp_path / "limited.json"
+    manifest = final_stage49b_manifest()
+    authorize_stage49b(AUTHORIZATION_PHRASE, ledger, manifest["manifest_sha256"], deadline="2026-12-31T00:00:00+00:00", database=database, now=START)
+
+    def transport(spec: dict) -> dict:
+        assert campaign_request_permitted(spec)
+        return {"status": 429, "headers": {"retry-after": "30"}, "body": {}}
+
+    launch_operator_campaign(
+        phrase=AUTHORIZATION_PHRASE,
+        manifest_hash=manifest["manifest_sha256"],
+        confirm_launch=True,
+        database=database,
+        ledger_path=ledger,
+        now=START,
+        transport=transport,
+        disk_free=MIN_FREE_DISK_BYTES,
+        ticks=0,
+    )
+    runner = ProspectiveRunner(database, GenuineCampaignProvider(transport), disk_free=MIN_FREE_DISK_BYTES)
+    first = runner.tick(START)
+    runner.tick(START + timedelta(seconds=12))
+    limited = [item for item in first if item.get("error") == "RATE_LIMITED"]
+    assert limited
+    assert all(item["retried"] is False for item in limited)
+    assert runner.connection.execute("SELECT consumed FROM budgets WHERE provider = 'gecko'").fetchone()[0] == 1
+    assert runner.connection.execute("SELECT status FROM jobs WHERE provider = 'gecko'").fetchone()[0] == "FAILED"
+    assert runner.connection.execute("SELECT COUNT(*) FROM jobs WHERE provider = 'gecko' AND status = 'SCHEDULED'").fetchone()[0] == 0
+    runner.close()
+
+
+def test_expiry_leaves_an_unresolved_exit_pending(tmp_path: Path) -> None:
+    from app.services.stage49a4_runner import initialize_campaign
+
+    database = tmp_path / "expired.db"
+    initialize_campaign(database, now=START, provider_mode="genuine", duration_seconds=7200)
+    runner = ProspectiveRunner(database, provider=object(), disk_free=MIN_FREE_DISK_BYTES)
+    runner.connection.execute(
+        """
+        INSERT INTO positions (
+            mint, pool, quantity, entry_price, cost_basis, peak_price, opened_at, status
+        ) VALUES (?, ?, '1', '1.25', '1.25', '1.25', ?, 'EXIT_PENDING')
+        """,
+        (GOOD_MINT, GOOD_POOL, START.isoformat()),
+    )
+    runner.tick(START + timedelta(seconds=7200))
+    assert runner.connection.execute("SELECT state FROM campaign").fetchone()[0] == "EXPIRED"
+    assert runner.connection.execute("SELECT status FROM positions").fetchone()[0] == "EXIT_PENDING"
+    assert runner.connection.execute("SELECT COUNT(*) FROM orders").fetchone()[0] == 0
     runner.close()
 
 

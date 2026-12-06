@@ -123,6 +123,7 @@ def final_stage49b1_manifest() -> dict[str, Any]:
             final_stage49b_manifest()["manifest_sha256"],
             "df62b18abf98a2e75ec4e949e9b07e804cd712a14acafdc245f3571b22d437ad",
             "a7f934571905bcfadfb01299b6bfc730acbefca71923c79e0671f101539af5f2",
+            "e8da9d9925919868e5fcc4244c69a1283961d28f039fc6233c89d5fe8c5cd654",
         ],
         "replaces_prior_manifests": False,
         "activated": False,
@@ -154,6 +155,8 @@ def final_stage49b1_manifest() -> dict[str, Any]:
             "6 execution-cost reads, and a 3-call post-entry reserve. A second complete assessment does not fit. "
             "Supported getMultipleAccounts batching keeps the same account evidence and reduces one qualification "
             "to 11 RPC reads, with 3 RPC calls reserved for post-entry monitoring. "
+            "Liquidity freshness is a separate confirmed getMultipleAccounts of both vaults plus getBlockTime of that context slot: "
+            "2 calls before entry and 8 calls reserved for exit refreshes. SOL/USD has no provider timestamp, so its retrieval is bounded to 60 seconds and three fill refreshes are reserved. "
             "Another candidate can be partially evaluated only when an earlier candidate stops before that package is spent."
         ),
         "qualification": {
@@ -174,13 +177,18 @@ def final_stage49b1_manifest() -> dict[str, Any]:
             "gecko_trade_observations_full_hold": 242,
             "gecko_liquidity_refreshes": 0,
             "gecko_sol_usd": 1,
-            "gecko_unallocated": 3,
+            "gecko_sol_usd_fill_refreshes": 3,
+            "gecko_unallocated": 0,
             "gecko_total": 258,
             "trade_reads_replace_pool_snapshot_monitors": True,
-            "liquidity_verified_by_rpc_vaults_and_discovery_reserve": True,
+            "liquidity_refresh_endpoint": "solana_rpc getMultipleAccounts confirmed + getBlockTime",
+            "liquidity_provider_time": "getBlockTime of the vault context slot",
+            "sol_usd_provider_time_supported": False,
             "solana_rpc_qualification": 11,
+            "solana_rpc_pre_entry_liquidity": 2,
+            "solana_rpc_exit_liquidity": 8,
             "solana_rpc_post_entry": 3,
-            "solana_rpc_unallocated": 15,
+            "solana_rpc_unallocated": 5,
             "solana_rpc_total": 29,
             "news": 4,
             "combined": 291,

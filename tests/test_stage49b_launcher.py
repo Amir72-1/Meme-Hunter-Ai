@@ -80,6 +80,9 @@ def test_liquidity_classes_and_historical_freg_block_only_itself() -> None:
     assert discrepancy["rug_pull"] is False
     stale = classify_liquidity(_verified(timestamps_compatible=False))
     assert stale["classification"] == "STALE_LIQUIDITY"
+    unknown = classify_liquidity(_verified(timestamps_compatible=None))
+    assert unknown["classification"] == "UNKNOWN_LIQUIDITY_FRESHNESS"
+    assert unknown["blocks_entry"] is True
     missing = classify_liquidity(_verified(provider_reserve_usd=None, vault_reserve_usd=None, reserve_valuation_supported=False))
     assert missing["classification"] == "MISSING_LIQUIDITY"
     historical = freg_historical_liquidity()

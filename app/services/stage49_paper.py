@@ -1112,6 +1112,8 @@ def classify_liquidity(snapshot: dict[str, Any] | None) -> dict[str, Any]:
         classification = "MISSING_LIQUIDITY"
     elif disagreement or not verified_identity:
         classification = "LIQUIDITY_DISCREPANCY" if disagreement else "MISSING_LIQUIDITY"
+    elif snapshot.get("timestamps_compatible") is not True:
+        classification = "UNKNOWN_LIQUIDITY_FRESHNESS"
     else:
         classification = "VERIFIED_LIQUIDITY"
     blocks = classification != "VERIFIED_LIQUIDITY"
