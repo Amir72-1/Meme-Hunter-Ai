@@ -235,7 +235,10 @@ def test_stage49b1_proposal_is_unactivated_and_separate() -> None:
     assert revised["preserves_sha256"] == [
         final_stage49b_manifest()["manifest_sha256"],
         "df62b18abf98a2e75ec4e949e9b07e804cd712a14acafdc245f3571b22d437ad",
+        "a7f934571905bcfadfb01299b6bfc730acbefca71923c79e0671f101539af5f2",
     ]
+    assert revised["request_allocation"]["gecko_total"] == 258
+    assert revised["request_allocation"]["shortfall"] is None
     assert revised["qualification"]["rpc_reads_per_complete_candidate"] == 11
     assert revised["budgets"]["solana_rpc"] == 29
     assert "second complete assessment does not fit" in revised["rpc_limitation"]

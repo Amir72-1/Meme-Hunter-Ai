@@ -274,8 +274,9 @@ def observation_record(payload: dict[str, Any], classification: str, retrieved_a
         "provider_observed_at": provider_time,
         "provider_freshness": "PROVIDER_TIMESTAMP" if provider_time else UNKNOWN,
         "retrieved_at": retrieved_at,
+        "trade_id": payload.get("trade_id"),
         "independent_momentum": independent,
-        "executable_quote": False if classification != "fresh_provider_timestamp" else payload.get("costs_known") is True,
+        "executable_quote": False,
         "cached_duplicate": False,
     }
 

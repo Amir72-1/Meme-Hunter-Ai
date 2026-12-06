@@ -24,6 +24,9 @@ from app.services.stage49b1_qualification import (
     RPC_POST_ENTRY_RESERVE,
     RPC_QUALIFICATION_READS,
     SOL_USD_URL,
+    campaign_trade_from_body,
+    trades_endpoint,
+    trades_endpoint_permitted,
     dangerous_extension_names,
     discovered_pools_from_body,
     extension_block,
@@ -528,7 +531,7 @@ def campaign_request_spec(job: dict[str, Any]) -> dict[str, Any] | None:
         return {
             "provider": "gecko",
             "method": "GET",
-            "endpoint": GECKO_MULTI + pool,
+            "endpoint": trades_endpoint(pool),
             "rpc_method": None,
             "params": None,
             "follow_redirects": False,
@@ -589,7 +592,7 @@ def campaign_request_permitted(spec: dict[str, Any]) -> bool:
         return False
     endpoint = str(spec.get("endpoint") or "")
     if spec.get("method") == "GET" and spec.get("provider") == "gecko":
-        return endpoint == NEW_POOLS_URL or endpoint.startswith(GECKO_MULTI) or endpoint == SOL_USD_URL
+        return endpoint == NEW_POOLS_URL or endpoint.startswith(GECKO_MULTI) or endpoint == SOL_USD_URL or trades_endpoint_permitted(endpoint)
     if spec.get("method") == "POST" and spec.get("provider") == "solana_rpc":
         return endpoint == SOLANA_RPC and spec.get("rpc_method") in _READ_RPC and isinstance(spec.get("params"), list)
     if spec.get("method") == "GET" and spec.get("provider") == "news_rss":
@@ -683,6 +686,26 @@ def observation_from_campaign_response(job: dict[str, Any], response: dict[str, 
         "raw_provider": {**sanitized_raw_response(response), "rpc_method": job.get("rpc_method")},
         "synthetic_campaign_evidence": bool(evidence) and evidence.get("security_available") is True,
     }
+    if str(job.get("kind") or "") in {"monitor", "exit_check"} and not evidence:
+        trade = campaign_trade_from_body(
+            body,
+            pool=str(job.get("pool") or ""),
+            mint=str(job.get("mint") or ""),
+            retrieved_at=retrieved_at,
+        )
+        observation["trade_decision"] = trade
+        observation["reserve_usd"] = UNKNOWN
+        observation["liquidity"] = None
+        observation["provider_observed_at"] = None
+        observation["price_usd"] = UNKNOWN
+        observation["executable_fill"] = False
+        if trade.get("accepted") is True:
+            observation["price_usd"] = trade["price_usd"]
+            observation["provider_observed_at"] = trade["provider_observed_at"]
+            observation["observed_at"] = trade["trade_id"]
+            observation["trade_id"] = trade["trade_id"]
+        else:
+            observation["trade_reject_reason"] = trade.get("reason")
     if str(job.get("kind") or "") == "security":
         observation = apply_mint_evidence(observation, body)
     if str(job.get("kind") or "") == "holders":
@@ -1109,6 +1132,27 @@ class ProspectiveRunner:
             return {"job_key": job["job_key"], "status": "FAILED", "error": str(exc)}
         if isinstance(payload, dict):
             payload["retrieved_at"] = _now_text(now)
+            raw_body = payload.get("raw_provider").get("body") if isinstance(payload.get("raw_provider"), dict) else None
+            if str(job["kind"]) in {"monitor", "exit_check"} and payload.get("synthetic_campaign_evidence") is not True and isinstance(raw_body, dict):
+                trade = campaign_trade_from_body(
+                    raw_body,
+                    pool=str(job["pool"] or ""),
+                    mint=str(job["mint"] or ""),
+                    retrieved_at=payload["retrieved_at"],
+                )
+                payload["trade_decision"] = trade
+                payload["reserve_usd"] = UNKNOWN
+                payload["provider_observed_at"] = None
+                payload["price_usd"] = UNKNOWN
+                payload["executable_fill"] = False
+                if trade.get("accepted") is True:
+                    payload["price_usd"] = trade["price_usd"]
+                    payload["provider_observed_at"] = trade["provider_observed_at"]
+                    payload["observed_at"] = trade["trade_id"]
+                    payload["trade_id"] = trade["trade_id"]
+                else:
+                    payload["trade_reject_reason"] = trade.get("reason")
+                    payload.pop("trade_id", None)
             if not _provider_timestamp(payload.get("provider_observed_at")):
                 payload["provider_observed_at"] = None
         if self.fault == "before_response":
@@ -1147,6 +1191,7 @@ class ProspectiveRunner:
             self._ensure_discovery(now)
             return {"job_key": job["job_key"], "status": candidate["state"], "mint": candidate["mint"]}
         classification = self._record_market_observation(candidate, payload, now)
+        self._remember_pool_snapshot(candidate, payload)
         if classification == "cached_identical":
             self._schedule_followup(candidate, {"priority": candidate["priority"], "entry_allowed": False, "liquidity_blocks": False}, now)
             return {"job_key": job["job_key"], "status": "CACHED_DUPLICATE", "counted_as_momentum": False, "mint": candidate["mint"]}
@@ -1200,6 +1245,7 @@ class ProspectiveRunner:
             row = self.connection.execute("SELECT * FROM candidates WHERE mint = ? AND pool = ?", (mint, pool)).fetchone()
             self._transition(row, "", "DISCOVERED", "first observation", payload, UNKNOWN, "UNKNOWN", now)
         self._record_market_observation(row, payload, now)
+        self._remember_pool_snapshot(row, payload)
         self._store_rank(row, payload, now)
         if payload.get("security_available") is True and payload.get("identity_verified") is True:
             self.connection.execute(
@@ -1232,6 +1278,7 @@ class ProspectiveRunner:
             row = self.connection.execute("SELECT * FROM candidates WHERE mint = ? AND pool = ?", (mint, pool)).fetchone()
             self._transition(row, "", "DISCOVERED", "first observation", payload, UNKNOWN, "UNKNOWN", now)
         self._record_market_observation(row, payload, now)
+        self._remember_pool_snapshot(row, payload)
         self._store_rank(row, payload, now)
         self._schedule_market_followup(row, now)
         return row
@@ -1637,6 +1684,13 @@ class ProspectiveRunner:
     def _record_market_observation(self, candidate: sqlite3.Row, payload: dict[str, Any], now: datetime) -> str:
         history = self._history(candidate)
         previous = next((row for row in reversed(history) if row.get("source") == "market"), None)
+        trade_id = payload.get("trade_id")
+        if trade_id and any(row.get("trade_id") == trade_id for row in history):
+            self.connection.execute(
+                "INSERT INTO events (at, kind, detail) VALUES (?, 'cached_observation', ?)",
+                (_now_text(now), "repeated trade identity is not an independent observation"),
+            )
+            return "cached_identical"
         classification = classify_retrieved_observation(previous, payload)
         if classification == "cached_identical":
             self.connection.execute(
@@ -1836,6 +1890,23 @@ class ProspectiveRunner:
         state = self._evidence(candidate).get("qualification")
         return isinstance(state, dict) and state.get("status") == "ACTIVE"
 
+    def _remember_pool_snapshot(self, candidate: sqlite3.Row, payload: dict[str, Any]) -> None:
+        if payload.get("trade_id"):
+            return
+        reserve = payload.get("reserve_usd")
+        if payload.get("buys") not in (None, "", UNKNOWN, 0):
+            evidence = self._evidence(candidate)
+            evidence["snapshot_buys"] = payload.get("buys")
+            evidence["snapshot_sells"] = payload.get("sells")
+            evidence["snapshot_buyers"] = payload.get("buyers")
+            self._save_evidence(candidate, evidence)
+        if reserve in (None, "", UNKNOWN):
+            return
+        evidence = self._evidence(candidate)
+        evidence["pool_snapshot_reserve"] = reserve
+        evidence["pool_snapshot_provider_time"] = payload.get("provider_observed_at")
+        self._save_evidence(candidate, evidence)
+
     def _store_rank(self, candidate: sqlite3.Row, payload: dict[str, Any], now: datetime) -> None:
         evidence = self._evidence(candidate)
         evidence["rank"] = rank_market_observation(payload, retrieved_at=payload.get("retrieved_at") or _now_text(now))
@@ -1846,10 +1917,15 @@ class ProspectiveRunner:
         )
 
     def _schedule_market_followup(self, candidate: sqlite3.Row, now: datetime) -> None:
-        if self._market_count(candidate) >= UNQUALIFIED_MARKET_LIMIT and not self._qualification_active(candidate):
+        qualification = self._evidence(candidate).get("qualification") if isinstance(self._evidence(candidate).get("qualification"), dict) else {}
+        if (
+            self._market_count(candidate) >= UNQUALIFIED_MARKET_LIMIT
+            and not self._qualification_active(candidate)
+            and qualification.get("status") != "COMPLETE"
+        ):
             return
         due = _now_text(_parse_time(_now_text(now)) + timedelta(seconds=300))
-        job_key = f"monitor-{candidate['mint']}-{candidate['pool']}-{self._market_count(candidate)}"
+        job_key = f"monitor-{candidate['mint']}-{candidate['pool']}-{_now_text(now)}"
         self.connection.execute(
             """
             INSERT OR IGNORE INTO jobs (job_key, kind, provider, priority, due_at, status, candidate_id, mint, pool)
@@ -2165,14 +2241,31 @@ class ProspectiveRunner:
                 }
             )
         vaults = evidence.get("vaults") if isinstance(evidence.get("vaults"), list) else []
-        quote_freshness = freshness_decision(payload.get("provider_observed_at"), payload.get("retrieved_at"))
-        quote_timestamps = None if quote_freshness["provider_observed_at"] is None else quote_freshness["executable"] is True
+        reserve = payload.get("reserve_usd")
+        if reserve in (None, "", UNKNOWN):
+            reserve = evidence.get("pool_snapshot_reserve", UNKNOWN)
+        if payload.get("trade_id") and not payload.get("buys"):
+            buys = evidence.get("snapshot_buys", 0)
+            sells = evidence.get("snapshot_sells", 0)
+            buyers = evidence.get("snapshot_buyers", 0)
+            payload = {
+                **payload,
+                "buys": buys,
+                "sells": sells,
+                "buyers": buyers,
+                "transactions": {"m5": {"buys": buys, "sells": sells, "buyers": buyers}},
+            }
         liquidity = liquidity_snapshot(
-            {**evidence, "provider_reserve_usd": payload.get("reserve_usd"), "timestamps_compatible": quote_timestamps},
+            {
+                **evidence,
+                "provider_reserve_usd": reserve,
+                "timestamps_compatible": evidence.get("timestamps_compatible"),
+            },
             vaults,
         )
         merged = {
             **payload,
+            "reserve_usd": reserve,
             "security_available": True,
             "identity_verified": evidence.get("base_mint_matches") is True and evidence.get("quote_mint_is_wsol") is True,
             "owners_verified": evidence.get("owners_verified") is True,
@@ -2188,7 +2281,7 @@ class ProspectiveRunner:
                 "sol_usd": evidence.get("sol_usd"),
                 "fee_bps": evidence.get("fee_bps"),
                 "priority_samples": evidence.get("priority_samples"),
-                "reserve_usd": payload.get("reserve_usd"),
+                "reserve_usd": reserve,
                 "liquidity": liquidity,
             },
             "costs_known": False,
@@ -2212,6 +2305,10 @@ class ProspectiveRunner:
     def _schedule_followup(self, candidate: sqlite3.Row, decision: dict[str, Any], now: datetime) -> None:
         fresh = self.connection.execute("SELECT * FROM candidates WHERE id = ?", (candidate["id"],)).fetchone()
         if self._qualification_active(fresh):
+            self._schedule_market_followup(fresh, now)
+            return
+        qualification = self._evidence(fresh).get("qualification") if isinstance(self._evidence(fresh).get("qualification"), dict) else {}
+        if qualification.get("status") == "COMPLETE" and self._open_position(fresh["mint"], fresh["pool"]) is None and fresh["state"] not in {"REJECTED", "SECURITY_BLOCKED", "POSITION_CLOSED", "EXPIRED"}:
             self._schedule_market_followup(fresh, now)
             return
         open_position = self._open_position(fresh["mint"], fresh["pool"])

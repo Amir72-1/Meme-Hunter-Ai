@@ -26,6 +26,8 @@ RPC_QUALIFICATION_READS = 11
 RPC_POST_ENTRY_RESERVE = 3
 GECKO_SOL_USD_READS = 1
 SOL_USD_URL = "https://api.geckoterminal.com/api/v2/simple/networks/solana/token_price/" + WSOL_MINT
+TRADES_URL_PREFIX = "https://api.geckoterminal.com/api/v2/networks/solana/pools/"
+TRADES_URL_SUFFIX = "/trades"
 SYSTEM_PROGRAM = "11111111111111111111111111111111"
 QUALIFY_RPC_KINDS = frozenset(
     {"security", "holders", "pool", "token_accounts", "owners", "fees", "vaults", "priority", "rent"}
@@ -141,6 +143,74 @@ def dangerous_extension_names(decoded: dict[str, Any]) -> list[str]:
     names = decoded.get("extension_names") if isinstance(decoded.get("extension_names"), list) else []
     blocked = TRADING_CONTROL_EXTENSIONS | SEIZURE_EXTENSIONS
     return sorted(str(name) for name in names if name in blocked)
+
+
+def trades_endpoint(pool: str) -> str:
+    return f"{TRADES_URL_PREFIX}{pool}{TRADES_URL_SUFFIX}"
+
+
+def trades_endpoint_permitted(endpoint: str) -> bool:
+    if not endpoint.startswith(TRADES_URL_PREFIX) or not endpoint.endswith(TRADES_URL_SUFFIX):
+        return False
+    pool = endpoint[len(TRADES_URL_PREFIX) : -len(TRADES_URL_SUFFIX)]
+    return "/" not in pool and "?" not in pool and bool(pool)
+
+
+def campaign_trade_from_body(body: dict[str, Any], *, pool: str, mint: str, retrieved_at: str) -> dict[str, Any]:
+    """Use one trade's own price and block_timestamp. Retrieval time is not a market time."""
+
+    from app.services.geckoterminal_trades import TradeInspectError, parse_block_timestamp, select_token_usd_price
+
+    data = body.get("data") if isinstance(body, dict) else None
+    items = [row for row in data if isinstance(row, dict)] if isinstance(data, list) else []
+    if not items:
+        return {"accepted": False, "reason": "EMPTY_TRADES", "liquidity_from_trade": False, "executable_fill": False}
+    item = items[0]
+    relationships = item.get("relationships") if isinstance(item.get("relationships"), dict) else {}
+    pool_rel = relationships.get("pool") if isinstance(relationships.get("pool"), dict) else {}
+    pool_data = pool_rel.get("data") if isinstance(pool_rel.get("data"), dict) else {}
+    reported = str(pool_data.get("id") or "")
+    if reported:
+        reported_pool = reported.split("_", 1)[1] if reported.startswith("solana_") else reported
+        if reported_pool != pool:
+            return {"accepted": False, "reason": "WRONG_POOL", "liquidity_from_trade": False, "executable_fill": False}
+    attributes = item.get("attributes") if isinstance(item.get("attributes"), dict) else {}
+    if attributes.get("is_anomalous") is True:
+        return {"accepted": False, "reason": "ANOMALOUS_TRADE", "liquidity_from_trade": False, "executable_fill": False}
+    trade_id = item.get("id") if isinstance(item.get("id"), str) and item.get("id") else None
+    if trade_id is None:
+        return {"accepted": False, "reason": "MISSING_TRADE_IDENTITY", "liquidity_from_trade": False, "executable_fill": False}
+    try:
+        price, field = select_token_usd_price(attributes, mint)
+    except TradeInspectError as exc:
+        return {"accepted": False, "reason": exc.reason, "liquidity_from_trade": False, "executable_fill": False}
+    counterparty = attributes.get("from_token_address") if attributes.get("to_token_address") == mint else attributes.get("to_token_address")
+    if counterparty != WSOL_MINT:
+        return {"accepted": False, "reason": "WRONG_QUOTE", "liquidity_from_trade": False, "executable_fill": False}
+    stamp = parse_block_timestamp(attributes.get("block_timestamp"))
+    retrieved = parse_block_timestamp(retrieved_at)
+    if stamp is None or retrieved is None:
+        return {"accepted": False, "reason": "MISSING_TIMESTAMP", "liquidity_from_trade": False, "executable_fill": False}
+    age = (retrieved - stamp).total_seconds()
+    if age < 0:
+        return {"accepted": False, "reason": "FUTURE_TIMESTAMP", "liquidity_from_trade": False, "executable_fill": False}
+    if age > FRESHNESS_SECONDS:
+        return {"accepted": False, "reason": "STALE_TRADE", "liquidity_from_trade": False, "executable_fill": False}
+    return {
+        "accepted": True,
+        "reason": None,
+        "price_usd": format(price, "f"),
+        "price_field": field,
+        "provider_observed_at": stamp.isoformat(),
+        "trade_id": trade_id,
+        "tx_hash": attributes.get("tx_hash"),
+        "pool": pool,
+        "mint": mint,
+        "quote_mint": WSOL_MINT,
+        "age_seconds": age,
+        "liquidity_from_trade": False,
+        "executable_fill": False,
+    }
 
 
 def qualification_plan() -> dict[str, Any]:

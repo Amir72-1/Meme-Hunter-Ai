@@ -38,13 +38,14 @@ def main(argv: list[str] | None = None) -> None:
     parser.add_argument("--confirm-launch", action="store_true")
     parser.add_argument("--phrase", default="")
     parser.add_argument("--manifest-hash", default="")
+    parser.add_argument("--campaign", default="")
     parser.add_argument("--database", default="")
     parser.add_argument("--ledger", default="")
     parser.add_argument("--deadline", default="")
     args = parser.parse_args(argv)
     try:
         if args.preflight:
-            print(json.dumps(preflight_stage49b(), indent=2, default=str))
+            print(json.dumps(preflight_stage49b(args.manifest_hash or None, args.campaign or None), indent=2, default=str))
             return
         if args.authorize:
             if not args.ledger or not args.manifest_hash or not args.deadline or not args.database:

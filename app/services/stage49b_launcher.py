@@ -122,6 +122,7 @@ def final_stage49b1_manifest() -> dict[str, Any]:
         "preserves_sha256": [
             final_stage49b_manifest()["manifest_sha256"],
             "df62b18abf98a2e75ec4e949e9b07e804cd712a14acafdc245f3571b22d437ad",
+            "a7f934571905bcfadfb01299b6bfc730acbefca71923c79e0671f101539af5f2",
         ],
         "replaces_prior_manifests": False,
         "activated": False,
@@ -163,15 +164,38 @@ def final_stage49b1_manifest() -> dict[str, Any]:
             "gecko_sol_usd_reads": 1,
             "batched_method": "getMultipleAccounts",
         },
+        "permitted_gecko_endpoints": {
+            "discovery": "https://api.geckoterminal.com/api/v2/networks/solana/new_pools",
+            "trades": "https://api.geckoterminal.com/api/v2/networks/solana/pools/{pool}/trades",
+            "sol_usd": "https://api.geckoterminal.com/api/v2/simple/networks/solana/token_price/So11111111111111111111111111111111111111112",
+        },
+        "request_allocation": {
+            "gecko_discovery_pool_snapshots": 12,
+            "gecko_trade_observations_full_hold": 242,
+            "gecko_liquidity_refreshes": 0,
+            "gecko_sol_usd": 1,
+            "gecko_unallocated": 3,
+            "gecko_total": 258,
+            "trade_reads_replace_pool_snapshot_monitors": True,
+            "liquidity_verified_by_rpc_vaults_and_discovery_reserve": True,
+            "solana_rpc_qualification": 11,
+            "solana_rpc_post_entry": 3,
+            "solana_rpc_unallocated": 15,
+            "solana_rpc_total": 29,
+            "news": 4,
+            "combined": 291,
+            "shortfall": None,
+        },
         "fully_investigated_candidates_supported": 1,
         "second_complete_assessment_supported": False,
         "database": "data/stage49b1_offline/prospective.db",
         "ledger": "data/stage49_offline/stage49b1_authorization.json",
         "commands": {
-            "preflight": "python -m tools.stage49b_launcher --preflight",
+            "preflight": "python -m tools.stage49b_launcher --preflight --campaign stage49b1",
             "authorization": "python -m tools.stage49b_launcher --authorize --phrase \"AUTHORIZE STAGE49B1 PROSPECTIVE PAPER\" --manifest-hash <stage49b1_manifest_sha256> --deadline <short-iso-deadline> --ledger data/stage49_offline/stage49b1_authorization.json --database data/stage49b1_offline/prospective.db",
             "launch": "python -m tools.stage49b_launcher --launch --confirm-launch --phrase \"AUTHORIZE STAGE49B1 PROSPECTIVE PAPER\" --manifest-hash <stage49b1_manifest_sha256> --ledger data/stage49_offline/stage49b1_authorization.json --database data/stage49b1_offline/prospective.db",
             "status": "python -m tools.stage49b_launcher --status --database data/stage49b1_offline/prospective.db",
+            "report": "python -m tools.stage49b_launcher --report --database data/stage49b1_offline/prospective.db",
         },
     }
     payload["manifest_sha256"] = _sha({key: value for key, value in payload.items() if key != "manifest_sha256"})
@@ -200,11 +224,19 @@ def evidence_preservation() -> dict[str, Any]:
     return {"present": True, "reset": False, "reauthorized": False, "campaigns": summary}
 
 
-def preflight_stage49b(manifest_hash: str | None = None) -> dict[str, Any]:
-    manifest = final_stage49b_manifest()
+def preflight_stage49b(manifest_hash: str | None = None, campaign: str | None = None) -> dict[str, Any]:
+    stage49b1 = final_stage49b1_manifest()
+    stage49b = final_stage49b_manifest()
+    if campaign == "stage49b1" or manifest_hash == stage49b1["manifest_sha256"]:
+        manifest = stage49b1
+    elif campaign in {None, "", "stage49b"} or manifest_hash == stage49b["manifest_sha256"]:
+        manifest = stage49b
+    else:
+        raise RuntimeError("MANIFEST_HASH_MISMATCH")
     if manifest_hash is not None and manifest_hash != manifest["manifest_sha256"]:
         raise RuntimeError("MANIFEST_HASH_MISMATCH")
     return {
+        "campaign_id": manifest.get("campaign_id"),
         "manifest_sha256": manifest["manifest_sha256"],
         "activated": False,
         "mode": manifest["mode"],
@@ -212,12 +244,17 @@ def preflight_stage49b(manifest_hash: str | None = None) -> dict[str, Any]:
         "wallet_connected": False,
         "budgets": manifest["budgets"],
         "deadline_seconds": manifest["duration_seconds"],
+        "database": manifest.get("database"),
+        "ledger": manifest.get("ledger"),
+        "gecko_pacing": manifest.get("gecko_pacing"),
+        "request_allocation": manifest.get("request_allocation"),
+        "permitted_gecko_endpoints": manifest.get("permitted_gecko_endpoints"),
         "provider_requests_sent": 0,
         "genuine_launch": False,
         "evidence": evidence_preservation(),
         "published_provider_limits": published_provider_limits(),
         "gecko_cache_seconds": 60,
-        "minimum_provider_spacing_seconds": 10,
+        "minimum_provider_spacing_seconds": 12,
     }
 
 
@@ -236,8 +273,13 @@ def authorize_stage49b(
 ) -> dict[str, Any]:
     """Record authorization only. This does not launch and does not send."""
 
-    manifest = final_stage49b_manifest()
-    if phrase != AUTHORIZATION_PHRASE or manifest_hash != manifest["manifest_sha256"]:
+    stage49b = final_stage49b_manifest()
+    stage49b1 = final_stage49b1_manifest()
+    if phrase == STAGE49B1_PHRASE and manifest_hash == stage49b1["manifest_sha256"]:
+        manifest = stage49b1
+    elif phrase == AUTHORIZATION_PHRASE and manifest_hash == stage49b["manifest_sha256"]:
+        manifest = stage49b
+    else:
         raise RuntimeError("PILOT_NOT_AUTHORIZED")
     if manifest["activated"] is not False or manifest["mode"] != "PAPER_ONLY":
         raise RuntimeError("PILOT_NOT_ACTIVATED")
