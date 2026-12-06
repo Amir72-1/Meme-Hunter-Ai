@@ -113,8 +113,19 @@ def test_helius_manifest_is_inactive_and_leaves_the_public_proposal_unchanged(tm
     )
     assert record["state"] == "AUTHORIZED_NOT_LAUNCHED"
     assert not (tmp_path / "not-created.db").exists()
-    assert not Path("data/stage49b2h_offline/prospective.db").exists()
-    assert not Path("data/stage49_offline/stage49b2h_authorization.json").exists()
+    completed = Path("data/stage49b2h_offline/prospective.db")
+    if completed.is_file():
+        historical = sqlite3.connect(f"{completed.resolve().as_uri()}?mode=ro", uri=True)
+        historical.row_factory = sqlite3.Row
+        stored = historical.execute("SELECT state, stop_reason FROM campaign").fetchone()
+        historical.close()
+        assert stored["state"] == "EXPIRED"
+        assert stored["stop_reason"] == "deadline"
+    ledger_path = Path("data/stage49_offline/stage49b2h_authorization.json")
+    if ledger_path.is_file():
+        historical_ledger = json.loads(ledger_path.read_text(encoding="utf-8"))
+        assert historical_ledger.get("state") == "PAPER_LAUNCHED"
+        assert historical_ledger.get("activated") is False
 
 
 def test_helius_origin_is_permitted_without_a_key_in_the_spec(monkeypatch) -> None:
@@ -411,6 +422,27 @@ def test_three_helius_packages_fit_and_the_fourth_does_not_spend_the_exit_reserv
                 ),
             )
         for _ in range(3):
+            runner._rank_and_qualify(START)
+            pending = runner.connection.execute(
+                "SELECT * FROM jobs WHERE kind = 'pool_route' AND status = 'SCHEDULED'"
+            ).fetchone()
+            assert pending is not None
+            evidence = json.loads(
+                runner.connection.execute(
+                    "SELECT evidence_json FROM candidates WHERE id = ?",
+                    (pending["candidate_id"],),
+                ).fetchone()[0]
+            )
+            evidence["pool_route"] = {"supported": True, "protocol": "pumpswap", "decoder": "inspect_pumpswap_pool_layout"}
+            evidence["pool_supported"] = True
+            runner.connection.execute(
+                "UPDATE candidates SET evidence_json = ? WHERE id = ?",
+                (json.dumps(evidence), pending["candidate_id"]),
+            )
+            runner.connection.execute(
+                "UPDATE jobs SET status = 'COMPLETED' WHERE job_key = ?",
+                (pending["job_key"],),
+            )
             runner._rank_and_qualify(START)
             active = [
                 row

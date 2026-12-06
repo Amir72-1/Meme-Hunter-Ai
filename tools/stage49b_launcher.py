@@ -12,12 +12,14 @@ from app.services.stage49b_launcher import (
     STAGE49B1_PHRASE,
     STAGE49B2_PHRASE,
     STAGE49B2H_PHRASE,
+    STAGE49B3_PHRASE,
     authorization_ledger_path,
     authorize_stage49b,
     emergency_stop_stage49b,
     final_stage49b1_manifest,
     final_stage49b2_manifest,
     final_stage49b2h_manifest,
+    final_stage49b3_manifest,
     final_stage49b_manifest,
     launch_operator_campaign,
     logs_stage49b,
@@ -64,9 +66,11 @@ def main(argv: list[str] | None = None) -> None:
             print(json.dumps({"authorized": True, "launched": False, "ledger": record}, indent=2))
             return
         if args.launch:
-            if not args.confirm_launch or args.phrase not in {AUTHORIZATION_PHRASE, STAGE49B1_PHRASE, STAGE49B2_PHRASE, STAGE49B2H_PHRASE} or not args.manifest_hash:
+            if not args.confirm_launch or args.phrase not in {AUTHORIZATION_PHRASE, STAGE49B1_PHRASE, STAGE49B2_PHRASE, STAGE49B2H_PHRASE, STAGE49B3_PHRASE} or not args.manifest_hash:
                 raise SystemExit("LAUNCH_NOT_CONFIRMED")
-            if args.phrase == STAGE49B2H_PHRASE:
+            if args.phrase == STAGE49B3_PHRASE:
+                expected = final_stage49b3_manifest()
+            elif args.phrase == STAGE49B2H_PHRASE:
                 expected = final_stage49b2h_manifest()
             elif args.phrase == STAGE49B2_PHRASE:
                 expected = final_stage49b2_manifest()

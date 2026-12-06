@@ -107,10 +107,10 @@ def test_realistic_responses_qualify_enter_and_exit_while_a_weak_candidate_waits
     assert "qualification" not in weak_evidence
     assert bad["state"] == "REJECTED"
     assert bad["rationale"] == "MINT_AUTHORITY_PRESENT"
-    assert budgets["gecko"]["consumed"] == 22
-    assert budgets["solana_rpc"]["consumed"] == 18
+    assert budgets["gecko"]["consumed"] == 27
+    assert budgets["solana_rpc"]["consumed"] == 23
     assert budgets["news_rss"]["consumed"] == 4
-    assert sum(int(row["consumed"]) for row in budgets.values()) == 44
+    assert sum(int(row["consumed"]) for row in budgets.values()) == 54
     assert sum(1 for spec in transport.specs if str(spec.get("endpoint") or "").endswith("/trades")) >= 1
     assert budgets["solana_rpc"]["qualification_reserved"] == 0
     assert position["status"] == "CLOSED"
@@ -119,7 +119,7 @@ def test_realistic_responses_qualify_enter_and_exit_while_a_weak_candidate_waits
     assert len(calls) == budgets["gecko"]["consumed"] + budgets["solana_rpc"]["consumed"] + budgets["news_rss"]["consumed"]
     methods = [spec.get("rpc_method") for spec in transport.specs if spec.get("provider") == "solana_rpc"]
     assert methods.count("getMultipleAccounts") >= 4
-    assert methods.count("getBlockTime") == 3
+    assert methods.count("getBlockTime") == 5
     assert "getAccountInfo" in methods
     assert "getTokenLargestAccounts" in methods
     assert "getRecentPrioritizationFees" in methods
@@ -167,6 +167,8 @@ class QualificationHttp:
                 return _rpc(_account(TOKEN_PROGRAM, _mint(present=True)))
             if target == GOOD_POOL:
                 return _rpc(_account(PUMPSWAP_PROGRAM, encode_pumpswap_pool(base_mint=GOOD_MINT, quote_mint=WSOL_MINT, base_vault=BASE_VAULT, quote_vault=QUOTE_VAULT, creator=WALLET)))
+            if target == BAD_POOL:
+                return _rpc(_account(PUMPSWAP_PROGRAM, encode_pumpswap_pool(base_mint=BAD_MINT, quote_mint=WSOL_MINT, base_vault=BASE_VAULT, quote_vault=QUOTE_VAULT, creator=WALLET)))
             return _rpc(_account(TOKEN_PROGRAM, _mint()))
         if method == "getTokenLargestAccounts":
             return _rpc_value([{"address": HOLDER, "amount": "20000", "decimals": 6}])

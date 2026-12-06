@@ -7,6 +7,7 @@ from datetime import datetime, timezone
 from decimal import Decimal
 from typing import Any
 
+from app.services.pumpswap_fee_config import PUMP_BONDING_CURVE_PROGRAM
 from app.services.pumpswap_feeconfig_layout import (
     PUMP_FEE_PROGRAM_ID,
     decode_fee_config,
@@ -14,7 +15,8 @@ from app.services.pumpswap_feeconfig_layout import (
     pump_bonding_fee_config_pda,
 )
 from app.services.pumpswap_liquidity import PUMPSWAP_PROGRAM, SPL_TOKEN_ACCOUNT_SIZE
-from app.services.pumpswap_pool_layout import inspect_pumpswap_pool_layout
+from app.services.pumpswap_pool_layout import inspect_pumpswap_pool_layout, pool_account_bytes
+from app.services.token_account_ownership import AMM_PROGRAM_IDS, PROTOCOL_PROGRAM_IDS
 from app.services.pumpswap_sdk_reference import WSOL_MINT
 from app.services.solana_pda import b58encode
 from app.services.stage47_continuous_agent import SEIZURE_EXTENSIONS, TRADING_CONTROL_EXTENSIONS, UNKNOWN
@@ -275,10 +277,12 @@ def qualification_plan() -> dict[str, Any]:
         "second_unbatched_assessment_fits": False,
         "batched_reads": BATCHED_EQUIVALENT,
         "fee_accounts": [amm, bonding],
+        "pool_owner_before_package": True,
+        "supported_pool_decoder": "inspect_pumpswap_pool_layout",
         "steps": [
+            "pool_route",
             "security",
             "holders",
-            "pool",
             "token_accounts",
             "owners",
             "fees",
@@ -316,6 +320,7 @@ def discovered_pools_from_body(body: dict[str, Any], retrieved_at: str) -> list[
                 "buyers": m5.get("buyers") if isinstance(m5.get("buyers"), int) else None,
                 "provider_observed_at": _text(attributes.get("pool_updated_at")),
                 "pool_created_at": _text(attributes.get("pool_created_at")),
+                "discovery_dex": None if record.get("dex") in (None, "", UNKNOWN) else record.get("dex"),
                 "retrieved_at": retrieved_at,
             }
         )
@@ -538,7 +543,70 @@ def liquidity_timestamps_compatible(evidence: dict[str, Any], now: Any) -> bool 
     return True
 
 
+def classify_pool_owner(account: dict[str, Any] | None) -> dict[str, Any]:
+    """Read the account owner. A discovery DEX name is not an owner."""
+
+    if not isinstance(account, dict):
+        return {
+            "supported": False,
+            "reason": "MISSING_ACCOUNT",
+            "protocol": None,
+            "owner": None,
+            "data_len": None,
+            "decoder": None,
+            "owner_verified": False,
+        }
+    owner = str(account.get("owner") or "")
+    raw = pool_account_bytes(account)
+    data_len = None if raw is None else len(raw)
+    if owner == PUMPSWAP_PROGRAM:
+        return {
+            "supported": True,
+            "reason": None,
+            "protocol": "pumpswap",
+            "owner": owner,
+            "data_len": data_len,
+            "decoder": "inspect_pumpswap_pool_layout",
+            "owner_verified": True,
+        }
+    if owner == PUMP_BONDING_CURVE_PROGRAM:
+        protocol = "pump_fun_bonding_curve"
+    elif owner in AMM_PROGRAM_IDS:
+        protocol = str(AMM_PROGRAM_IDS[owner])
+    elif owner in PROTOCOL_PROGRAM_IDS:
+        protocol = str(PROTOCOL_PROGRAM_IDS[owner])
+    else:
+        protocol = "unknown"
+    return {
+        "supported": False,
+        "reason": "UNSUPPORTED_POOL_PROGRAM",
+        "protocol": protocol,
+        "owner": owner,
+        "data_len": data_len,
+        "decoder": None,
+        "owner_verified": bool(owner),
+    }
+
+
 def pool_liquidity(account: dict[str, Any] | None, *, pool: str, mint: str, provider_reserve: Any, sol_usd: Any, retrieved_at: Any, provider_time: Any) -> dict[str, Any]:
+    route = classify_pool_owner(account)
+    if route["supported"] is not True:
+        return {
+            "supported": False,
+            "reason": route["reason"],
+            "protocol": route["protocol"],
+            "owner": route["owner"],
+            "data_len": route["data_len"],
+            "decoder": None,
+            "base_vault": None,
+            "quote_vault": None,
+            "base_mint_matches": False,
+            "quote_mint_is_wsol": False,
+            "extra_undocumented_bytes": 0,
+            "timestamps_compatible": None,
+            "provider_reserve_usd": provider_reserve,
+            "sol_usd": sol_usd,
+        }
     inspection = inspect_pumpswap_pool_layout(account, pool)
     identity = inspection.documented_identity
     base_vault = None if identity is None else identity.pool_base_token_account
@@ -554,6 +622,10 @@ def pool_liquidity(account: dict[str, Any] | None, *, pool: str, mint: str, prov
     return {
         "supported": inspection.reject_reason is None,
         "reason": inspection.reject_reason,
+        "protocol": "pumpswap",
+        "owner": route["owner"],
+        "data_len": route["data_len"],
+        "decoder": "inspect_pumpswap_pool_layout",
         "base_vault": base_vault,
         "quote_vault": quote_vault,
         "base_mint_matches": base_mint == mint,

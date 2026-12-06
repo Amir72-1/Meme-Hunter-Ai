@@ -89,6 +89,15 @@ class RecoveryHttp(QualificationHttp):
             if self.discoveries == 2:
                 return {"status": 200, "headers": {}, "body": {"data": [_pool_row(BAD_MINT, BAD_POOL, "BAD", 1, 20000, activity=True, when=self.now)], "included": _included(BAD_MINT, BAD_POOL, "BAD")}}
             return {"status": 200, "headers": {}, "body": {"data": []}}
+        if spec.get("rpc_method") == "getAccountInfo":
+            params = spec.get("params") if isinstance(spec.get("params"), list) else []
+            if params and params[0] == RATE_POOL:
+                self.specs.append(spec)
+                from app.services.pumpswap_liquidity import PUMPSWAP_PROGRAM, encode_pumpswap_pool
+                from app.services.pumpswap_sdk_reference import WSOL_MINT
+                from tests.test_stage49b1_qualification import BASE_VAULT, QUOTE_VAULT, WALLET, _account, _rpc
+
+                return _rpc(_account(PUMPSWAP_PROGRAM, encode_pumpswap_pool(base_mint=RATE_MINT, quote_mint=WSOL_MINT, base_vault=BASE_VAULT, quote_vault=QUOTE_VAULT, creator=WALLET)))
         if spec.get("rpc_method") == "getTokenLargestAccounts":
             params = spec.get("params") if isinstance(spec.get("params"), list) else []
             target = params[0] if params else ""
@@ -286,6 +295,15 @@ class CooldownHttp(QualificationHttp):
             if self.discoveries == 1:
                 return {"status": 200, "headers": {}, "body": {"data": [_pool_row(RATE_MINT, RATE_POOL, "RATE", 1, 500000, activity=True, when=self.now)], "included": included}}
             return {"status": 200, "headers": {}, "body": {"data": []}}
+        if spec.get("rpc_method") == "getAccountInfo":
+            params = spec.get("params") if isinstance(spec.get("params"), list) else []
+            if params and params[0] == RATE_POOL:
+                self.specs.append(spec)
+                from app.services.pumpswap_liquidity import PUMPSWAP_PROGRAM, encode_pumpswap_pool
+                from app.services.pumpswap_sdk_reference import WSOL_MINT
+                from tests.test_stage49b1_qualification import BASE_VAULT, QUOTE_VAULT, WALLET, _account, _rpc
+
+                return _rpc(_account(PUMPSWAP_PROGRAM, encode_pumpswap_pool(base_mint=RATE_MINT, quote_mint=WSOL_MINT, base_vault=BASE_VAULT, quote_vault=QUOTE_VAULT, creator=WALLET)))
         if spec.get("rpc_method") == "getTokenLargestAccounts":
             self.holder_failures += 1
             self.specs.append(spec)
@@ -396,11 +414,18 @@ def test_no_eligible_candidate_does_not_reserve_qualification(tmp_path: Path) ->
     connection.row_factory = sqlite3.Row
     orders = connection.execute("SELECT COUNT(*) FROM orders").fetchone()[0]
     reserved = connection.execute("SELECT SUM(qualification_reserved) FROM budgets").fetchone()[0]
-    state = connection.execute("SELECT state FROM candidates WHERE mint = ?", (WEAK_MINT,)).fetchone()
+    row = connection.execute("SELECT state, rationale, evidence_json FROM candidates WHERE mint = ?", (WEAK_MINT,)).fetchone()
+    monitors = connection.execute(
+        "SELECT COUNT(*) FROM jobs WHERE kind = 'monitor' AND mint = ? AND dispatch_state = 'DISPATCHED'",
+        (WEAK_MINT,),
+    ).fetchone()[0]
     connection.close()
     assert orders == 0
     assert reserved == 0
-    assert state["state"] == "INSUFFICIENT_DATA"
+    assert row["state"] == "INSUFFICIENT_DATA"
+    assert row["rationale"] == "unqualified candidate has no further scheduled checks"
+    assert "qualification" not in json.loads(row["evidence_json"])
+    assert monitors == 1
 
 
 def test_due_discovery_runs_before_an_ordinary_monitor(tmp_path: Path) -> None:
