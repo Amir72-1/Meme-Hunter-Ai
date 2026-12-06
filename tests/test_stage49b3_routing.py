@@ -63,6 +63,8 @@ def test_bonding_curve_owner_is_unsupported_and_the_decoder_still_rejects_it() -
     assert route["owner"] == PUMP_BONDING_CURVE_PROGRAM
     assert route["data_len"] == 206
     assert route["decoder"] is None
+    assert parsed["supported"] is False
+    assert parsed["reason"] == "UNSUPPORTED_BONDING_CURVE_LAYOUT"
     assert parsed["decoder"] is None
     assert "fee_bps" not in parsed
     assert inspection.reject_reason == "WRONG_PROGRAM"
@@ -201,7 +203,7 @@ def test_launcher_classifies_unsupported_pools_before_a_qualification_package(tm
     connection.close()
     assert campaign["orders_enabled"] == 0
     assert campaign["wallet_connected"] == 0
-    assert bond["rationale"] == "UNSUPPORTED_POOL_PROGRAM"
+    assert bond["rationale"] == "UNSUPPORTED_BONDING_CURVE_LAYOUT"
     assert bond_evidence["pool_route"]["protocol"] == "pump_fun_bonding_curve"
     assert bond_evidence["pool_route"]["owner"] == PUMP_BONDING_CURVE_PROGRAM
     assert bond_evidence["pool_route"]["data_len"] == 206
@@ -239,11 +241,20 @@ def test_stored_wrong_program_accounts_classify_as_bonding_curves() -> None:
             body = json.loads(row["body_json"])
             account = body["result"]["value"]
             parsed = pool_liquidity(account, pool=pool, mint=mint, provider_reserve=None, sol_usd=None, retrieved_at=None, provider_time=None)
-            assert parsed["reason"] == "UNSUPPORTED_POOL_PROGRAM"
+            assert parsed["supported"] is True
+            assert parsed["reason"] is None
             assert parsed["protocol"] == "pump_fun_bonding_curve"
             assert parsed["owner"] == PUMP_BONDING_CURVE_PROGRAM
             assert parsed["data_len"] == 206
-            assert parsed["decoder"] is None
+            assert parsed["decoder"] == "inspect_pump_bonding_curve"
+            assert parsed["quote_currency"] == "SOL"
+            assert parsed["base_mint_matches"] is True
+            assert parsed["virtual_reserves_are_withdrawable"] is False
+            curve = parsed["bonding_curve"]
+            assert curve["account_length"] == 206
+            assert curve["complete"] is False
+            assert curve["quote_mint"] == "11111111111111111111111111111111"
+            assert curve["real_quote_reserves"] < curve["virtual_quote_reserves"]
             assert inspect_pumpswap_pool_layout(account, pool).reject_reason == "WRONG_PROGRAM"
             candidate = connection.execute("SELECT symbol FROM candidates WHERE mint = ? AND pool = ?", (mint, pool)).fetchone()
             assert candidate["symbol"] == symbol

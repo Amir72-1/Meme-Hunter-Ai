@@ -7,6 +7,8 @@ from datetime import datetime, timezone
 from decimal import Decimal
 from typing import Any
 
+from app.services.pump_bonding_curve import DECODER as BONDING_CURVE_DECODER
+from app.services.pump_bonding_curve import decode_bonding_curve
 from app.services.pumpswap_fee_config import PUMP_BONDING_CURVE_PROGRAM
 from app.services.pumpswap_feeconfig_layout import (
     PUMP_FEE_PROGRAM_ID,
@@ -279,6 +281,7 @@ def qualification_plan() -> dict[str, Any]:
         "fee_accounts": [amm, bonding],
         "pool_owner_before_package": True,
         "supported_pool_decoder": "inspect_pumpswap_pool_layout",
+        "supported_bonding_curve_decoder": BONDING_CURVE_DECODER,
         "steps": [
             "pool_route",
             "security",
@@ -588,8 +591,46 @@ def classify_pool_owner(account: dict[str, Any] | None) -> dict[str, Any]:
     }
 
 
+def _bonding_curve_liquidity(
+    account: dict[str, Any] | None,
+    route: dict[str, Any],
+    *,
+    pool: str,
+    mint: str,
+    provider_reserve: Any,
+    sol_usd: Any,
+    retrieved_at: Any,
+    provider_time: Any,
+) -> dict[str, Any]:
+    decoded = decode_bonding_curve(account, pool=pool, mint=mint)
+    fields = decoded["fields"] if isinstance(decoded.get("fields"), dict) else {}
+    fresh = freshness_decision(provider_time, retrieved_at)
+    timestamps_compatible = None if fresh["provider_observed_at"] is None else fresh["executable"] is True
+    return {
+        "supported": decoded["supported"] is True,
+        "reason": decoded["reason"],
+        "protocol": "pump_fun_bonding_curve",
+        "owner": route["owner"],
+        "data_len": decoded["data_len"],
+        "decoder": decoded["decoder"],
+        "base_vault": None,
+        "quote_vault": None,
+        "base_mint_matches": fields.get("derived_bonding_curve") == pool,
+        "quote_mint_is_wsol": decoded.get("quote_currency") == "SOL",
+        "quote_currency": decoded.get("quote_currency"),
+        "bonding_curve": fields,
+        "virtual_reserves_are_withdrawable": False,
+        "extra_undocumented_bytes": fields.get("undocumented_trailing_bytes", 0) if decoded["decoder"] else 0,
+        "timestamps_compatible": timestamps_compatible,
+        "provider_reserve_usd": provider_reserve,
+        "sol_usd": sol_usd,
+    }
+
+
 def pool_liquidity(account: dict[str, Any] | None, *, pool: str, mint: str, provider_reserve: Any, sol_usd: Any, retrieved_at: Any, provider_time: Any) -> dict[str, Any]:
     route = classify_pool_owner(account)
+    if route["protocol"] == "pump_fun_bonding_curve":
+        return _bonding_curve_liquidity(account, route, pool=pool, mint=mint, provider_reserve=provider_reserve, sol_usd=sol_usd, retrieved_at=retrieved_at, provider_time=provider_time)
     if route["supported"] is not True:
         return {
             "supported": False,
@@ -637,7 +678,40 @@ def pool_liquidity(account: dict[str, Any] | None, *, pool: str, mint: str, prov
     }
 
 
+def _bonding_curve_liquidity_snapshot(evidence: dict[str, Any], vaults: list[dict[str, Any]]) -> dict[str, Any]:
+    """Value withdrawable quote reserves. Virtual reserves are not liquidity."""
+
+    curve = evidence.get("bonding_curve") if isinstance(evidence.get("bonding_curve"), dict) else {}
+    base = next((row for row in vaults if row.get("role") == "base"), None)
+    sol = _decimal(evidence.get("sol_usd"))
+    real_quote = _decimal(curve.get("real_quote_reserves"))
+    real_token = curve.get("real_token_reserves")
+    vault_usd = None if sol is None or real_quote is None else real_quote / Decimal("1000000000") * sol
+    base_amount = None if not isinstance(base, dict) else base.get("amount")
+    base_matches = str(base_amount) == str(real_token) if real_token is not None and base_amount is not None else False
+    lamports = curve.get("lamports")
+    lamports_cover = isinstance(lamports, int) and real_quote is not None and lamports >= int(real_quote)
+    provider = _decimal(evidence.get("provider_reserve_usd"))
+    return {
+        "pool_identity_verified": evidence.get("pool_supported") is True and evidence.get("base_mint_matches") is True,
+        "base_mint_verified": evidence.get("base_mint_matches") is True and base_matches,
+        "quote_mint_verified": evidence.get("quote_mint_is_wsol") is True,
+        "vault_addresses_verified": evidence.get("base_vault") not in (None, "") and base_matches and lamports_cover,
+        "decimals_verified": isinstance(evidence.get("decimals"), int),
+        "layout_applicable": evidence.get("pool_supported") is True,
+        "timestamps_compatible": evidence.get("timestamps_compatible"),
+        "reserve_valuation_supported": vault_usd is not None,
+        "provider_reserve_usd": None if provider is None else format(provider, "f"),
+        "vault_reserve_usd": None if vault_usd is None else format(vault_usd, "f"),
+        "provider_reserve_is_not_real_liquidity": True,
+        "virtual_reserves_are_withdrawable": False,
+        "real_quote_reserves": None if real_quote is None else str(int(real_quote)),
+    }
+
+
 def liquidity_snapshot(evidence: dict[str, Any], vaults: list[dict[str, Any]]) -> dict[str, Any]:
+    if evidence.get("protocol") == "pump_fun_bonding_curve":
+        return _bonding_curve_liquidity_snapshot(evidence, vaults)
     quote = next((row for row in vaults if row.get("role") == "quote"), None)
     sol = _decimal(evidence.get("sol_usd"))
     amount = _decimal(quote.get("amount") if isinstance(quote, dict) else None)

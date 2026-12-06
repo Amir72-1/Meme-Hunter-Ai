@@ -35,6 +35,7 @@ STAGE49B1_PHRASE = "AUTHORIZE STAGE49B1 PROSPECTIVE PAPER"
 STAGE49B2_PHRASE = "AUTHORIZE STAGE49B2 PROSPECTIVE PAPER"
 STAGE49B2H_PHRASE = "AUTHORIZE STAGE49B2H PROSPECTIVE PAPER"
 STAGE49B3_PHRASE = "AUTHORIZE STAGE49B3 PROSPECTIVE PAPER"
+STAGE49B4_PHRASE = "AUTHORIZE STAGE49B4 PROSPECTIVE PAPER"
 PROTECTED_DATABASES = {"meme_hunter.db", "prospective.db"}
 
 
@@ -425,6 +426,57 @@ def final_stage49b3_manifest() -> dict[str, Any]:
     return payload
 
 
+def final_stage49b4_manifest() -> dict[str, Any]:
+    """Inactive paper proposal. Bonding-curve support does not raise the request ceilings."""
+
+    previous = final_stage49b3_manifest()
+    payload: dict[str, Any] = {key: value for key, value in previous.items() if key != "manifest_sha256"}
+    payload.update(
+        {
+            "campaign_id": "stage49b4-prospective-paper",
+            "revision": "stage49b4-bonding-curve",
+            "preserves_completed_campaign": "data/stage49b2h_offline/prospective.db",
+            "preserves_helius_manifest": previous["campaign_id"],
+            "preserves_sha256": list(previous["preserves_sha256"]) + [previous["manifest_sha256"]],
+            "authorization_phrase": STAGE49B4_PHRASE,
+            "database": "data/stage49b4_offline/prospective.db",
+            "ledger": "data/stage49_offline/stage49b4_authorization.json",
+            "activated": False,
+            "increase_authorized": False,
+            "provider_requests_sent": 0,
+            "bonding_curve": {
+                "program_id": "6EF8rrecthR5Dkzon8Nwu78hRvfCKubJ14M5uBEwF6P",
+                "docs_commit": "e244b35ba70864c029411e81ed1bbd4dee4d2926",
+                "sdk": "@pump-fun/pump-sdk",
+                "sdk_version": "4.3.1",
+                "decoder": "inspect_pump_bonding_curve",
+                "current_account_length": 206,
+                "quote_execution": "SOL",
+                "usdc_valuation": "UNSUPPORTED_QUOTE_VALUATION",
+                "virtual_reserves_are_withdrawable": False,
+                "pumpswap_fees_used": False,
+                "fee_config_required": True,
+                "budget_increase": False,
+            },
+            "commands": {
+                "preflight": "python -m tools.stage49b_launcher --preflight --campaign stage49b4",
+                "authorization": "python -m tools.stage49b_launcher --authorize --phrase \"AUTHORIZE STAGE49B4 PROSPECTIVE PAPER\" --manifest-hash <stage49b4_manifest_sha256> --deadline <short-iso-deadline> --ledger data/stage49_offline/stage49b4_authorization.json --database data/stage49b4_offline/prospective.db",
+                "launch": "python -m tools.stage49b_launcher --launch --confirm-launch --phrase \"AUTHORIZE STAGE49B4 PROSPECTIVE PAPER\" --manifest-hash <stage49b4_manifest_sha256> --ledger data/stage49_offline/stage49b4_authorization.json --database data/stage49b4_offline/prospective.db",
+                "status": "python -m tools.stage49b_launcher --status --database data/stage49b4_offline/prospective.db",
+                "report": "python -m tools.stage49b_launcher --report --database data/stage49b4_offline/prospective.db",
+            },
+        }
+    )
+    payload["pool_routing"] = {
+        **payload["pool_routing"],
+        "bonding_curve_decoder": True,
+        "bonding_curve_program": "6EF8rrecthR5Dkzon8Nwu78hRvfCKubJ14M5uBEwF6P",
+        "pumpswap_fees_applied_to_other_programs": False,
+    }
+    payload["manifest_sha256"] = _sha({key: value for key, value in payload.items() if key != "manifest_sha256"})
+    return payload
+
+
 def evidence_preservation() -> dict[str, Any]:
     """Read the consumed evidence ledger. This does not reset or reauthorize it."""
 
@@ -448,12 +500,15 @@ def evidence_preservation() -> dict[str, Any]:
 
 
 def preflight_stage49b(manifest_hash: str | None = None, campaign: str | None = None) -> dict[str, Any]:
+    stage49b4 = final_stage49b4_manifest()
     stage49b3 = final_stage49b3_manifest()
     stage49b2h = final_stage49b2h_manifest()
     stage49b2 = final_stage49b2_manifest()
     stage49b1 = final_stage49b1_manifest()
     stage49b = final_stage49b_manifest()
-    if campaign == "stage49b3" or manifest_hash == stage49b3["manifest_sha256"]:
+    if campaign == "stage49b4" or manifest_hash == stage49b4["manifest_sha256"]:
+        manifest = stage49b4
+    elif campaign == "stage49b3" or manifest_hash == stage49b3["manifest_sha256"]:
         manifest = stage49b3
     elif campaign == "stage49b2h" or manifest_hash == stage49b2h["manifest_sha256"]:
         manifest = stage49b2h
@@ -509,8 +564,11 @@ def authorize_stage49b(
     stage49b1 = final_stage49b1_manifest()
     stage49b2 = final_stage49b2_manifest()
     stage49b2h = final_stage49b2h_manifest()
+    stage49b4 = final_stage49b4_manifest()
     stage49b3 = final_stage49b3_manifest()
-    if phrase == STAGE49B3_PHRASE and manifest_hash == stage49b3["manifest_sha256"]:
+    if phrase == STAGE49B4_PHRASE and manifest_hash == stage49b4["manifest_sha256"]:
+        manifest = stage49b4
+    elif phrase == STAGE49B3_PHRASE and manifest_hash == stage49b3["manifest_sha256"]:
         manifest = stage49b3
     elif phrase == STAGE49B2H_PHRASE and manifest_hash == stage49b2h["manifest_sha256"]:
         manifest = stage49b2h
@@ -747,9 +805,11 @@ def launch_operator_campaign(
 
     if confirm_launch is not True:
         raise RuntimeError("LAUNCH_NOT_CONFIRMED")
-    if phrase not in {AUTHORIZATION_PHRASE, STAGE49B1_PHRASE, STAGE49B2_PHRASE, STAGE49B2H_PHRASE, STAGE49B3_PHRASE}:
+    if phrase not in {AUTHORIZATION_PHRASE, STAGE49B1_PHRASE, STAGE49B2_PHRASE, STAGE49B2H_PHRASE, STAGE49B3_PHRASE, STAGE49B4_PHRASE}:
         raise RuntimeError("PILOT_NOT_AUTHORIZED")
-    if phrase == STAGE49B3_PHRASE:
+    if phrase == STAGE49B4_PHRASE:
+        manifest = final_stage49b4_manifest()
+    elif phrase == STAGE49B3_PHRASE:
         manifest = final_stage49b3_manifest()
     elif phrase == STAGE49B2H_PHRASE:
         manifest = final_stage49b2h_manifest()
@@ -765,7 +825,7 @@ def launch_operator_campaign(
         raise RuntimeError("PILOT_NOT_ACTIVATED")
     expected_budget = (
         {"gecko": 258, "solana_rpc": 60, "news_rss": 4, "social": 0, "combined": 322}
-        if phrase in {STAGE49B2H_PHRASE, STAGE49B3_PHRASE}
+        if phrase in {STAGE49B2H_PHRASE, STAGE49B3_PHRASE, STAGE49B4_PHRASE}
         else {"gecko": 258, "solana_rpc": 29, "news_rss": 4, "social": 0, "combined": 291}
     )
     if manifest["budgets"] != expected_budget:
@@ -806,7 +866,7 @@ def launch_operator_campaign(
         duration_seconds=int(manifest["duration_seconds"]),
         budgets={"gecko": 258, "solana_rpc": int(manifest["budgets"]["solana_rpc"]), "news_rss": 4},
         spacing_seconds=12,
-        campaign_id=str(manifest["campaign_id"]) if phrase in {STAGE49B1_PHRASE, STAGE49B2_PHRASE, STAGE49B2H_PHRASE, STAGE49B3_PHRASE} else "stage49a4-prospective-paper",
+        campaign_id=str(manifest["campaign_id"]) if phrase in {STAGE49B1_PHRASE, STAGE49B2_PHRASE, STAGE49B2H_PHRASE, STAGE49B3_PHRASE, STAGE49B4_PHRASE} else "stage49a4-prospective-paper",
         solana_rpc_endpoint=str(manifest.get("solana_rpc_endpoint") or SOLANA_RPC),
     )
     record["state"] = "PAPER_LAUNCHED"

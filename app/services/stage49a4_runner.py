@@ -1530,6 +1530,13 @@ class ProspectiveRunner:
         if len(open_rows) >= position_cap:
             self._set_state(candidate, "MONITORING", "open-position limit reached", decision, now)
             return
+        same_mint = self.connection.execute(
+            "SELECT 1 FROM positions WHERE mint = ? AND status != 'CLOSED'",
+            (candidate["mint"],),
+        ).fetchone()
+        if same_mint is not None:
+            self._set_state(candidate, "MONITORING", "duplicate mint already has a paper position", decision, now)
+            return
         exposure = sum((Decimal(row["cost_basis"]) for row in open_rows), Decimal("0"))
         if exposure + size > settings["max_total_exposure"] * Decimal("100"):
             self._set_state(candidate, "MONITORING", "portfolio exposure limit reached", decision, now)
@@ -1606,9 +1613,33 @@ class ProspectiveRunner:
         )
         self._set_state(candidate, "POSITION_OPEN", rationale, decision, now)
 
+    def _hold_unresolved_migration(self, candidate: sqlite3.Row, now: datetime, reason: str) -> None:
+        """Keep the paper position when the curve completes and the destination pool is unverified."""
+
+        position = self._open_position(candidate["mint"], candidate["pool"])
+        if position is None or position["status"] == "CLOSED":
+            return
+        self.connection.execute("UPDATE positions SET status = 'EXIT_PENDING' WHERE id = ?", (position["id"],))
+        evidence = self._evidence(candidate)
+        evidence["migration_unresolved"] = True
+        evidence["migration_reason"] = reason
+        self._save_evidence(candidate, evidence)
+        self._set_state(
+            candidate,
+            "EXIT_PENDING",
+            "migration destination liquidity is unresolved",
+            {"security_decision": "INSUFFICIENT_DATA", "cost_assessment": UNKNOWN},
+            now,
+        )
+
     def _manage_position(self, candidate: sqlite3.Row, payload: dict[str, Any], decision: dict[str, Any], now: datetime) -> None:
         position = self._open_position(candidate["mint"], candidate["pool"])
         if position is None:
+            return
+        evidence = self._evidence(candidate)
+        curve = evidence.get("bonding_curve") if isinstance(evidence.get("bonding_curve"), dict) else {}
+        if evidence.get("migration_unresolved") is True or curve.get("complete") is True:
+            self._hold_unresolved_migration(candidate, now, str(evidence.get("migration_reason") or "BONDING_CURVE_COMPLETE"))
             return
         price = _decimal(payload.get("price_usd"))
         reserve = _decimal(payload.get("reserve_usd"))
@@ -1809,12 +1840,73 @@ class ProspectiveRunner:
             )
         return True
 
+    def _record_bonding_curve_vaults(
+        self,
+        candidate: sqlite3.Row,
+        evidence: dict[str, Any],
+        qualification: dict[str, Any],
+        body: dict[str, Any],
+        payload: dict[str, Any],
+    ) -> str | None:
+        accounts = parse_multiple_accounts(body)
+        if len(accounts) != 2 or rpc_context_slot(body) is None:
+            return "VAULT_BALANCE_UNAVAILABLE"
+        base = token_account_fields(accounts[0])
+        if base.get("decoded") is not True:
+            return str(base.get("reason") or "VAULT_BALANCE_UNAVAILABLE")
+        if base.get("mint") != candidate["mint"] or base.get("owner") != candidate["pool"]:
+            return "BONDING_CURVE_VAULT_MISMATCH"
+        parsed = pool_liquidity(
+            accounts[1] if isinstance(accounts[1], dict) else None,
+            pool=str(candidate["pool"]),
+            mint=str(candidate["mint"]),
+            provider_reserve=self._latest_reserve(candidate),
+            sol_usd=evidence.get("sol_usd"),
+            retrieved_at=payload.get("retrieved_at"),
+            provider_time=None,
+        )
+        curve = parsed.get("bonding_curve") if isinstance(parsed.get("bonding_curve"), dict) else {}
+        if str(base.get("amount")) != str(curve.get("real_token_reserves")):
+            return "BONDING_CURVE_VAULT_MISMATCH"
+        lamports = curve.get("lamports")
+        real_quote = curve.get("real_quote_reserves")
+        if not isinstance(lamports, int) or not isinstance(real_quote, int) or lamports < real_quote:
+            return "INSUFFICIENT_REAL_LIQUIDITY"
+        evidence["bonding_curve"] = curve
+        evidence["vaults"] = [{**base, "role": "base"}]
+        self._store_vault_observation(evidence, body, payload.get("retrieved_at"))
+        if parsed.get("reason") in {"BONDING_CURVE_COMPLETE", "BONDING_CURVE_MIGRATED"}:
+            return str(parsed["reason"])
+        if parsed.get("supported") is not True:
+            return str(parsed.get("reason") or "BONDING_CURVE_RESERVES_UNUSABLE")
+        qualification["step"] = "vaults"
+        return None
+
     def _apply_liquidity_refresh(self, job: sqlite3.Row, payload: dict[str, Any], now: datetime) -> dict[str, Any]:
         candidate = self._candidate_for(job, payload)
         if candidate is None:
             return {"job_key": job["job_key"], "status": "IGNORED"}
         evidence = self._evidence(candidate)
         body = payload.get("raw_provider", {}).get("body") if isinstance(payload.get("raw_provider"), dict) else {}
+        if evidence.get("protocol") == "pump_fun_bonding_curve":
+            qualification = evidence.get("qualification") if isinstance(evidence.get("qualification"), dict) else {}
+            failure = self._record_bonding_curve_vaults(candidate, evidence, qualification, body, payload)
+            self._save_evidence(candidate, evidence)
+            if failure in {"BONDING_CURVE_COMPLETE", "BONDING_CURVE_MIGRATED"} and self._open_position(candidate["mint"], candidate["pool"]) is not None:
+                self._hold_unresolved_migration(candidate, now, failure)
+                return {"job_key": job["job_key"], "status": failure}
+            if failure is not None:
+                if self._open_position(candidate["mint"], candidate["pool"]) is not None:
+                    self._set_state(candidate, "EXIT_PENDING", "vault refresh did not decode", {"security_decision": UNKNOWN}, now)
+                return {"job_key": job["job_key"], "status": failure}
+            self.connection.execute(
+                """
+                INSERT OR IGNORE INTO jobs (job_key, kind, provider, priority, due_at, status, candidate_id, mint, pool)
+                VALUES (?, 'liquidity_time', 'solana_rpc', 14, ?, 'SCHEDULED', ?, ?, ?)
+                """,
+                (f"liquidity-time-{candidate['mint']}-{evidence['vault_slot']}-{_now_text(now)}", _now_text(now), candidate["id"], candidate["mint"], candidate["pool"]),
+            )
+            return {"job_key": job["job_key"], "status": "LIQUIDITY_SLOT_STORED", "slot": evidence.get("vault_slot")}
         rows = []
         for index, account in enumerate(parse_multiple_accounts(body)):
             fields = token_account_fields(account)
@@ -2377,7 +2469,7 @@ class ProspectiveRunner:
             return False
         evidence = self._evidence(candidate)
         route = evidence.get("pool_route") if isinstance(evidence.get("pool_route"), dict) else {}
-        if route.get("reason") == "UNSUPPORTED_POOL_PROGRAM":
+        if route.get("supported") is not True and route.get("reason"):
             return False
         qualification = evidence.get("qualification") if isinstance(evidence.get("qualification"), dict) else {}
         if qualification.get("status") in {"REJECTED", "INCOMPLETE", "UNSUPPORTED"}:
@@ -2405,7 +2497,7 @@ class ProspectiveRunner:
             route = evidence.get("pool_route") if isinstance(evidence.get("pool_route"), dict) else {}
             qualification = evidence.get("qualification") if isinstance(evidence.get("qualification"), dict) else {}
             rank = evidence.get("rank") if isinstance(evidence.get("rank"), dict) else {}
-            if route.get("reason") == "UNSUPPORTED_POOL_PROGRAM" or qualification.get("status") in {"REJECTED", "INCOMPLETE", "UNSUPPORTED"}:
+            if (route.get("supported") is not True and route.get("reason")) or qualification.get("status") in {"REJECTED", "INCOMPLETE", "UNSUPPORTED"}:
                 return
             if rank.get("qualifies_for_rpc") is True:
                 return
@@ -2533,7 +2625,7 @@ class ProspectiveRunner:
             "protocol": parsed.get("protocol"),
             "owner": parsed.get("owner"),
             "data_len": parsed.get("data_len"),
-            "decoder": None if parsed.get("reason") == "UNSUPPORTED_POOL_PROGRAM" else parsed.get("decoder"),
+            "decoder": None if parsed.get("supported") is not True else parsed.get("decoder"),
             "discovery_dex": evidence.get("discovery_dex"),
             "discovery_dex_is_proof": False,
         }
@@ -2543,15 +2635,31 @@ class ProspectiveRunner:
             reason = str(parsed.get("reason") or "POOL_LAYOUT_UNSUPPORTED")
             if reason != "UNSUPPORTED_POOL_PROGRAM" and parsed["supported"] is True:
                 reason = "POOL_LAYOUT_UNSUPPORTED"
-            status = "UNSUPPORTED" if reason == "UNSUPPORTED_POOL_PROGRAM" else "INCOMPLETE"
+            unfunded = {
+                "UNSUPPORTED_POOL_PROGRAM",
+                "UNSUPPORTED_BONDING_CURVE_LAYOUT",
+                "BONDING_CURVE_COMPLETE",
+                "BONDING_CURVE_MIGRATED",
+                "UNSUPPORTED_QUOTE_MINT",
+                "UNSUPPORTED_QUOTE_VALUATION",
+                "BONDING_CURVE_IDENTITY_MISMATCH",
+                "BONDING_CURVE_RESERVES_UNUSABLE",
+                "WRONG_PROGRAM",
+            }
+            if self._open_position(candidate["mint"], candidate["pool"]) is not None and reason in {"BONDING_CURVE_COMPLETE", "BONDING_CURVE_MIGRATED"}:
+                evidence["bonding_curve"] = parsed.get("bonding_curve")
+                self._save_evidence(candidate, evidence)
+                self._hold_unresolved_migration(candidate, now, reason)
+                return {"job_key": job["job_key"], "status": reason, "mint": candidate["mint"], "decoder": None}
+            status = "UNSUPPORTED" if reason in unfunded else "INCOMPLETE"
             self._finish_unfunded_route(candidate, evidence, reason, status, now)
             return {"job_key": job["job_key"], "status": reason, "mint": candidate["mint"], "decoder": None}
         evidence.update(parsed)
         evidence["pool_supported"] = True
-        evidence["pool_route"]["decoder"] = "inspect_pumpswap_pool_layout"
+        evidence["pool_route"]["decoder"] = parsed.get("decoder")
         self._save_evidence(candidate, evidence)
         self._begin_qualification(candidate, now)
-        return {"job_key": job["job_key"], "status": "SUPPORTED_POOL", "mint": candidate["mint"], "decoder": "inspect_pumpswap_pool_layout"}
+        return {"job_key": job["job_key"], "status": "SUPPORTED_POOL", "mint": candidate["mint"], "decoder": parsed.get("decoder")}
 
     def _finish_unfunded_route(self, candidate: sqlite3.Row, evidence: dict[str, Any], reason: str, status: str, now: datetime) -> None:
         """Record the owner result without releasing another candidate's reserve."""
@@ -2805,6 +2913,13 @@ class ProspectiveRunner:
                     "security_available": True,
                 }
             )
+            if evidence.get("protocol") == "pump_fun_bonding_curve" and decoded.get("token_program") in {
+                "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+                "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+            }:
+                from app.services.pump_bonding_curve import associated_token_address
+
+                evidence["base_vault"] = associated_token_address(str(candidate["pool"]), str(candidate["mint"]), str(decoded["token_program"]))
             qualification["step"] = step
             return None
         if step == "holders":
@@ -2861,13 +2976,27 @@ class ProspectiveRunner:
             qualification["step"] = step
             return None
         if step == "fees":
-            fees = fee_bps_from_accounts(parse_multiple_accounts(body))
+            if evidence.get("protocol") == "pump_fun_bonding_curve":
+                from app.services.pump_bonding_curve import curve_fee_bps_from_accounts
+
+                curve = evidence.get("bonding_curve") if isinstance(evidence.get("bonding_curve"), dict) else {}
+                supply = evidence.get("supply")
+                mint_supply = int(supply) if isinstance(supply, int) or (isinstance(supply, str) and supply.isdigit()) else None
+                fees = curve_fee_bps_from_accounts(
+                    parse_multiple_accounts(body),
+                    curve,
+                    mint_supply=mint_supply,
+                )
+            else:
+                fees = fee_bps_from_accounts(parse_multiple_accounts(body))
             if fees["supported"] is not True:
                 return str(fees["reason"])
             evidence["fee_bps"] = fees["fee_bps"]
             qualification["step"] = step
             return None
         if step == "vaults":
+            if evidence.get("protocol") == "pump_fun_bonding_curve":
+                return self._record_bonding_curve_vaults(candidate, evidence, qualification, body, payload)
             rows = []
             for index, account in enumerate(parse_multiple_accounts(body)):
                 fields = token_account_fields(account)
@@ -2950,6 +3079,8 @@ class ProspectiveRunner:
             from app.services.stage49b1_qualification import qualification_plan
 
             payload["addresses"] = qualification_plan()["fee_accounts"]
+        elif job["kind"] in {"vaults", "liquidity_refresh"} and evidence.get("protocol") == "pump_fun_bonding_curve":
+            payload["addresses"] = [evidence.get("base_vault"), candidate["pool"]]
         elif job["kind"] in {"vaults", "liquidity_refresh"}:
             payload["addresses"] = [evidence.get("base_vault"), evidence.get("quote_vault")]
         elif job["kind"] == "liquidity_time":
@@ -3017,6 +3148,8 @@ class ProspectiveRunner:
             "liquidity": liquidity,
             "evidence_records": {
                 "pool": candidate["pool"],
+                "protocol": evidence.get("protocol"),
+                "bonding_curve": evidence.get("bonding_curve"),
                 "sol_usd": evidence.get("sol_usd"),
                 "fee_bps": evidence.get("fee_bps"),
                 "priority_samples": evidence.get("priority_samples"),

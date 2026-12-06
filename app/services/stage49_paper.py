@@ -1089,7 +1089,7 @@ def classify_liquidity(snapshot: dict[str, Any] | None) -> dict[str, Any]:
     provider = _decimal_cost(snapshot.get("provider_reserve_usd"))
     vault = _decimal_cost(snapshot.get("vault_reserve_usd"))
     disagreement = False
-    if provider is not None and vault is not None:
+    if provider is not None and vault is not None and snapshot.get("provider_reserve_is_not_real_liquidity") is not True:
         baseline = max(abs(provider), abs(vault), Decimal("1"))
         disagreement = abs(provider - vault) / baseline > Decimal("0.25")
     verified_identity = all(
@@ -1161,6 +1161,106 @@ def freg_historical_liquidity() -> dict[str, Any]:
     return result
 
 
+def _bonding_curve_paper_cost(row: dict[str, Any], *, pool: str, size: Decimal, liquidity: dict[str, Any] | None) -> dict[str, Any]:
+    """Price a bonding curve from its integer reserves. PumpSwap impact is not used."""
+
+    from app.services.pump_bonding_curve import quote_buy_and_sell
+
+    missing: list[str] = []
+    curve = row.get("bonding_curve") if isinstance(row.get("bonding_curve"), dict) else None
+    if row.get("pool") != pool or not isinstance(curve, dict):
+        missing.append("bonding_curve")
+    fees = row.get("fee_bps") if isinstance(row.get("fee_bps"), dict) else None
+    protocol_bps = creator_bps = None
+    if not isinstance(fees, dict) or fees.get("lp_fee_applies") is True:
+        missing.append("applicable_fee_bps")
+    else:
+        for name in ("dex", "protocol", "creator"):
+            value = fees.get(name)
+            if isinstance(value, bool) or not isinstance(value, int) or value < 0 or (name == "dex" and value != 0):
+                missing.append("applicable_fee_bps")
+                protocol_bps = creator_bps = None
+                break
+        else:
+            protocol_bps = int(fees["protocol"])
+            creator_bps = int(fees["creator"])
+    sol = _decimal_cost(row.get("sol_usd"))
+    if sol is None or sol <= 0:
+        missing.append("sol_usd")
+        sol = None
+    samples = row.get("priority_samples")
+    priority = None
+    priority_source = "MISSING"
+    if isinstance(samples, list) and samples and all(isinstance(item, int) and not isinstance(item, bool) for item in samples):
+        if all(item == 0 for item in samples):
+            priority = Decimal("0")
+            priority_source = "ZERO_RATE_SENSITIVITY_ESTIMATE"
+        else:
+            missing.append("priority_fee_usd")
+            priority_source = "POSITIVE_SAMPLE_WITHOUT_SINGLE_POOL_COMPUTE_LIMIT"
+    else:
+        missing.append("priority_fee_usd")
+    snapshot = liquidity if isinstance(liquidity, dict) else row.get("liquidity") if isinstance(row.get("liquidity"), dict) else None
+    liquidity_result = classify_liquidity(snapshot)
+    if liquidity_result.get("classification") != "VERIFIED_LIQUIDITY":
+        missing.append("verified_liquidity")
+    quoted = None
+    if not missing and isinstance(curve, dict) and sol is not None and protocol_bps is not None and creator_bps is not None and size > 0:
+        budget = int(size / sol * Decimal("1000000000"))
+        quoted = quote_buy_and_sell(curve, budget_lamports=budget, protocol_bps=protocol_bps, creator_bps=creator_bps)
+        if quoted.get("supported") is not True:
+            missing.append(str(quoted.get("reason") or "BONDING_CURVE_QUOTE_UNAVAILABLE"))
+    unique_missing = list(dict.fromkeys(missing))
+    blocked = {
+        "status": UNKNOWN,
+        "verified": False,
+        "verified_execution": False,
+        "entry_supported": False,
+        "permanent_cost_usd": UNKNOWN,
+        "failed_attempt_usd": UNKNOWN,
+        "impact_within_tolerance": False,
+        "missing_critical": unique_missing,
+        "fee_source": "BONDING_CURVE_FEE_CONFIG" if "applicable_fee_bps" not in unique_missing else "MISSING",
+        "protocol": "pump_fun_bonding_curve",
+        "virtual_reserves_are_withdrawable": False,
+        "synthetic_cost_model_used": False,
+        "result_class": "GENUINE_DATA_PAPER",
+        "orders_enabled": False,
+        "wallet_connected": False,
+        "priority_fee_source": priority_source,
+        "compute_unit_limit": "NOT_ESTABLISHED",
+        "liquidity": liquidity_result,
+        "used_freg_evidence": False,
+    }
+    if unique_missing or quoted is None or sol is None or priority is None:
+        return blocked
+    fee_lamports = int(quoted["buy_protocol_fee"]) + int(quoted["buy_creator_fee"]) + int(quoted["sell_protocol_fee"]) + int(quoted["sell_creator_fee"])
+    signature = sol * Decimal(DOCUMENTED_FEE_PER_SIGNATURE_LAMPORTS) / Decimal("1000000000")
+    fee_usd = sol * Decimal(fee_lamports) / Decimal("1000000000")
+    impact_bps = Decimal(int(quoted["price_impact_bps"]))
+    within = impact_bps <= _STRATEGY_SLIPPAGE_BPS
+    permanent = fee_usd + signature + priority
+    return {
+        **blocked,
+        "status": "GENUINE_EVIDENCE" if within else UNKNOWN,
+        "entry_supported": within,
+        "permanent_cost_usd": format(permanent, "f"),
+        "failed_attempt_usd": format(signature + priority, "f"),
+        "impact_within_tolerance": within,
+        "missing_critical": [] if within else ["impact_outside_tolerance"],
+        "protocol_fee_usd": format(sol * Decimal(int(quoted["buy_protocol_fee"]) + int(quoted["sell_protocol_fee"])) / Decimal("1000000000"), "f"),
+        "creator_fee_usd": format(sol * Decimal(int(quoted["buy_creator_fee"]) + int(quoted["sell_creator_fee"])) / Decimal("1000000000"), "f"),
+        "dex_fee_usd": "0",
+        "tokens_out": str(quoted["tokens_out"]),
+        "sell_proceeds_quote": str(quoted["sell_proceeds_quote"]),
+        "break_even_quote_multiple": format(Decimal(str(quoted["break_even_quote_multiple"])), "f"),
+        "real_quote_reserves": str(quoted["real_quote_reserves"]),
+        "price_impact_bps": format(impact_bps, "f"),
+        "slippage_counted_as_cost": False,
+        "pumpswap_fee_model_used": False,
+    }
+
+
 def fresh_pool_paper_cost(
     records: dict[str, Any] | None,
     *,
@@ -1171,8 +1271,10 @@ def fresh_pool_paper_cost(
 ) -> dict[str, Any]:
     """Price a newly collected pool from its own evidence. freg records are not reused."""
 
-    missing: list[str] = []
     row = records if isinstance(records, dict) else {}
+    if row.get("protocol") == "pump_fun_bonding_curve":
+        return _bonding_curve_paper_cost(row, pool=pool, size=size, liquidity=liquidity)
+    missing: list[str] = []
     if pool in ("", FREG_POOL) or row.get("pool") != pool:
         missing.append("pool_specific_evidence")
     fees = row.get("fee_bps") if isinstance(row.get("fee_bps"), dict) else None
