@@ -1,6 +1,6 @@
 {
   "campaign_id": "stage49b4-prospective-paper",
-  "revision": "stage49b4.1-verified-real-liquidity",
+  "revision": "stage49b4.2-verified-vault-liquidity",
   "preserves_completed_campaign": "data/stage49b2h_offline/prospective.db",
   "preserves_sha256": [
     "6593298dd89e10c69244d75669df2f76149156baa70f675e0316ee4f38ba8d59",
@@ -244,5 +244,16 @@
     "accumulated_fees_count_as_liquidity": false,
     "rent_counts_as_liquidity": false
   },
-  "manifest_sha256": "b2c83a18f494f31823b6e730b58d6c21e8c68a87571a671f71950b72fb5db878"
+  "pumpswap_liquidity": {
+    "entry_liquidity": "verified_vault_reserve_usd",
+    "published_reserve_threshold_retained": true,
+    "disagreement_threshold": "0.25",
+    "published_reserve_authorizes_entry_alone": false,
+    "minimum_usd": {
+      "conservative": "5000",
+      "balanced": "500",
+      "aggressive": "100"
+    }
+  },
+  "manifest_sha256": "2656c404805a9532643feefcbb51fa34eddd23470e7b14eb2228769801d167d7"
 }

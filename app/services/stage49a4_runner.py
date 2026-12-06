@@ -1538,7 +1538,7 @@ class ProspectiveRunner:
             self._set_state(candidate, "MONITORING", "duplicate mint already has a paper position", decision, now)
             return
         entry_liquidity = verified_entry_liquidity(payload, self._strategy())
-        if entry_liquidity["curve"] is True and entry_liquidity["passes"] is not True:
+        if entry_liquidity["passes"] is not True:
             self._set_state(candidate, "MONITORING", str(entry_liquidity["reason"]), decision, now)
             return
         exposure = sum((Decimal(row["cost_basis"]) for row in open_rows), Decimal("0"))
@@ -1683,9 +1683,6 @@ class ProspectiveRunner:
     def _attempt_exit(self, candidate: sqlite3.Row, position: sqlite3.Row, payload: dict[str, Any], reason: str, fraction: Decimal, decision: dict[str, Any], now: datetime) -> None:
         price = _decimal(payload.get("price_usd"))
         reserve = _decimal(payload.get("reserve_usd"))
-        if self._evidence(candidate).get("protocol") == "pump_fun_bonding_curve":
-            snapshot = payload.get("liquidity") if isinstance(payload.get("liquidity"), dict) else {}
-            reserve = _decimal(snapshot.get("vault_reserve_usd"))
         quantity = Decimal(position["quantity"]) * fraction
         genuine = self._provider_mode() != "mock"
         notional = None if price is None else quantity * price
@@ -1711,20 +1708,31 @@ class ProspectiveRunner:
             quote = None
             result_class = SYNTHETIC
             known_failure = None
-        if (
-            self._evidence(candidate).get("protocol") == "pump_fun_bonding_curve"
-            and notional is not None
-            and reserve is not None
-            and reserve > 0
-            and notional > reserve
-        ):
-            self.connection.execute("UPDATE positions SET status = 'EXIT_PENDING' WHERE id = ?", (position["id"],))
-            self._set_state(candidate, "EXIT_PENDING", reason + "; verified exit liquidity is below the sell", decision, now)
-            self.connection.execute(
-                "INSERT INTO events (at, kind, detail) VALUES (?, 'exit_unfunded', ?)",
-                (_now_text(now), reason),
-            )
-            return
+        exit_liquidity = verified_exit_liquidity(payload, self._evidence(candidate), notional)
+        funded_exit = False
+        if exit_liquidity["applies"] is True:
+            reserve = exit_liquidity["amount"]
+            if exit_liquidity["executable"] is not True:
+                self.connection.execute("UPDATE positions SET status = 'EXIT_PENDING' WHERE id = ?", (position["id"],))
+                self._set_state(candidate, "EXIT_PENDING", reason + "; " + str(exit_liquidity["reason"]), decision, now)
+                self.connection.execute(
+                    "INSERT INTO events (at, kind, detail) VALUES (?, 'exit_unfunded', ?)",
+                    (_now_text(now), reason),
+                )
+                return
+            funded_exit = self._evidence(candidate).get("protocol") == "pumpswap" and genuine and reserve is not None
+            if funded_exit:
+                snapshot = dict(payload.get("liquidity") or {})
+                snapshot["provider_reserve_usd"] = format(reserve, "f")
+                snapshot["vault_reserve_usd"] = format(reserve, "f")
+                quote = fresh_pool_paper_cost(
+                    payload.get("evidence_records") if isinstance(payload.get("evidence_records"), dict) else None,
+                    pool=str(candidate["pool"]),
+                    size=notional if notional is not None and notional > 0 else Decimal("1"),
+                    reserve_usd=format(reserve, "f"),
+                    liquidity=snapshot,
+                )
+                known_failure = quote.get("failed_attempt_usd")
         if price is None or reserve is None or reserve <= 0 or quantity <= 0:
             self.connection.execute("UPDATE positions SET status = 'EXIT_PENDING' WHERE id = ?", (position["id"],))
             self._set_state(candidate, "EXIT_PENDING", reason + "; fill not invented", decision, now)
@@ -1736,7 +1744,8 @@ class ProspectiveRunner:
             return
         if not genuine:
             quote = quote_trade(notional, reserve, MEDIUM_COST, opening_account=False)
-        if quote.get("impact_within_tolerance") is not True or quote.get("permanent_cost_usd") in (None, UNKNOWN):
+        cost_known = _decimal(quote.get("permanent_cost_usd")) is not None
+        if (quote.get("impact_within_tolerance") is not True or not cost_known) and not (funded_exit and cost_known):
             self.connection.execute("UPDATE positions SET status = 'EXIT_PENDING' WHERE id = ?", (position["id"],))
             self._set_state(candidate, "EXIT_PENDING", reason + "; modeled exit is not executable", decision, now)
             self._record_failed_attempt(candidate, position, reason, now, known_amount=quote.get("failed_attempt_usd") if genuine else None)
@@ -3316,47 +3325,139 @@ def _interval(state: str, decision: dict[str, Any]) -> int:
     return 300
 
 
+def _liquidity_snapshot(payload: dict[str, Any]) -> dict[str, Any] | None:
+    snapshot = payload.get("liquidity")
+    return snapshot if isinstance(snapshot, dict) else None
+
+
+def _published_reserve(payload: dict[str, Any], snapshot: dict[str, Any] | None) -> Decimal | None:
+    published = _decimal(payload.get("reserve_usd"))
+    if published is None and snapshot is not None:
+        published = _decimal(snapshot.get("provider_reserve_usd"))
+    return published
+
+
+def _curve_observation(payload: dict[str, Any], snapshot: dict[str, Any] | None) -> bool:
+    records = payload.get("evidence_records") if isinstance(payload.get("evidence_records"), dict) else {}
+    return records.get("protocol") == "pump_fun_bonding_curve" or (
+        isinstance(snapshot, dict) and snapshot.get("provider_reserve_is_not_real_liquidity") is True
+    )
+
+
+def _comparable_observation(payload: dict[str, Any], snapshot: dict[str, Any] | None) -> bool:
+    records = payload.get("evidence_records") if isinstance(payload.get("evidence_records"), dict) else {}
+    if records.get("protocol") == "pumpswap":
+        return True
+    if not isinstance(snapshot, dict) or snapshot.get("provider_reserve_is_not_real_liquidity") is True:
+        return False
+    return any(
+        key in snapshot
+        for key in ("vault_reserve_usd", "provider_reserve_usd", "vault_addresses_verified", "reserve_valuation_supported")
+    )
+
+
+def verified_exit_liquidity(payload: dict[str, Any], evidence: dict[str, Any], notional: Decimal | None) -> dict[str, Any]:
+    """Executable exit liquidity. The entry minimum does not veto a funded protective sell."""
+
+    protocol = evidence.get("protocol")
+    if protocol not in {"pump_fun_bonding_curve", "pumpswap"}:
+        return {"applies": False, "executable": False, "amount": None, "reason": None}
+    snapshot = _liquidity_snapshot(payload)
+    amount = _decimal(None if snapshot is None else snapshot.get("vault_reserve_usd"))
+    if snapshot is None or snapshot.get("timestamps_compatible") is not True or snapshot.get("reserve_valuation_supported") is not True or amount is None:
+        reason = "stale verified exit liquidity" if isinstance(snapshot, dict) and snapshot.get("timestamps_compatible") is False else "verified exit liquidity is missing"
+        return {"applies": True, "executable": False, "amount": amount, "reason": reason}
+    if amount <= 0:
+        return {"applies": True, "executable": False, "amount": amount, "reason": "verified exit liquidity is zero"}
+    if notional is not None and notional > amount:
+        return {"applies": True, "executable": False, "amount": amount, "reason": "verified exit liquidity is below the sell"}
+    return {"applies": True, "executable": True, "amount": amount, "reason": None}
+
+
 def verified_entry_liquidity(payload: dict[str, Any], profile: str) -> dict[str, Any]:
-    """Strategy threshold for one observation. A bonding curve uses real quote USD."""
+    """Strategy threshold for one observation. Verified liquidity cannot be replaced by a published reserve."""
 
     settings = PROFILES[profile if profile in PROFILES else DEFAULT_PROFILE]
     minimum = settings["min_reserve_usd"]
-    records = payload.get("evidence_records") if isinstance(payload.get("evidence_records"), dict) else {}
-    snapshot = payload.get("liquidity") if isinstance(payload.get("liquidity"), dict) else None
-    curve = records.get("protocol") == "pump_fun_bonding_curve" or (
-        isinstance(snapshot, dict) and snapshot.get("provider_reserve_is_not_real_liquidity") is True
-    )
-    if not curve:
-        amount = _decimal(payload.get("reserve_usd"))
+    snapshot = _liquidity_snapshot(payload)
+    published = _published_reserve(payload, snapshot)
+    if _curve_observation(payload, snapshot):
+        classified = classify_liquidity(snapshot)
+        amount = _decimal(None if snapshot is None else snapshot.get("vault_reserve_usd"))
+        fresh = classified.get("classification") == "VERIFIED_LIQUIDITY"
+        passes = fresh and amount is not None and amount > 0 and amount >= minimum
+        if passes:
+            reason = None
+        elif classified.get("classification") == "STALE_LIQUIDITY":
+            reason = "stale verified real liquidity"
+        elif amount is not None and amount <= 0 and fresh:
+            reason = "verified real liquidity is zero"
+        elif amount is not None and amount < minimum and fresh:
+            reason = "verified real liquidity is below the strategy threshold"
+        else:
+            reason = "verified real liquidity is missing"
+        return {
+            "curve": True,
+            "enforced": True,
+            "amount": amount,
+            "published": published,
+            "minimum": minimum,
+            "passes": passes,
+            "reason": reason,
+            "classification": classified.get("classification"),
+            "source": "real_quote_reserves",
+        }
+    if not _comparable_observation(payload, snapshot):
+        passes = published is not None and published >= minimum
         return {
             "curve": False,
-            "amount": amount,
+            "enforced": False,
+            "amount": published,
+            "published": published,
             "minimum": minimum,
-            "passes": amount is not None and amount >= minimum,
-            "reason": None if amount is not None and amount >= minimum else "published reserve is below the strategy threshold",
+            "passes": passes,
+            "reason": None if passes else "published reserve is below the strategy threshold",
             "classification": None,
+            "source": "published_reserve",
         }
     classified = classify_liquidity(snapshot)
     amount = _decimal(None if snapshot is None else snapshot.get("vault_reserve_usd"))
-    fresh = classified.get("classification") == "VERIFIED_LIQUIDITY"
-    passes = fresh and amount is not None and amount > 0 and amount >= minimum
-    if passes:
-        reason = None
-    elif classified.get("classification") == "STALE_LIQUIDITY":
-        reason = "stale verified real liquidity"
-    elif amount is not None and amount <= 0 and fresh:
-        reason = "verified real liquidity is zero"
-    elif amount is not None and amount < minimum and fresh:
-        reason = "verified real liquidity is below the strategy threshold"
+    classification = classified.get("classification")
+    valued = isinstance(snapshot, dict) and snapshot.get("reserve_valuation_supported") is True and snapshot.get("vault_addresses_verified") is True
+    if not isinstance(snapshot, dict):
+        reason = "verified liquidity is missing"
+        passes = False
+    elif snapshot.get("timestamps_compatible") is False or classification == "STALE_LIQUIDITY":
+        reason = "stale verified liquidity"
+        passes = False
+    elif amount is not None and amount <= 0 and valued and snapshot.get("timestamps_compatible") is True:
+        reason = "verified liquidity is zero"
+        passes = False
+    elif classified.get("disagreement") is True or classification == "LIQUIDITY_DISCREPANCY":
+        reason = "LIQUIDITY_DISCREPANCY"
+        passes = False
+    elif classification != "VERIFIED_LIQUIDITY" or amount is None:
+        reason = "verified liquidity is missing"
+        passes = False
+    elif amount < minimum:
+        reason = "verified liquidity is below the strategy threshold"
+        passes = False
+    elif published is None or published < minimum:
+        reason = "published reserve is below the strategy threshold"
+        passes = False
     else:
-        reason = "verified real liquidity is missing"
+        reason = None
+        passes = True
     return {
-        "curve": True,
+        "curve": False,
+        "enforced": True,
         "amount": amount,
+        "published": published,
         "minimum": minimum,
         "passes": passes,
         "reason": reason,
-        "classification": classified.get("classification"),
+        "classification": classification,
+        "source": "verified_vault",
     }
 
 
@@ -3452,7 +3553,7 @@ def assess_observation(history: list[dict[str, Any]], payload: dict[str, Any], p
     rationale = research["rationale"] if gate["decision"] == "PASS_SECURITY_GATE" else gate["reason"]
     if liquidity.get("applies") and liquidity.get("blocks_entry") is True and gate["decision"] == "PASS_SECURITY_GATE":
         rationale = "unresolved liquidity evidence blocks entry"
-    if entry_liquidity["curve"] is True and entry_liquidity["passes"] is not True and gate["decision"] not in {"REJECT_TOKEN", "EMERGENCY_EXIT_REQUIRED"}:
+    if entry_liquidity["passes"] is not True and entry_liquidity.get("enforced") is True and gate["decision"] not in {"REJECT_TOKEN", "EMERGENCY_EXIT_REQUIRED"}:
         entry_allowed = False
         if state == "ENTRY_ELIGIBLE":
             state = "MONITORING"
@@ -3475,7 +3576,7 @@ def assess_observation(history: list[dict[str, Any]], payload: dict[str, Any], p
         "liquidity_classification": liquidity.get("classification"),
         "entry_liquidity_usd": None if entry_liquidity["amount"] is None else format(entry_liquidity["amount"], "f"),
         "entry_liquidity_minimum_usd": format(entry_liquidity["minimum"], "f"),
-        "entry_liquidity_source": "real_quote_reserves" if entry_liquidity["curve"] else "published_reserve",
+        "entry_liquidity_source": entry_liquidity.get("source"),
     }
 
 
