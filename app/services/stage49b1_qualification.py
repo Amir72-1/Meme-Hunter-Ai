@@ -26,12 +26,14 @@ RPC_QUALIFICATION_READS = 11
 RPC_POST_ENTRY_RESERVE = 3
 RPC_QUALIFICATION_RECOVERY = 2
 QUALIFICATION_RECOVERY_LIMIT = 2
+HELIUS_QUALIFICATION_PACKAGES = 3
 TRADE_OBSERVATION_CEILING = 242
 DISCOVERY_JOB_PRIORITY = 32
 GECKO_SOL_USD_READS = 1
 GECKO_SOL_USD_FILL_REFRESHES = 3
 LIQUIDITY_REFRESH_RPC = 2
 EXIT_LIQUIDITY_REFRESHES = 4
+EXCEPTIONAL_RESERVE_USD = Decimal("5000")
 SOL_USD_URL = "https://api.geckoterminal.com/api/v2/simple/networks/solana/token_price/" + WSOL_MINT
 TRADES_URL_PREFIX = "https://api.geckoterminal.com/api/v2/networks/solana/pools/"
 TRADES_URL_SUFFIX = "/trades"
@@ -224,6 +226,41 @@ def campaign_trade_from_body(body: dict[str, Any], *, pool: str, mint: str, retr
         "age_seconds": age,
         "liquidity_from_trade": False,
         "executable_fill": False,
+    }
+
+
+def rpc_configuration_capacity(maximum: int) -> dict[str, Any]:
+    """One open position keeps its exit reserve. Mint screens are not qualifications."""
+
+    package = RPC_QUALIFICATION_READS + RPC_QUALIFICATION_RECOVERY
+    pre_entry = LIQUIDITY_REFRESH_RPC
+    exit_reserve = EXIT_LIQUIDITY_REFRESHES * LIQUIDITY_REFRESH_RPC
+    protected = pre_entry + exit_reserve + RPC_POST_ENTRY_RESERVE
+    lifecycle = package + protected
+    if maximum < lifecycle:
+        complete = 0
+        spent = 0
+    else:
+        complete = 1 + (maximum - lifecycle) // package
+        spent = complete * package + protected
+    gecko_seconds = max(258 * 12, ((258 + 4) // 5) * 60)
+    rpc_seconds = maximum * 12
+    return {
+        "rpc_maximum": maximum,
+        "complete_qualifications": complete,
+        "recovery_allowance": complete * RPC_QUALIFICATION_RECOVERY,
+        "preliminary_mint_screens": maximum - spent,
+        "mint_screens_are_qualifications": False,
+        "pre_entry_liquidity_rpc": pre_entry if complete else 0,
+        "protected_liquidity_refresh_rpc": (pre_entry + exit_reserve) if complete else 0,
+        "post_entry_security_rpc": RPC_POST_ENTRY_RESERVE if complete else 0,
+        "exit_reserve_rpc": exit_reserve if complete else 0,
+        "exit_reserve_spent_on_new_candidates": False,
+        "estimated_helius_credits": "UNKNOWN",
+        "credit_assumption_not_in_stored_contract": maximum,
+        "provider_request_ceiling": 258 + maximum + 4,
+        "fits_two_hours": max(gecko_seconds, rpc_seconds, 4 * 12) <= 7200,
+        "binding_seconds": max(gecko_seconds, rpc_seconds, 4 * 12),
     }
 
 

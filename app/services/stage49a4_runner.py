@@ -17,7 +17,9 @@ from app.services.stage48_engine import DEFAULT_PROFILE, PROFILES, STRATEGY_VERS
 from app.services.stage49_holder_intel import security_gate
 from app.services.stage46_gecko_discovery import NEW_POOLS_URL, UNKNOWN as GECKO_UNKNOWN, parse_new_pools
 from app.services.stage47_worker import GECKO_MULTI, SOLANA_RPC
+from app.services.stage47c_reliability import HELIUS_RPC_ORIGIN
 from app.services.stage49b1_qualification import (
+    EXCEPTIONAL_RESERVE_USD,
     EXIT_LIQUIDITY_REFRESHES,
     GECKO_SOL_USD_FILL_REFRESHES,
     GECKO_SOL_USD_READS,
@@ -26,6 +28,7 @@ from app.services.stage49b1_qualification import (
     QUALIFY_RPC_KINDS,
     DISCOVERY_JOB_PRIORITY,
     FRESHNESS_SECONDS,
+    HELIUS_QUALIFICATION_PACKAGES,
     QUALIFICATION_RECOVERY_LIMIT,
     RPC_POST_ENTRY_RESERVE,
     RPC_QUALIFICATION_READS,
@@ -183,6 +186,10 @@ def _migrate(connection: sqlite3.Connection) -> None:
         connection.execute("ALTER TABLE campaign ADD COLUMN scheduler_phase TEXT")
     if "scheduler_reason" not in campaign_columns:
         connection.execute("ALTER TABLE campaign ADD COLUMN scheduler_reason TEXT")
+    if "solana_rpc_endpoint" not in campaign_columns:
+        connection.execute(
+            "ALTER TABLE campaign ADD COLUMN solana_rpc_endpoint TEXT NOT NULL DEFAULT 'https://api.mainnet-beta.solana.com'"
+        )
     if "qualification_reserved" not in _column_names(connection, "budgets"):
         connection.execute("ALTER TABLE budgets ADD COLUMN qualification_reserved INTEGER NOT NULL DEFAULT 0")
     connection.execute(
@@ -393,6 +400,7 @@ def initialize_campaign(
     budgets: dict[str, int] | None = None,
     spacing_seconds: int = 0,
     campaign_id: str = CAMPAIGN_ID,
+    solana_rpc_endpoint: str = SOLANA_RPC,
 ) -> dict[str, Any]:
     """Create the isolated book once. A second call does not reset budgets or cash."""
 
@@ -400,6 +408,8 @@ def initialize_campaign(
         raise RuntimeError("UNKNOWN_PROVIDER_MODE")
     if strategy not in PROFILES:
         raise RuntimeError("UNKNOWN_STRATEGY")
+    if solana_rpc_endpoint not in {SOLANA_RPC, HELIUS_RPC_ORIGIN}:
+        raise RuntimeError("UNKNOWN_RPC_ENDPOINT")
     limits = budgets or {"gecko": 26, "solana_rpc": 20, "news_rss": 4}
     connection = _connect(path)
     try:
@@ -415,10 +425,10 @@ def initialize_campaign(
             INSERT INTO campaign (
                 id, campaign_id, mode, strategy, strategy_version, state, provider_mode,
                 started_at, expires_at, heartbeat, emergency_stop, orders_enabled,
-                wallet_connected, spacing_seconds, activated
-            ) VALUES (1, ?, 'PAPER_ONLY', ?, ?, 'RUNNING', ?, ?, ?, NULL, 0, 0, 0, ?, 0)
+                wallet_connected, spacing_seconds, activated, solana_rpc_endpoint
+            ) VALUES (1, ?, 'PAPER_ONLY', ?, ?, 'RUNNING', ?, ?, ?, NULL, 0, 0, 0, ?, 0, ?)
             """,
-            (campaign_id, strategy, STRATEGY_VERSION, provider_mode, started, expires, spacing_seconds),
+            (campaign_id, strategy, STRATEGY_VERSION, provider_mode, started, expires, spacing_seconds, solana_rpc_endpoint),
         )
         connection.execute(
             "INSERT INTO portfolio (id, starting_cash, cash, reserved_cash, realized_pnl, day_loss, peak_equity) VALUES (1, '100', '100', '0', '0', '0', '100')"
@@ -532,10 +542,31 @@ _READ_RPC = frozenset(
 _FORBIDDEN_RPC = frozenset({"sendTransaction", "simulateTransaction", "requestAirdrop", "signTransaction"})
 
 
+def _campaign_rpc_endpoint(job: dict[str, Any]) -> str:
+    """Use the campaign origin. An API key is never part of the request spec."""
+
+    requested = job.get("rpc_endpoint")
+    if requested in {SOLANA_RPC, HELIUS_RPC_ORIGIN}:
+        return str(requested)
+    return SOLANA_RPC
+
+
+def campaign_rpc_post_url(spec: dict[str, Any]) -> str:
+    """Build the POST URL. The Helius key is attached here and must not be logged."""
+
+    endpoint = str(spec.get("endpoint") or "")
+    if endpoint == HELIUS_RPC_ORIGIN:
+        from app.services.stage47c_reliability import helius_rpc_url
+
+        return helius_rpc_url()
+    return endpoint
+
+
 def campaign_request_spec(job: dict[str, Any]) -> dict[str, Any] | None:
     """One read-only request for a fresh candidate. It does not name a historical pool."""
 
     kind = str(job.get("kind") or "")
+    rpc_endpoint = _campaign_rpc_endpoint(job)
     pool = str(job.get("pool") or "")
     mint = str(job.get("mint") or "")
     if kind == "discover":
@@ -553,7 +584,7 @@ def campaign_request_spec(job: dict[str, Any]) -> dict[str, Any] | None:
         return {
             "provider": "solana_rpc",
             "method": "POST",
-            "endpoint": SOLANA_RPC,
+            "endpoint": rpc_endpoint,
             "rpc_method": "getAccountInfo",
             "params": [mint, {"encoding": "base64"}],
             "follow_redirects": False,
@@ -562,7 +593,7 @@ def campaign_request_spec(job: dict[str, Any]) -> dict[str, Any] | None:
         return {
             "provider": "solana_rpc",
             "method": "POST",
-            "endpoint": SOLANA_RPC,
+            "endpoint": rpc_endpoint,
             "rpc_method": "getTokenLargestAccounts",
             "params": [mint],
             "follow_redirects": False,
@@ -570,7 +601,7 @@ def campaign_request_spec(job: dict[str, Any]) -> dict[str, Any] | None:
     if kind == "news":
         return {"provider": "news_rss", "method": "GET", "endpoint": "https://www.coindesk.com/arc/outboundfeeds/rss/", "rpc_method": None, "params": None, "follow_redirects": False}
     if kind == "pool" and pool:
-        return {"provider": "solana_rpc", "method": "POST", "endpoint": SOLANA_RPC, "rpc_method": "getAccountInfo", "params": [pool, {"encoding": "base64"}], "follow_redirects": False}
+        return {"provider": "solana_rpc", "method": "POST", "endpoint": rpc_endpoint, "rpc_method": "getAccountInfo", "params": [pool, {"encoding": "base64"}], "follow_redirects": False}
     if kind in {"token_accounts", "owners", "fees", "vaults"}:
         addresses = job.get("addresses") if isinstance(job.get("addresses"), list) else []
         if not addresses:
@@ -580,7 +611,7 @@ def campaign_request_spec(job: dict[str, Any]) -> dict[str, Any] | None:
         return {
             "provider": "solana_rpc",
             "method": "POST",
-            "endpoint": SOLANA_RPC,
+            "endpoint": rpc_endpoint,
             "rpc_method": "getMultipleAccounts",
             "params": [addresses, options],
             "follow_redirects": False,
@@ -592,7 +623,7 @@ def campaign_request_spec(job: dict[str, Any]) -> dict[str, Any] | None:
         return {
             "provider": "solana_rpc",
             "method": "POST",
-            "endpoint": SOLANA_RPC,
+            "endpoint": rpc_endpoint,
             "rpc_method": "getMultipleAccounts",
             "params": [addresses, {"encoding": "base64", "commitment": "confirmed"}],
             "follow_redirects": False,
@@ -604,18 +635,18 @@ def campaign_request_spec(job: dict[str, Any]) -> dict[str, Any] | None:
         return {
             "provider": "solana_rpc",
             "method": "POST",
-            "endpoint": SOLANA_RPC,
+            "endpoint": rpc_endpoint,
             "rpc_method": "getBlockTime",
             "params": [slot],
             "follow_redirects": False,
         }
     if kind == "priority":
-        return {"provider": "solana_rpc", "method": "POST", "endpoint": SOLANA_RPC, "rpc_method": "getRecentPrioritizationFees", "params": [], "follow_redirects": False}
+        return {"provider": "solana_rpc", "method": "POST", "endpoint": rpc_endpoint, "rpc_method": "getRecentPrioritizationFees", "params": [], "follow_redirects": False}
     if kind == "rent":
         return {
             "provider": "solana_rpc",
             "method": "POST",
-            "endpoint": SOLANA_RPC,
+            "endpoint": rpc_endpoint,
             "rpc_method": "getMinimumBalanceForRentExemption",
             "params": [165],
             "follow_redirects": False,
@@ -632,7 +663,7 @@ def campaign_request_permitted(spec: dict[str, Any]) -> bool:
     if spec.get("method") == "GET" and spec.get("provider") == "gecko":
         return endpoint == NEW_POOLS_URL or endpoint.startswith(GECKO_MULTI) or endpoint == SOL_USD_URL or trades_endpoint_permitted(endpoint)
     if spec.get("method") == "POST" and spec.get("provider") == "solana_rpc":
-        return endpoint == SOLANA_RPC and spec.get("rpc_method") in _READ_RPC and isinstance(spec.get("params"), list)
+        return endpoint in {SOLANA_RPC, HELIUS_RPC_ORIGIN} and spec.get("rpc_method") in _READ_RPC and isinstance(spec.get("params"), list)
     if spec.get("method") == "GET" and spec.get("provider") == "news_rss":
         return endpoint.startswith("https://")
     return False
@@ -2240,10 +2271,24 @@ class ProspectiveRunner:
             self._save_evidence(candidate, evidence)
             return FRESHNESS_SECONDS
         level = int(evidence.get("repeat_backoff") or 0)
-        level = min(level + 1, 3) if repeated else 0
+        cap = 1 if self._exceptional_market(evidence) else 3
+        level = min(level + 1, cap) if repeated else 0
         evidence["repeat_backoff"] = level
         self._save_evidence(candidate, evidence)
         return (300, 600, 1200, 1800)[level]
+
+    def _exceptional_market(self, evidence: dict[str, Any]) -> bool:
+        """A high-reserve eligible candidate stays on a short cached-trade cadence."""
+
+        rank = evidence.get("rank") if isinstance(evidence.get("rank"), dict) else {}
+        if rank.get("qualifies_for_rpc") is not True:
+            return False
+        tie = rank.get("tie_break") if isinstance(rank.get("tie_break"), dict) else {}
+        try:
+            reserve = Decimal(str(tie.get("reserve_usd")))
+        except (ArithmeticError, TypeError, ValueError):
+            return False
+        return reserve >= EXCEPTIONAL_RESERVE_USD
 
     def _record_discovery_timing(self, job: sqlite3.Row, now: datetime) -> None:
         age = (_parse_time(_now_text(now)) - _parse_time(job["due_at"])).total_seconds()
@@ -2367,15 +2412,21 @@ class ProspectiveRunner:
         if rpc is None or gecko is None:
             return
         need = RPC_QUALIFICATION_READS + RPC_POST_ENTRY_RESERVE + RPC_QUALIFICATION_RECOVERY
-        rpc_free = int(rpc["maximum"]) - int(rpc["consumed"]) - int(rpc["reserved"]) - int(rpc["monitoring_reserved"]) - int(rpc["qualification_reserved"])
+        rpc_free = self._rpc_free_for_new_candidate()
         gecko_free = int(gecko["maximum"]) - int(gecko["consumed"]) - int(gecko["reserved"]) - int(gecko["monitoring_reserved"]) - int(gecko["qualification_reserved"])
         evidence = self._evidence(candidate)
-        if rpc_free < need or gecko_free < GECKO_SOL_USD_READS + GECKO_SOL_USD_FILL_REFRESHES:
+        package_limit_reached = (
+            self._configured_rpc_endpoint() == HELIUS_RPC_ORIGIN
+            and self._full_packages_begun() >= HELIUS_QUALIFICATION_PACKAGES
+        )
+        if package_limit_reached or rpc_free < need or gecko_free < GECKO_SOL_USD_READS + GECKO_SOL_USD_FILL_REFRESHES:
             self.connection.execute(
                 "INSERT INTO events (at, kind, detail) VALUES (?, 'qualification_deferred', ?)",
                 (
                     _now_text(now),
-                    "the strongest candidate waits because one complete assessment and the post-entry reserve do not both fit",
+                    "three qualification packages are already reserved"
+                    if package_limit_reached
+                    else "the strongest candidate waits because one complete assessment and the post-entry reserve do not both fit",
                 ),
             )
             if rpc_free >= 1 and not evidence.get("mint_screen"):
@@ -2400,6 +2451,34 @@ class ProspectiveRunner:
         evidence["qualification"] = {"status": "ACTIVE", "step": "security", "snapshots": 0}
         self._save_evidence(candidate, evidence)
         self._schedule_qualification_job(candidate, "security", now)
+
+    def _rpc_free_for_new_candidate(self) -> int:
+        """Leave the pre-entry and exit liquidity reads unavailable to another candidate."""
+
+        rpc = self.connection.execute("SELECT * FROM budgets WHERE provider = 'solana_rpc'").fetchone()
+        if rpc is None:
+            return 0
+        free = (
+            int(rpc["maximum"])
+            - int(rpc["consumed"])
+            - int(rpc["reserved"])
+            - int(rpc["monitoring_reserved"])
+            - int(rpc["qualification_reserved"])
+        )
+        if self._configured_rpc_endpoint() != HELIUS_RPC_ORIGIN:
+            return free
+        if self.connection.execute("SELECT 1 FROM positions WHERE status != 'CLOSED'").fetchone() is not None:
+            return free
+        return free - (LIQUIDITY_REFRESH_RPC + EXIT_LIQUIDITY_REFRESHES * LIQUIDITY_REFRESH_RPC)
+
+    def _full_packages_begun(self) -> int:
+        begun = 0
+        for row in self.connection.execute("SELECT evidence_json FROM candidates"):
+            evidence = json.loads(row["evidence_json"] or "{}")
+            qualification = evidence.get("qualification") if isinstance(evidence.get("qualification"), dict) else {}
+            if qualification.get("status") in {"ACTIVE", "COMPLETE", "INCOMPLETE", "REJECTED"}:
+                begun += 1
+        return begun
 
     def _schedule_qualification_job(self, candidate: sqlite3.Row, step: str, now: datetime, *, delay: int = 0) -> None:
         provider = "gecko" if step == "sol_usd" else "solana_rpc"
@@ -2626,8 +2705,16 @@ class ProspectiveRunner:
                 return order[index + 1]
         return None
 
+    def _configured_rpc_endpoint(self) -> str:
+        row = self.connection.execute("SELECT solana_rpc_endpoint FROM campaign WHERE id = 1").fetchone()
+        endpoint = None if row is None else row["solana_rpc_endpoint"]
+        if endpoint in {SOLANA_RPC, HELIUS_RPC_ORIGIN}:
+            return str(endpoint)
+        return SOLANA_RPC
+
     def _job_request(self, job: sqlite3.Row) -> dict[str, Any]:
         payload = dict(job)
+        payload["rpc_endpoint"] = self._configured_rpc_endpoint()
         if job["candidate_id"] is None:
             return payload
         candidate = self.connection.execute("SELECT * FROM candidates WHERE id = ?", (job["candidate_id"],)).fetchone()

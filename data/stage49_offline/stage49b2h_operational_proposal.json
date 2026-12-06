@@ -1,0 +1,212 @@
+{
+  "campaign_id": "stage49b2h-prospective-paper",
+  "revision": "stage49b2h-helius-proposal",
+  "preserves_completed_campaign": "stage49b1-prospective-paper",
+  "preserves_sha256": [
+    "6593298dd89e10c69244d75669df2f76149156baa70f675e0316ee4f38ba8d59",
+    "df62b18abf98a2e75ec4e949e9b07e804cd712a14acafdc245f3571b22d437ad",
+    "a7f934571905bcfadfb01299b6bfc730acbefca71923c79e0671f101539af5f2",
+    "e8da9d9925919868e5fcc4244c69a1283961d28f039fc6233c89d5fe8c5cd654",
+    "37362363a401e11d1a98a3c120dc296ac9a0725ae45d588fef1833d5c9fb571e",
+    "6adb53e1d8ff6f0ea1b5aa66b8fec1f10589e6e533a8390a95a41bd136ce9ea5"
+  ],
+  "replaces_prior_manifests": false,
+  "activated": false,
+  "mode": "PAPER_ONLY",
+  "orders_enabled": false,
+  "wallet_connected": false,
+  "execution_ready": false,
+  "duration_seconds": 7200,
+  "starting_virtual_usd": "100",
+  "strategy": "balanced",
+  "maximum_simultaneous_positions": 1,
+  "zero_trades_is_success": true,
+  "trades_guaranteed": false,
+  "authorization_phrase": "AUTHORIZE STAGE49B2H PROSPECTIVE PAPER",
+  "budgets": {
+    "gecko": 258,
+    "solana_rpc": 60,
+    "news_rss": 4,
+    "social": 0,
+    "combined": 322
+  },
+  "budgets_applied": false,
+  "ceilings_increased_beyond_proposal": true,
+  "provider_requests_sent": 0,
+  "gecko_pacing": {
+    "rolling_requests_per_minute": 5,
+    "minimum_spacing_seconds": 12,
+    "public_endpoint_cache_seconds": 60,
+    "ceiling_unchanged": true
+  },
+  "discovery_schedule": {
+    "allowance": 12,
+    "interval_seconds": 600,
+    "independent_of_one_candidate": true
+  },
+  "news_schedule": {
+    "allowance": 4,
+    "interval_seconds": 1800,
+    "independent_of_entry": true
+  },
+  "rpc_limitation": "Sixty Helius read-only calls fund three complete 11-read qualifications, six recovery calls, one protected pre-entry liquidity refresh, eight protected exit refreshes, three post-entry security reads, and eight preliminary mint screens. A mint screen is not a completed qualification. The exit reserve is not spent on another candidate.",
+  "qualification": {
+    "ranking_minimum": 40,
+    "missing_data_is_favorable": false,
+    "rpc_reads_per_complete_candidate": 11,
+    "post_entry_rpc_reserve": 3,
+    "gecko_sol_usd_reads": 1,
+    "batched_method": "getMultipleAccounts"
+  },
+  "permitted_gecko_endpoints": {
+    "discovery": "https://api.geckoterminal.com/api/v2/networks/solana/new_pools",
+    "trades": "https://api.geckoterminal.com/api/v2/networks/solana/pools/{pool}/trades",
+    "sol_usd": "https://api.geckoterminal.com/api/v2/simple/networks/solana/token_price/So11111111111111111111111111111111111111112"
+  },
+  "request_allocation": {
+    "gecko_discovery_pool_snapshots": 12,
+    "gecko_trade_observations_full_hold": 242,
+    "gecko_liquidity_refreshes": 0,
+    "gecko_sol_usd": 1,
+    "gecko_sol_usd_fill_refreshes": 3,
+    "gecko_unallocated": 0,
+    "gecko_total": 258,
+    "trade_reads_replace_pool_snapshot_monitors": true,
+    "liquidity_refresh_endpoint": "solana_rpc getMultipleAccounts confirmed + getBlockTime",
+    "liquidity_provider_time": "getBlockTime of the vault context slot",
+    "sol_usd_provider_time_supported": false,
+    "solana_rpc_qualification": 33,
+    "solana_rpc_pre_entry_liquidity": 2,
+    "solana_rpc_exit_liquidity": 8,
+    "solana_rpc_post_entry": 3,
+    "solana_rpc_unallocated": 0,
+    "solana_rpc_total": 60,
+    "news": 4,
+    "combined": 322,
+    "shortfall": null,
+    "solana_rpc_qualification_recovery": 6,
+    "solana_rpc_mint_screens": 8
+  },
+  "fully_investigated_candidates_supported": 3,
+  "second_complete_assessment_supported": true,
+  "database": "data/stage49b2h_offline/prospective.db",
+  "ledger": "data/stage49_offline/stage49b2h_authorization.json",
+  "commands": {
+    "preflight": "python -m tools.stage49b_launcher --preflight --campaign stage49b2h",
+    "authorization": "python -m tools.stage49b_launcher --authorize --phrase \"AUTHORIZE STAGE49B2H PROSPECTIVE PAPER\" --manifest-hash <stage49b2h_manifest_sha256> --deadline <short-iso-deadline> --ledger data/stage49_offline/stage49b2h_authorization.json --database data/stage49b2h_offline/prospective.db",
+    "launch": "python -m tools.stage49b_launcher --launch --confirm-launch --phrase \"AUTHORIZE STAGE49B2H PROSPECTIVE PAPER\" --manifest-hash <stage49b2h_manifest_sha256> --ledger data/stage49_offline/stage49b2h_authorization.json --database data/stage49b2h_offline/prospective.db",
+    "status": "python -m tools.stage49b_launcher --status --database data/stage49b2h_offline/prospective.db",
+    "report": "python -m tools.stage49b_launcher --report --database data/stage49b2h_offline/prospective.db"
+  },
+  "solana_rpc_endpoint": "https://mainnet.helius-rpc.com",
+  "provider_proposal": {
+    "applied": false,
+    "increase_authorized": false,
+    "public_manifest_sha256": "6adb53e1d8ff6f0ea1b5aa66b8fec1f10589e6e533a8390a95a41bd136ce9ea5",
+    "current_public_endpoint": "https://api.mainnet-beta.solana.com",
+    "candidate_origin": "https://mainnet.helius-rpc.com",
+    "api_key_in_manifest": false,
+    "ceiling_change": {
+      "solana_rpc": {
+        "from": 29,
+        "to": 60
+      },
+      "combined": {
+        "from": 291,
+        "to": 322
+      }
+    }
+  },
+  "preserves_public_rpc_manifest": "stage49b2-prospective-paper",
+  "increase_authorized": false,
+  "rpc_configurations": {
+    "existing_29": {
+      "rpc_maximum": 29,
+      "complete_qualifications": 1,
+      "recovery_allowance": 2,
+      "preliminary_mint_screens": 3,
+      "mint_screens_are_qualifications": false,
+      "pre_entry_liquidity_rpc": 2,
+      "protected_liquidity_refresh_rpc": 10,
+      "post_entry_security_rpc": 3,
+      "exit_reserve_rpc": 8,
+      "exit_reserve_spent_on_new_candidates": false,
+      "estimated_helius_credits": "UNKNOWN",
+      "credit_assumption_not_in_stored_contract": 29,
+      "provider_request_ceiling": 291,
+      "fits_two_hours": true,
+      "binding_seconds": 3120
+    },
+    "proposed_60": {
+      "rpc_maximum": 60,
+      "complete_qualifications": 3,
+      "recovery_allowance": 6,
+      "preliminary_mint_screens": 8,
+      "mint_screens_are_qualifications": false,
+      "pre_entry_liquidity_rpc": 2,
+      "protected_liquidity_refresh_rpc": 10,
+      "post_entry_security_rpc": 3,
+      "exit_reserve_rpc": 8,
+      "exit_reserve_spent_on_new_candidates": false,
+      "estimated_helius_credits": "UNKNOWN",
+      "credit_assumption_not_in_stored_contract": 60,
+      "provider_request_ceiling": 322,
+      "fits_two_hours": true,
+      "binding_seconds": 3120
+    },
+    "expanded_100": {
+      "rpc_maximum": 100,
+      "complete_qualifications": 6,
+      "recovery_allowance": 12,
+      "preliminary_mint_screens": 9,
+      "mint_screens_are_qualifications": false,
+      "pre_entry_liquidity_rpc": 2,
+      "protected_liquidity_refresh_rpc": 10,
+      "post_entry_security_rpc": 3,
+      "exit_reserve_rpc": 8,
+      "exit_reserve_spent_on_new_candidates": false,
+      "estimated_helius_credits": "UNKNOWN",
+      "credit_assumption_not_in_stored_contract": 100,
+      "provider_request_ceiling": 362,
+      "fits_two_hours": true,
+      "binding_seconds": 3120
+    }
+  },
+  "recommended_rpc_ceiling": 60,
+  "helius_contract": {
+    "plan": "free",
+    "endpoint": "https://mainnet.helius-rpc.com",
+    "api_key_in_manifest": false,
+    "documented_methods": [
+      "getAccountInfo",
+      "getTokenLargestAccounts"
+    ],
+    "documented_credits_per_call": {
+      "getAccountInfo": 1,
+      "getTokenLargestAccounts": 1
+    },
+    "unpriced_methods": [
+      "getMultipleAccounts",
+      "getBlockTime",
+      "getRecentPrioritizationFees",
+      "getMinimumBalanceForRentExemption"
+    ],
+    "estimated_credit_consumption": "UNKNOWN",
+    "credit_assumption_not_in_stored_contract": "If every campaign RPC call cost the documented 1 credit, 29, 60, and 100 calls would consume 29, 60, and 100 credits.",
+    "free_plan_monthly_credits": 1000000,
+    "free_plan_requests_per_second": 10,
+    "campaign_spacing_seconds": 12,
+    "cooldown": "max(Retry-After, 10 seconds)",
+    "stored_response_samples": [
+      "getAccountInfo",
+      "getTokenLargestAccounts"
+    ],
+    "samples_absent": [
+      "getMultipleAccounts",
+      "getBlockTime",
+      "getRecentPrioritizationFees",
+      "getMinimumBalanceForRentExemption"
+    ]
+  },
+  "manifest_sha256": "cbbdcbfc64a91546a29e208d527f25df025b2af3ceb4d9f2f028772a0272c15f"
+}

@@ -11,6 +11,7 @@ from typing import Any
 
 from app.services.stage47_continuous_agent import MIN_FREE_DISK_BYTES
 from app.services.stage47_worker import GECKO_MULTI, SOLANA_RPC
+from app.services.stage47c_reliability import HELIUS_RPC_ORIGIN, helius_provider_contract
 from app.services.stage49a4_evidence import evidence_ledger_path
 from app.services.stage49a4_runner import (
     GenuineCampaignProvider,
@@ -18,6 +19,7 @@ from app.services.stage49a4_runner import (
     ScriptedProvider,
     _sha,
     campaign_request_permitted,
+    campaign_rpc_post_url,
     campaign_status,
     gecko_request_ceiling_source,
     initialize_campaign,
@@ -26,10 +28,12 @@ from app.services.stage49a4_runner import (
     revised_stage49b_manifest,
 )
 from app.services.stage49_paper import campaign_proposal
+from app.services.stage49b1_qualification import rpc_configuration_capacity
 
 AUTHORIZATION_PHRASE = "AUTHORIZE STAGE49B PROSPECTIVE PAPER"
 STAGE49B1_PHRASE = "AUTHORIZE STAGE49B1 PROSPECTIVE PAPER"
 STAGE49B2_PHRASE = "AUTHORIZE STAGE49B2 PROSPECTIVE PAPER"
+STAGE49B2H_PHRASE = "AUTHORIZE STAGE49B2H PROSPECTIVE PAPER"
 PROTECTED_DATABASES = {"meme_hunter.db", "prospective.db"}
 
 
@@ -262,6 +266,121 @@ def final_stage49b2_manifest() -> dict[str, Any]:
     return payload
 
 
+def final_stage49b2h_manifest() -> dict[str, Any]:
+    """Inactive Helius proposal. It does not authorize the larger RPC ceiling."""
+
+    previous = final_stage49b2_manifest()
+    contract = helius_provider_contract()
+    configurations = {
+        "existing_29": rpc_configuration_capacity(29),
+        "proposed_60": rpc_configuration_capacity(60),
+        "expanded_100": rpc_configuration_capacity(100),
+    }
+    recommended = configurations["proposed_60"]
+    allocation = dict(previous["request_allocation"])
+    allocation.update(
+        {
+            "solana_rpc_qualification": recommended["complete_qualifications"] * 11,
+            "solana_rpc_qualification_recovery": recommended["recovery_allowance"],
+            "solana_rpc_pre_entry_liquidity": recommended["pre_entry_liquidity_rpc"],
+            "solana_rpc_exit_liquidity": recommended["exit_reserve_rpc"],
+            "solana_rpc_post_entry": recommended["post_entry_security_rpc"],
+            "solana_rpc_mint_screens": recommended["preliminary_mint_screens"],
+            "solana_rpc_unallocated": 0,
+            "solana_rpc_total": 60,
+            "combined": recommended["provider_request_ceiling"],
+            "shortfall": None,
+        }
+    )
+    payload: dict[str, Any] = {
+        key: value
+        for key, value in previous.items()
+        if key != "manifest_sha256"
+    }
+    payload.update(
+        {
+            "campaign_id": "stage49b2h-prospective-paper",
+            "revision": "stage49b2h-helius-proposal",
+            "preserves_completed_campaign": previous["preserves_completed_campaign"],
+            "preserves_public_rpc_manifest": previous["campaign_id"],
+            "preserves_sha256": list(previous["preserves_sha256"]) + [previous["manifest_sha256"]],
+            "authorization_phrase": STAGE49B2H_PHRASE,
+            "budgets": {
+                "gecko": 258,
+                "solana_rpc": 60,
+                "news_rss": 4,
+                "social": 0,
+                "combined": recommended["provider_request_ceiling"],
+            },
+            "request_allocation": allocation,
+            "fully_investigated_candidates_supported": recommended["complete_qualifications"],
+            "second_complete_assessment_supported": recommended["complete_qualifications"] >= 2,
+            "database": "data/stage49b2h_offline/prospective.db",
+            "ledger": "data/stage49_offline/stage49b2h_authorization.json",
+            "activated": False,
+            "ceilings_increased_beyond_proposal": True,
+            "increase_authorized": False,
+            "provider_requests_sent": 0,
+            "solana_rpc_endpoint": HELIUS_RPC_ORIGIN,
+            "rpc_limitation": (
+                "Sixty Helius read-only calls fund three complete 11-read qualifications, "
+                "six recovery calls, one protected pre-entry liquidity refresh, eight protected exit refreshes, "
+                "three post-entry security reads, and eight preliminary mint screens. "
+                "A mint screen is not a completed qualification. The exit reserve is not spent on another candidate."
+            ),
+            "rpc_configurations": configurations,
+            "recommended_rpc_ceiling": 60,
+            "helius_contract": {
+                "plan": contract["plan"],
+                "endpoint": contract["endpoint"],
+                "api_key_in_manifest": False,
+                "documented_methods": contract["methods"],
+                "documented_credits_per_call": contract["credits_per_call"],
+                "unpriced_methods": [
+                    "getMultipleAccounts",
+                    "getBlockTime",
+                    "getRecentPrioritizationFees",
+                    "getMinimumBalanceForRentExemption",
+                ],
+                "estimated_credit_consumption": "UNKNOWN",
+                "credit_assumption_not_in_stored_contract": (
+                    "If every campaign RPC call cost the documented 1 credit, "
+                    "29, 60, and 100 calls would consume 29, 60, and 100 credits."
+                ),
+                "free_plan_monthly_credits": contract["free_plan_monthly_credits"],
+                "free_plan_requests_per_second": contract["free_plan_requests_per_second"],
+                "campaign_spacing_seconds": 12,
+                "cooldown": "max(Retry-After, 10 seconds)",
+                "stored_response_samples": ["getAccountInfo", "getTokenLargestAccounts"],
+                "samples_absent": [
+                    "getMultipleAccounts",
+                    "getBlockTime",
+                    "getRecentPrioritizationFees",
+                    "getMinimumBalanceForRentExemption",
+                ],
+            },
+            "provider_proposal": {
+                "applied": False,
+                "increase_authorized": False,
+                "public_manifest_sha256": previous["manifest_sha256"],
+                "current_public_endpoint": "https://api.mainnet-beta.solana.com",
+                "candidate_origin": HELIUS_RPC_ORIGIN,
+                "api_key_in_manifest": False,
+                "ceiling_change": {"solana_rpc": {"from": 29, "to": 60}, "combined": {"from": 291, "to": 322}},
+            },
+            "commands": {
+                "preflight": "python -m tools.stage49b_launcher --preflight --campaign stage49b2h",
+                "authorization": "python -m tools.stage49b_launcher --authorize --phrase \"AUTHORIZE STAGE49B2H PROSPECTIVE PAPER\" --manifest-hash <stage49b2h_manifest_sha256> --deadline <short-iso-deadline> --ledger data/stage49_offline/stage49b2h_authorization.json --database data/stage49b2h_offline/prospective.db",
+                "launch": "python -m tools.stage49b_launcher --launch --confirm-launch --phrase \"AUTHORIZE STAGE49B2H PROSPECTIVE PAPER\" --manifest-hash <stage49b2h_manifest_sha256> --ledger data/stage49_offline/stage49b2h_authorization.json --database data/stage49b2h_offline/prospective.db",
+                "status": "python -m tools.stage49b_launcher --status --database data/stage49b2h_offline/prospective.db",
+                "report": "python -m tools.stage49b_launcher --report --database data/stage49b2h_offline/prospective.db",
+            },
+        }
+    )
+    payload["manifest_sha256"] = _sha({key: value for key, value in payload.items() if key != "manifest_sha256"})
+    return payload
+
+
 def evidence_preservation() -> dict[str, Any]:
     """Read the consumed evidence ledger. This does not reset or reauthorize it."""
 
@@ -285,10 +404,13 @@ def evidence_preservation() -> dict[str, Any]:
 
 
 def preflight_stage49b(manifest_hash: str | None = None, campaign: str | None = None) -> dict[str, Any]:
+    stage49b2h = final_stage49b2h_manifest()
     stage49b2 = final_stage49b2_manifest()
     stage49b1 = final_stage49b1_manifest()
     stage49b = final_stage49b_manifest()
-    if campaign == "stage49b2" or manifest_hash == stage49b2["manifest_sha256"]:
+    if campaign == "stage49b2h" or manifest_hash == stage49b2h["manifest_sha256"]:
+        manifest = stage49b2h
+    elif campaign == "stage49b2" or manifest_hash == stage49b2["manifest_sha256"]:
         manifest = stage49b2
     elif campaign == "stage49b1" or manifest_hash == stage49b1["manifest_sha256"]:
         manifest = stage49b1
@@ -339,7 +461,10 @@ def authorize_stage49b(
     stage49b = final_stage49b_manifest()
     stage49b1 = final_stage49b1_manifest()
     stage49b2 = final_stage49b2_manifest()
-    if phrase == STAGE49B2_PHRASE and manifest_hash == stage49b2["manifest_sha256"]:
+    stage49b2h = final_stage49b2h_manifest()
+    if phrase == STAGE49B2H_PHRASE and manifest_hash == stage49b2h["manifest_sha256"]:
+        manifest = stage49b2h
+    elif phrase == STAGE49B2_PHRASE and manifest_hash == stage49b2["manifest_sha256"]:
         manifest = stage49b2
     elif phrase == STAGE49B1_PHRASE and manifest_hash == stage49b1["manifest_sha256"]:
         manifest = stage49b1
@@ -501,7 +626,7 @@ def default_campaign_transport(spec: dict[str, Any]) -> dict[str, Any]:
     try:
         if spec["method"] == "POST":
             payload = {"jsonrpc": "2.0", "id": 1, "method": spec["rpc_method"], "params": spec["params"]}
-            response = httpx.post(spec["endpoint"], json=payload, timeout=timeout, follow_redirects=False)
+            response = httpx.post(campaign_rpc_post_url(spec), json=payload, timeout=timeout, follow_redirects=False)
         else:
             response = httpx.get(spec["endpoint"], timeout=timeout, follow_redirects=False, headers={"Accept": "application/json"})
     except httpx.TimeoutException as exc:
@@ -572,9 +697,11 @@ def launch_operator_campaign(
 
     if confirm_launch is not True:
         raise RuntimeError("LAUNCH_NOT_CONFIRMED")
-    if phrase not in {AUTHORIZATION_PHRASE, STAGE49B1_PHRASE, STAGE49B2_PHRASE}:
+    if phrase not in {AUTHORIZATION_PHRASE, STAGE49B1_PHRASE, STAGE49B2_PHRASE, STAGE49B2H_PHRASE}:
         raise RuntimeError("PILOT_NOT_AUTHORIZED")
-    if phrase == STAGE49B2_PHRASE:
+    if phrase == STAGE49B2H_PHRASE:
+        manifest = final_stage49b2h_manifest()
+    elif phrase == STAGE49B2_PHRASE:
         manifest = final_stage49b2_manifest()
     elif phrase == STAGE49B1_PHRASE:
         manifest = final_stage49b1_manifest()
@@ -584,7 +711,12 @@ def launch_operator_campaign(
         raise RuntimeError("MANIFEST_HASH_MISMATCH")
     if manifest["orders_enabled"] is not False or manifest["wallet_connected"] is not False:
         raise RuntimeError("PILOT_NOT_ACTIVATED")
-    if manifest["budgets"] != {"gecko": 258, "solana_rpc": 29, "news_rss": 4, "social": 0, "combined": 291}:
+    expected_budget = (
+        {"gecko": 258, "solana_rpc": 60, "news_rss": 4, "social": 0, "combined": 322}
+        if phrase == STAGE49B2H_PHRASE
+        else {"gecko": 258, "solana_rpc": 29, "news_rss": 4, "social": 0, "combined": 291}
+    )
+    if manifest["budgets"] != expected_budget:
         raise RuntimeError("BUDGET_MISMATCH")
     published_provider_limits()
     record = _load_authorization(ledger_path)
@@ -620,9 +752,10 @@ def launch_operator_campaign(
         provider_mode="genuine",
         strategy="balanced",
         duration_seconds=int(manifest["duration_seconds"]),
-        budgets={"gecko": 258, "solana_rpc": 29, "news_rss": 4},
+        budgets={"gecko": 258, "solana_rpc": int(manifest["budgets"]["solana_rpc"]), "news_rss": 4},
         spacing_seconds=12,
-        campaign_id=str(manifest["campaign_id"]) if phrase in {STAGE49B1_PHRASE, STAGE49B2_PHRASE} else "stage49a4-prospective-paper",
+        campaign_id=str(manifest["campaign_id"]) if phrase in {STAGE49B1_PHRASE, STAGE49B2_PHRASE, STAGE49B2H_PHRASE} else "stage49a4-prospective-paper",
+        solana_rpc_endpoint=str(manifest.get("solana_rpc_endpoint") or SOLANA_RPC),
     )
     record["state"] = "PAPER_LAUNCHED"
     record["activated"] = False
