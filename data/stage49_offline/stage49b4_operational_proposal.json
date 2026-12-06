@@ -1,6 +1,6 @@
 {
   "campaign_id": "stage49b4-prospective-paper",
-  "revision": "stage49b4-bonding-curve",
+  "revision": "stage49b4.1-verified-real-liquidity",
   "preserves_completed_campaign": "data/stage49b2h_offline/prospective.db",
   "preserves_sha256": [
     "6593298dd89e10c69244d75669df2f76149156baa70f675e0316ee4f38ba8d59",
@@ -236,7 +236,13 @@
     "virtual_reserves_are_withdrawable": false,
     "pumpswap_fees_used": false,
     "fee_config_required": true,
-    "budget_increase": false
+    "budget_increase": false,
+    "entry_liquidity": "real_quote_reserves_usd",
+    "gecko_reserve_authorizes_entry": false,
+    "gecko_reserve_comparable": false,
+    "virtual_reserves_count_as_liquidity": false,
+    "accumulated_fees_count_as_liquidity": false,
+    "rent_counts_as_liquidity": false
   },
-  "manifest_sha256": "db0c6f441b66967a932701821b7383488e79d165e1f416ae0679d2119fd96386"
+  "manifest_sha256": "b2c83a18f494f31823b6e730b58d6c21e8c68a87571a671f71950b72fb5db878"
 }

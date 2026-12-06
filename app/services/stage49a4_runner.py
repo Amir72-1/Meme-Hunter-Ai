@@ -1537,6 +1537,10 @@ class ProspectiveRunner:
         if same_mint is not None:
             self._set_state(candidate, "MONITORING", "duplicate mint already has a paper position", decision, now)
             return
+        entry_liquidity = verified_entry_liquidity(payload, self._strategy())
+        if entry_liquidity["curve"] is True and entry_liquidity["passes"] is not True:
+            self._set_state(candidate, "MONITORING", str(entry_liquidity["reason"]), decision, now)
+            return
         exposure = sum((Decimal(row["cost_basis"]) for row in open_rows), Decimal("0"))
         if exposure + size > settings["max_total_exposure"] * Decimal("100"):
             self._set_state(candidate, "MONITORING", "portfolio exposure limit reached", decision, now)
@@ -1679,6 +1683,9 @@ class ProspectiveRunner:
     def _attempt_exit(self, candidate: sqlite3.Row, position: sqlite3.Row, payload: dict[str, Any], reason: str, fraction: Decimal, decision: dict[str, Any], now: datetime) -> None:
         price = _decimal(payload.get("price_usd"))
         reserve = _decimal(payload.get("reserve_usd"))
+        if self._evidence(candidate).get("protocol") == "pump_fun_bonding_curve":
+            snapshot = payload.get("liquidity") if isinstance(payload.get("liquidity"), dict) else {}
+            reserve = _decimal(snapshot.get("vault_reserve_usd"))
         quantity = Decimal(position["quantity"]) * fraction
         genuine = self._provider_mode() != "mock"
         notional = None if price is None else quantity * price
@@ -1704,6 +1711,20 @@ class ProspectiveRunner:
             quote = None
             result_class = SYNTHETIC
             known_failure = None
+        if (
+            self._evidence(candidate).get("protocol") == "pump_fun_bonding_curve"
+            and notional is not None
+            and reserve is not None
+            and reserve > 0
+            and notional > reserve
+        ):
+            self.connection.execute("UPDATE positions SET status = 'EXIT_PENDING' WHERE id = ?", (position["id"],))
+            self._set_state(candidate, "EXIT_PENDING", reason + "; verified exit liquidity is below the sell", decision, now)
+            self.connection.execute(
+                "INSERT INTO events (at, kind, detail) VALUES (?, 'exit_unfunded', ?)",
+                (_now_text(now), reason),
+            )
+            return
         if price is None or reserve is None or reserve <= 0 or quantity <= 0:
             self.connection.execute("UPDATE positions SET status = 'EXIT_PENDING' WHERE id = ?", (position["id"],))
             self._set_state(candidate, "EXIT_PENDING", reason + "; fill not invented", decision, now)
@@ -1990,6 +2011,8 @@ class ProspectiveRunner:
             fresh = freshness_decision(payload.get("provider_observed_at"), payload.get("retrieved_at"))
             if fresh["executable"] is True:
                 self._enter(candidate, payload, decision, now)
+            return
+        self._update_candidate(candidate, decision, now)
 
     def _monitoring_need(self, now: datetime) -> dict[str, Any]:
         campaign = self.connection.execute("SELECT expires_at FROM campaign WHERE id = 1").fetchone()
@@ -3293,6 +3316,50 @@ def _interval(state: str, decision: dict[str, Any]) -> int:
     return 300
 
 
+def verified_entry_liquidity(payload: dict[str, Any], profile: str) -> dict[str, Any]:
+    """Strategy threshold for one observation. A bonding curve uses real quote USD."""
+
+    settings = PROFILES[profile if profile in PROFILES else DEFAULT_PROFILE]
+    minimum = settings["min_reserve_usd"]
+    records = payload.get("evidence_records") if isinstance(payload.get("evidence_records"), dict) else {}
+    snapshot = payload.get("liquidity") if isinstance(payload.get("liquidity"), dict) else None
+    curve = records.get("protocol") == "pump_fun_bonding_curve" or (
+        isinstance(snapshot, dict) and snapshot.get("provider_reserve_is_not_real_liquidity") is True
+    )
+    if not curve:
+        amount = _decimal(payload.get("reserve_usd"))
+        return {
+            "curve": False,
+            "amount": amount,
+            "minimum": minimum,
+            "passes": amount is not None and amount >= minimum,
+            "reason": None if amount is not None and amount >= minimum else "published reserve is below the strategy threshold",
+            "classification": None,
+        }
+    classified = classify_liquidity(snapshot)
+    amount = _decimal(None if snapshot is None else snapshot.get("vault_reserve_usd"))
+    fresh = classified.get("classification") == "VERIFIED_LIQUIDITY"
+    passes = fresh and amount is not None and amount > 0 and amount >= minimum
+    if passes:
+        reason = None
+    elif classified.get("classification") == "STALE_LIQUIDITY":
+        reason = "stale verified real liquidity"
+    elif amount is not None and amount <= 0 and fresh:
+        reason = "verified real liquidity is zero"
+    elif amount is not None and amount < minimum and fresh:
+        reason = "verified real liquidity is below the strategy threshold"
+    else:
+        reason = "verified real liquidity is missing"
+    return {
+        "curve": True,
+        "amount": amount,
+        "minimum": minimum,
+        "passes": passes,
+        "reason": reason,
+        "classification": classified.get("classification"),
+    }
+
+
 def assess_observation(history: list[dict[str, Any]], payload: dict[str, Any], profile: str, provider_mode: str) -> dict[str, Any]:
     """Reuse the Stage 48 decision and the Stage 49A.2 gate. No network."""
 
@@ -3345,6 +3412,7 @@ def assess_observation(history: list[dict[str, Any]], payload: dict[str, Any], p
         owners_verified=payload.get("owners_verified") is True,
     )
     reserve = _decimal(payload.get("reserve_usd"))
+    entry_liquidity = verified_entry_liquidity(payload, profile)
     if synthetic_costs:
         quote = quote_trade(cap, reserve, MEDIUM_COST, opening_account=False)
         cost_assessment = "SYNTHETIC_SENSITIVITY"
@@ -3363,8 +3431,7 @@ def assess_observation(history: list[dict[str, Any]], payload: dict[str, Any], p
         and gate["decision"] == "PASS_SECURITY_GATE"
         and viable
         and payload.get("identity_verified") is True
-        and reserve is not None
-        and reserve >= settings["min_reserve_usd"]
+        and entry_liquidity["passes"] is True
     )
     if gate["decision"] in {"REJECT_TOKEN"}:
         state = "REJECTED"
@@ -3385,6 +3452,11 @@ def assess_observation(history: list[dict[str, Any]], payload: dict[str, Any], p
     rationale = research["rationale"] if gate["decision"] == "PASS_SECURITY_GATE" else gate["reason"]
     if liquidity.get("applies") and liquidity.get("blocks_entry") is True and gate["decision"] == "PASS_SECURITY_GATE":
         rationale = "unresolved liquidity evidence blocks entry"
+    if entry_liquidity["curve"] is True and entry_liquidity["passes"] is not True and gate["decision"] not in {"REJECT_TOKEN", "EMERGENCY_EXIT_REQUIRED"}:
+        entry_allowed = False
+        if state == "ENTRY_ELIGIBLE":
+            state = "MONITORING"
+        rationale = entry_liquidity["reason"]
     return {
         "state": state,
         "entry_allowed": entry_allowed,
@@ -3401,6 +3473,9 @@ def assess_observation(history: list[dict[str, Any]], payload: dict[str, Any], p
         "result_class": SYNTHETIC if provider_mode == "mock" else "GENUINE_DATA_PAPER",
         "liquidity_blocks": liquidity.get("applies") is True and liquidity.get("blocks_entry") is True,
         "liquidity_classification": liquidity.get("classification"),
+        "entry_liquidity_usd": None if entry_liquidity["amount"] is None else format(entry_liquidity["amount"], "f"),
+        "entry_liquidity_minimum_usd": format(entry_liquidity["minimum"], "f"),
+        "entry_liquidity_source": "real_quote_reserves" if entry_liquidity["curve"] else "published_reserve",
     }
 
 

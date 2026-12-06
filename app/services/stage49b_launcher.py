@@ -434,7 +434,7 @@ def final_stage49b4_manifest() -> dict[str, Any]:
     payload.update(
         {
             "campaign_id": "stage49b4-prospective-paper",
-            "revision": "stage49b4-bonding-curve",
+            "revision": "stage49b4.1-verified-real-liquidity",
             "preserves_completed_campaign": "data/stage49b2h_offline/prospective.db",
             "preserves_helius_manifest": previous["campaign_id"],
             "preserves_sha256": list(previous["preserves_sha256"]) + [previous["manifest_sha256"]],
@@ -457,6 +457,12 @@ def final_stage49b4_manifest() -> dict[str, Any]:
                 "pumpswap_fees_used": False,
                 "fee_config_required": True,
                 "budget_increase": False,
+                "entry_liquidity": "real_quote_reserves_usd",
+                "gecko_reserve_authorizes_entry": False,
+                "gecko_reserve_comparable": False,
+                "virtual_reserves_count_as_liquidity": False,
+                "accumulated_fees_count_as_liquidity": False,
+                "rent_counts_as_liquidity": False,
             },
             "commands": {
                 "preflight": "python -m tools.stage49b_launcher --preflight --campaign stage49b4",

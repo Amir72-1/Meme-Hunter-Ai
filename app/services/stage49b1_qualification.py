@@ -704,6 +704,9 @@ def _bonding_curve_liquidity_snapshot(evidence: dict[str, Any], vaults: list[dic
         "provider_reserve_usd": None if provider is None else format(provider, "f"),
         "vault_reserve_usd": None if vault_usd is None else format(vault_usd, "f"),
         "provider_reserve_is_not_real_liquidity": True,
+        "reserve_measures_comparable": False,
+        "external_reserve_authorizes_entry": False,
+        "verified_liquidity_definition": "real_quote_reserves converted at sol_usd; virtual reserves, accumulated fees, and rent are excluded",
         "virtual_reserves_are_withdrawable": False,
         "real_quote_reserves": None if real_quote is None else str(int(real_quote)),
     }

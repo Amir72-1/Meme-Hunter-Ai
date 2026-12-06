@@ -1088,8 +1088,9 @@ def classify_liquidity(snapshot: dict[str, Any] | None) -> dict[str, Any]:
         }
     provider = _decimal_cost(snapshot.get("provider_reserve_usd"))
     vault = _decimal_cost(snapshot.get("vault_reserve_usd"))
+    noncomparable = snapshot.get("provider_reserve_is_not_real_liquidity") is True
     disagreement = False
-    if provider is not None and vault is not None and snapshot.get("provider_reserve_is_not_real_liquidity") is not True:
+    if provider is not None and vault is not None and not noncomparable:
         baseline = max(abs(provider), abs(vault), Decimal("1"))
         disagreement = abs(provider - vault) / baseline > Decimal("0.25")
     verified_identity = all(
@@ -1108,7 +1109,7 @@ def classify_liquidity(snapshot: dict[str, Any] | None) -> dict[str, Any]:
         classification = "STALE_LIQUIDITY"
     elif snapshot.get("vault_addresses_verified") is not True or snapshot.get("layout_applicable") is not True:
         classification = "UNVERIFIED_VAULT_IDENTITY"
-    elif provider is None or vault is None or snapshot.get("reserve_valuation_supported") is not True:
+    elif vault is None or snapshot.get("reserve_valuation_supported") is not True or (provider is None and not noncomparable):
         classification = "MISSING_LIQUIDITY"
     elif disagreement or not verified_identity:
         classification = "LIQUIDITY_DISCREPANCY" if disagreement else "MISSING_LIQUIDITY"
@@ -1126,6 +1127,8 @@ def classify_liquidity(snapshot: dict[str, Any] | None) -> dict[str, Any]:
         "disagreement_classification": "LIQUIDITY_DISCREPANCY" if disagreement else None,
         "provider_reserve_usd": None if provider is None else format(provider, "f"),
         "vault_reserve_usd": None if vault is None else format(vault, "f"),
+        "reserve_measures_comparable": not noncomparable,
+        "external_reserve_authorizes_entry": not noncomparable,
         "applies_to_other_candidates": snapshot.get("applies_to_other_candidates") is True,
         "historical_case": snapshot.get("historical_case") is True,
     }
