@@ -24,8 +24,13 @@ from app.services.stage49b1_qualification import (
     LIQUIDITY_REFRESH_RPC,
     QUALIFY_KINDS,
     QUALIFY_RPC_KINDS,
+    DISCOVERY_JOB_PRIORITY,
+    FRESHNESS_SECONDS,
+    QUALIFICATION_RECOVERY_LIMIT,
     RPC_POST_ENTRY_RESERVE,
     RPC_QUALIFICATION_READS,
+    RPC_QUALIFICATION_RECOVERY,
+    TRADE_OBSERVATION_CEILING,
     SOL_USD_URL,
     block_time_from_rpc,
     campaign_trade_from_body,
@@ -426,7 +431,7 @@ def initialize_campaign(
         connection.execute(
             """
             INSERT INTO jobs (job_key, kind, provider, priority, due_at, status, candidate_id, mint, pool)
-            VALUES ('discover-0', 'discover', 'gecko', 40, ?, 'SCHEDULED', NULL, NULL, NULL)
+            VALUES ('discover-0', 'discover', 'gecko', 32, ?, 'SCHEDULED', NULL, NULL, NULL)
             """,
             (started,),
         )
@@ -948,6 +953,7 @@ class ProspectiveRunner:
     def _expire(self, now: datetime) -> None:
         campaign = self.connection.execute("SELECT expires_at, state FROM campaign WHERE id = 1").fetchone()
         if campaign and campaign["state"] == "RUNNING" and _parse_time(_now_text(now)) >= _parse_time(campaign["expires_at"]):
+            self._close_abandoned_qualifications(now, "campaign deadline")
             self.connection.execute("UPDATE campaign SET state = 'EXPIRED', stop_reason = 'deadline' WHERE id = 1")
             self.connection.commit()
 
@@ -1171,9 +1177,11 @@ class ProspectiveRunner:
         except ProviderRateLimit as exc:
             self._persist_failure(job, now, exc)
             self._set_cooldown(job["provider"], now, exc.retry_after_seconds)
+            self._after_provider_failure(job, now, "RATE_LIMITED")
             return {"job_key": job["job_key"], "status": "FAILED", "error": "RATE_LIMITED", "retried": False}
         except Exception as exc:
             self._persist_failure(job, now, exc)
+            self._after_provider_failure(job, now, type(exc).__name__)
             return {"job_key": job["job_key"], "status": "FAILED", "error": str(exc)}
         if isinstance(payload, dict):
             payload["retrieved_at"] = _now_text(now)
@@ -1215,6 +1223,7 @@ class ProspectiveRunner:
 
     def _apply(self, job: sqlite3.Row, payload: dict[str, Any], now: datetime) -> dict[str, Any]:
         if job["kind"] == "discover":
+            self._record_discovery_timing(job, now)
             result = self._discover(payload, now)
             self._ensure_discovery(now)
             return result
@@ -1243,10 +1252,19 @@ class ProspectiveRunner:
         if candidate["state"] in {"REJECTED", "SECURITY_BLOCKED"}:
             self._ensure_discovery(now)
             return {"job_key": job["job_key"], "status": candidate["state"], "mint": candidate["mint"]}
+        terminal = self._evidence(candidate).get("qualification")
+        if isinstance(terminal, dict) and terminal.get("status") in {"INCOMPLETE", "REJECTED"} and self._open_position(candidate["mint"], candidate["pool"]) is None:
+            self._ensure_discovery(now)
+            return {"job_key": job["job_key"], "status": terminal["status"], "mint": candidate["mint"]}
         classification = self._record_market_observation(candidate, payload, now)
         self._remember_pool_snapshot(candidate, payload)
         if classification == "cached_identical":
-            self._schedule_followup(candidate, {"priority": candidate["priority"], "entry_allowed": False, "liquidity_blocks": False}, now)
+            self._schedule_followup(
+                candidate,
+                {"priority": candidate["priority"], "entry_allowed": False, "liquidity_blocks": False},
+                now,
+                repeated=True,
+            )
             return {"job_key": job["job_key"], "status": "CACHED_DUPLICATE", "counted_as_momentum": False, "mint": candidate["mint"]}
         if classification == "invalid":
             self._ensure_discovery(now)
@@ -2069,7 +2087,7 @@ class ProspectiveRunner:
         self.connection.execute(
             """
             INSERT OR IGNORE INTO jobs (job_key, kind, provider, priority, due_at, status, candidate_id, mint, pool)
-            VALUES (?, 'discover', 'gecko', 40, ?, 'SCHEDULED', NULL, NULL, NULL)
+            VALUES (?, 'discover', 'gecko', 32, ?, 'SCHEDULED', NULL, NULL, NULL)
             """,
             (f"discover-{count}", _now_text(due)),
         )
@@ -2160,7 +2178,143 @@ class ProspectiveRunner:
             (max(1, 100 - int(evidence["rank"]["score"])), candidate["id"]),
         )
 
-    def _schedule_market_followup(self, candidate: sqlite3.Row, now: datetime) -> None:
+    def _selection_key(self, item: tuple[int, sqlite3.Row]) -> tuple[Any, ...]:
+        score, row = item
+        rank = self._evidence(row).get("rank") if isinstance(self._evidence(row).get("rank"), dict) else {}
+        tie = rank.get("tie_break") if isinstance(rank.get("tie_break"), dict) else {}
+        try:
+            reserve = Decimal(str(tie.get("reserve_usd") or "0"))
+        except Exception:
+            reserve = Decimal("0")
+        return (
+            int(rank.get("score") or score),
+            reserve,
+            int(tie.get("net_buys") or 0),
+            int(tie.get("buyers") or 0),
+            str(tie.get("pool_created_at") or ""),
+        )
+
+    def _trade_observations_used(self) -> int:
+        row = self.connection.execute(
+            """
+            SELECT COUNT(*) AS n FROM jobs
+            WHERE kind IN ('monitor', 'exit_check') AND dispatch_state = 'DISPATCHED'
+            """
+        ).fetchone()
+        return int(row["n"] if row else 0)
+
+    def _entry_needs_the_current_liquidity(self, now: datetime) -> bool:
+        """Another full liquidity cycle would leave no RPC for the protected exit reserve."""
+
+        rpc = self.connection.execute("SELECT * FROM budgets WHERE provider = 'solana_rpc'").fetchone()
+        if rpc is None:
+            return False
+        need = self._position_need(now)
+        projected = (
+            int(rpc["consumed"])
+            + int(rpc["reserved"])
+            + int(rpc["monitoring_reserved"])
+            + (2 * LIQUIDITY_REFRESH_RPC)
+            + int(need["rpc"])
+        )
+        return projected > int(rpc["maximum"])
+
+    def _release_unused_recovery(self) -> None:
+        row = self.connection.execute(
+            "SELECT qualification_reserved FROM budgets WHERE provider = 'solana_rpc'"
+        ).fetchone()
+        if row is None:
+            return
+        keep = min(int(row["qualification_reserved"]), RPC_POST_ENTRY_RESERVE)
+        self.connection.execute(
+            "UPDATE budgets SET qualification_reserved = ? WHERE provider = 'solana_rpc'",
+            (keep,),
+        )
+
+    def _monitor_delay(self, candidate: sqlite3.Row, evidence: dict[str, Any], now: datetime, *, repeated: bool) -> int:
+        if self._open_position(candidate["mint"], candidate["pool"]) is not None:
+            return 60
+        qualification = evidence.get("qualification") if isinstance(evidence.get("qualification"), dict) else {}
+        if qualification.get("status") == "COMPLETE" and not repeated and self._entry_needs_the_current_liquidity(now):
+            evidence["repeat_backoff"] = 0
+            self._save_evidence(candidate, evidence)
+            return FRESHNESS_SECONDS
+        level = int(evidence.get("repeat_backoff") or 0)
+        level = min(level + 1, 3) if repeated else 0
+        evidence["repeat_backoff"] = level
+        self._save_evidence(candidate, evidence)
+        return (300, 600, 1200, 1800)[level]
+
+    def _record_discovery_timing(self, job: sqlite3.Row, now: datetime) -> None:
+        age = (_parse_time(_now_text(now)) - _parse_time(job["due_at"])).total_seconds()
+        if age <= 60:
+            return
+        kind = "discovery_starved" if age >= DISCOVERY_INTERVAL_SECONDS else "discovery_delayed"
+        self.connection.execute(
+            "INSERT INTO events (at, kind, detail) VALUES (?, ?, ?)",
+            (_now_text(now), kind, f"queue_age_seconds={int(age)}"),
+        )
+
+    def _after_provider_failure(self, job: sqlite3.Row, now: datetime, reason: str) -> None:
+        if job["kind"] == "discover":
+            self._ensure_discovery(now)
+        elif job["kind"] in QUALIFY_KINDS:
+            self._recover_or_abandon(job, now, reason)
+        self.connection.commit()
+
+    def _recover_or_abandon(self, job: sqlite3.Row, now: datetime, reason: str) -> None:
+        if job["candidate_id"] is None:
+            return
+        candidate = self.connection.execute("SELECT * FROM candidates WHERE id = ?", (job["candidate_id"],)).fetchone()
+        if candidate is None or not self._qualification_active(candidate):
+            return
+        evidence = self._evidence(candidate)
+        qualification = evidence.get("qualification") if isinstance(evidence.get("qualification"), dict) else {}
+        attempts = int(qualification.get("recovery_attempts") or 0)
+        if attempts < QUALIFICATION_RECOVERY_LIMIT:
+            qualification["recovery_attempts"] = attempts + 1
+            qualification["last_failure"] = reason
+            evidence["qualification"] = qualification
+            self._save_evidence(candidate, evidence)
+            cooldown = self.connection.execute(
+                "SELECT until_at FROM provider_cooldown WHERE provider = ?",
+                (job["provider"],),
+            ).fetchone()
+            delay = 10
+            if cooldown is not None:
+                delay = max(delay, int((_parse_time(cooldown["until_at"]) - _parse_time(_now_text(now))).total_seconds()))
+            self._schedule_qualification_job(candidate, str(job["kind"]), now, delay=delay)
+            self.connection.execute(
+                "INSERT INTO events (at, kind, detail) VALUES (?, 'qualification_recovery', ?)",
+                (_now_text(now), f"{job['kind']} {reason} attempt {qualification['recovery_attempts']}"),
+            )
+            return
+        self._stop_qualification(candidate, f"qualification recovery exhausted: {reason}", now, reject=False)
+
+    def _close_abandoned_qualifications(self, now: datetime, reason: str) -> None:
+        rows = self.connection.execute("SELECT * FROM candidates").fetchall()
+        for candidate in rows:
+            if not self._qualification_active(candidate):
+                continue
+            evidence = self._evidence(candidate)
+            qualification = evidence.get("qualification") if isinstance(evidence.get("qualification"), dict) else {}
+            qualification["status"] = "INCOMPLETE"
+            qualification["reason"] = reason
+            evidence["qualification"] = qualification
+            self._save_evidence(candidate, evidence)
+            self.connection.execute(
+                "UPDATE candidates SET state = 'INSUFFICIENT_DATA', rationale = ? WHERE id = ? AND state NOT IN ('REJECTED', 'SECURITY_BLOCKED', 'POSITION_CLOSED')",
+                (reason, candidate["id"]),
+            )
+        self._release_qualification_hold()
+
+    def _schedule_market_followup(self, candidate: sqlite3.Row, now: datetime, *, repeated: bool = False) -> None:
+        if self._open_position(candidate["mint"], candidate["pool"]) is None and self._trade_observations_used() >= TRADE_OBSERVATION_CEILING:
+            self.connection.execute(
+                "INSERT INTO events (at, kind, detail) VALUES (?, 'monitor_ceiling', ?)",
+                (_now_text(now), "trade observation allocation is exhausted"),
+            )
+            return
         evidence = self._evidence(candidate)
         qualification = evidence.get("qualification") if isinstance(evidence.get("qualification"), dict) else {}
         rank = evidence.get("rank") if isinstance(evidence.get("rank"), dict) else {}
@@ -2172,7 +2326,8 @@ class ProspectiveRunner:
             and not waiting_for_qualification
         ):
             return
-        due = _now_text(_parse_time(_now_text(now)) + timedelta(seconds=300))
+        delay = self._monitor_delay(candidate, evidence, now, repeated=repeated)
+        due = _now_text(_parse_time(_now_text(now)) + timedelta(seconds=delay))
         job_key = f"monitor-{candidate['mint']}-{candidate['pool']}-{_now_text(now)}"
         self.connection.execute(
             """
@@ -2196,7 +2351,8 @@ class ProspectiveRunner:
                 ranked.append((int(rank.get("score") or 0), row))
         if not ranked:
             return
-        ranked.sort(key=lambda item: item[0], reverse=True)
+        ranked.sort(key=lambda item: str(item[1]["mint"]))
+        ranked.sort(key=self._selection_key, reverse=True)
         winner = ranked[0][1]
         if len(ranked) > 1:
             self.connection.execute(
@@ -2210,7 +2366,7 @@ class ProspectiveRunner:
         gecko = self.connection.execute("SELECT * FROM budgets WHERE provider = 'gecko'").fetchone()
         if rpc is None or gecko is None:
             return
-        need = RPC_QUALIFICATION_READS + RPC_POST_ENTRY_RESERVE
+        need = RPC_QUALIFICATION_READS + RPC_POST_ENTRY_RESERVE + RPC_QUALIFICATION_RECOVERY
         rpc_free = int(rpc["maximum"]) - int(rpc["consumed"]) - int(rpc["reserved"]) - int(rpc["monitoring_reserved"]) - int(rpc["qualification_reserved"])
         gecko_free = int(gecko["maximum"]) - int(gecko["consumed"]) - int(gecko["reserved"]) - int(gecko["monitoring_reserved"]) - int(gecko["qualification_reserved"])
         evidence = self._evidence(candidate)
@@ -2248,14 +2404,16 @@ class ProspectiveRunner:
     def _schedule_qualification_job(self, candidate: sqlite3.Row, step: str, now: datetime, *, delay: int = 0) -> None:
         provider = "gecko" if step == "sol_usd" else "solana_rpc"
         due = _now_text(_parse_time(_now_text(now)) + timedelta(seconds=delay))
-        snapshot = int(self._evidence(candidate).get("qualification", {}).get("snapshots") or 0)
+        qualification = self._evidence(candidate).get("qualification") if isinstance(self._evidence(candidate).get("qualification"), dict) else {}
+        snapshot = int(qualification.get("snapshots") or 0)
+        attempt = int(qualification.get("recovery_attempts") or 0)
         suffix = f"-{snapshot + 1}" if step == "holders" else ""
         self.connection.execute(
             """
             INSERT OR IGNORE INTO jobs (job_key, kind, provider, priority, due_at, status, candidate_id, mint, pool)
             VALUES (?, ?, ?, 25, ?, 'SCHEDULED', ?, ?, ?)
             """,
-            (f"{step}-{candidate['mint']}{suffix}", step, provider, due, candidate["id"], candidate["mint"], candidate["pool"]),
+            (f"{step}-{candidate['mint']}{suffix}-r{attempt}", step, provider, due, candidate["id"], candidate["mint"], candidate["pool"]),
         )
 
     def _release_qualification_hold(self, *, keep_gecko: int = 0) -> None:
@@ -2275,6 +2433,14 @@ class ProspectiveRunner:
         self._release_qualification_hold()
         state = "REJECTED" if reject else "INSUFFICIENT_DATA"
         self._set_state(candidate, state, reason, {"security_decision": state, "cost_assessment": UNKNOWN}, now)
+        self.connection.execute(
+            """
+            UPDATE jobs
+            SET status = 'CANCELLED'
+            WHERE candidate_id = ? AND kind IN ('monitor', 'exit_check') AND status = 'SCHEDULED'
+            """,
+            (candidate["id"],),
+        )
         self._ensure_discovery(now)
         self._rank_and_qualify(now)
 
@@ -2301,6 +2467,7 @@ class ProspectiveRunner:
             qualification["status"] = "COMPLETE"
             evidence["qualification"] = qualification
             self._save_evidence(candidate, evidence)
+            self._release_unused_recovery()
             self.connection.execute(
                 "UPDATE candidates SET rationale = ? WHERE id = ?",
                 ("qualification evidence is complete", candidate["id"]),
@@ -2572,14 +2739,14 @@ class ProspectiveRunner:
                 return row.get("provider_observed_at")
         return None
 
-    def _schedule_followup(self, candidate: sqlite3.Row, decision: dict[str, Any], now: datetime) -> None:
+    def _schedule_followup(self, candidate: sqlite3.Row, decision: dict[str, Any], now: datetime, *, repeated: bool = False) -> None:
         fresh = self.connection.execute("SELECT * FROM candidates WHERE id = ?", (candidate["id"],)).fetchone()
         if self._qualification_active(fresh):
-            self._schedule_market_followup(fresh, now)
+            self._schedule_market_followup(fresh, now, repeated=repeated)
             return
         qualification = self._evidence(fresh).get("qualification") if isinstance(self._evidence(fresh).get("qualification"), dict) else {}
         if qualification.get("status") == "COMPLETE" and self._open_position(fresh["mint"], fresh["pool"]) is None and fresh["state"] not in {"REJECTED", "SECURITY_BLOCKED", "POSITION_CLOSED", "EXPIRED"}:
-            self._schedule_market_followup(fresh, now)
+            self._schedule_market_followup(fresh, now, repeated=repeated)
             return
         open_position = self._open_position(fresh["mint"], fresh["pool"])
         blocked_without_position = open_position is None and (
@@ -2591,7 +2758,7 @@ class ProspectiveRunner:
             return
         rank = self._evidence(fresh).get("rank") if isinstance(self._evidence(fresh).get("rank"), dict) else {}
         if rank.get("qualifies_for_rpc") is True and not qualification:
-            self._schedule_market_followup(fresh, now)
+            self._schedule_market_followup(fresh, now, repeated=repeated)
             return
         if open_position is None and not decision.get("entry_allowed") and self._market_count(fresh) >= UNQUALIFIED_MARKET_LIMIT:
             if fresh["state"] != "INSUFFICIENT_DATA":
@@ -2627,7 +2794,7 @@ class ProspectiveRunner:
         self.connection.execute(
             """
             INSERT OR IGNORE INTO jobs (job_key, kind, provider, priority, due_at, status, candidate_id, mint, pool)
-            VALUES (?, 'discover', 'gecko', 40, ?, 'SCHEDULED', NULL, NULL, NULL)
+            VALUES (?, 'discover', 'gecko', 32, ?, 'SCHEDULED', NULL, NULL, NULL)
             """,
             (f"discover-{count}", due),
         )

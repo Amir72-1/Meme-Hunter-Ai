@@ -253,4 +253,14 @@ def test_stage49b1_proposal_is_unactivated_and_separate() -> None:
     stored = json.loads(Path("data/stage49_offline/stage49b1_operational_proposal.json").read_text(encoding="utf-8"))
     assert stored["manifest_sha256"] == revised["manifest_sha256"]
     assert stored["activated"] is False
-    assert not Path("data/stage49b1_offline/prospective.db").exists()
+    completed = Path("data/stage49b1_offline/prospective.db")
+    if completed.exists():
+        preserved = sqlite3.connect(completed.resolve().as_uri() + "?mode=ro", uri=True)
+        preserved.row_factory = sqlite3.Row
+        campaign = preserved.execute("SELECT campaign_id, state, stop_reason FROM campaign WHERE id = 1").fetchone()
+        portfolio = preserved.execute("SELECT cash, starting_cash FROM portfolio WHERE id = 1").fetchone()
+        preserved.close()
+        assert campaign["campaign_id"] == "stage49b1-prospective-paper"
+        assert campaign["state"] == "EXPIRED"
+        assert campaign["stop_reason"] == "deadline"
+        assert portfolio["cash"] == portfolio["starting_cash"]

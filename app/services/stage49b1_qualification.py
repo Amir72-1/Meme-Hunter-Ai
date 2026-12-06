@@ -24,6 +24,10 @@ QUALIFICATION_SCORE_MINIMUM = 40
 FRESHNESS_SECONDS = 60
 RPC_QUALIFICATION_READS = 11
 RPC_POST_ENTRY_RESERVE = 3
+RPC_QUALIFICATION_RECOVERY = 2
+QUALIFICATION_RECOVERY_LIMIT = 2
+TRADE_OBSERVATION_CEILING = 242
+DISCOVERY_JOB_PRIORITY = 32
 GECKO_SOL_USD_READS = 1
 GECKO_SOL_USD_FILL_REFRESHES = 3
 LIQUIDITY_REFRESH_RPC = 2
@@ -92,12 +96,19 @@ def rank_market_observation(payload: dict[str, Any], *, retrieved_at: str | None
         missing.append("extension_review")
         components["extension_risk"] = 0
     score = sum(components.values())
+    net_buys = 0 if buys is None or sells is None else buys - sells
     return {
         "score": score,
         "components": components,
         "missing_not_scored": missing,
         "qualifies_for_rpc": score >= QUALIFICATION_SCORE_MINIMUM and components["extension_risk"] == 0,
         "missing_data_treated_as_favorable": False,
+        "tie_break": {
+            "reserve_usd": format(reserve, "f") if reserve is not None else "0",
+            "net_buys": net_buys,
+            "buyers": 0 if buyers is None else buyers,
+            "pool_created_at": _text(payload.get("pool_created_at")) or "",
+        },
     }
 
 
@@ -267,6 +278,7 @@ def discovered_pools_from_body(body: dict[str, Any], retrieved_at: str) -> list[
                 "sells": m5.get("sells") if isinstance(m5.get("sells"), int) else None,
                 "buyers": m5.get("buyers") if isinstance(m5.get("buyers"), int) else None,
                 "provider_observed_at": _text(attributes.get("pool_updated_at")),
+                "pool_created_at": _text(attributes.get("pool_created_at")),
                 "retrieved_at": retrieved_at,
             }
         )

@@ -29,6 +29,7 @@ from app.services.stage49_paper import campaign_proposal
 
 AUTHORIZATION_PHRASE = "AUTHORIZE STAGE49B PROSPECTIVE PAPER"
 STAGE49B1_PHRASE = "AUTHORIZE STAGE49B1 PROSPECTIVE PAPER"
+STAGE49B2_PHRASE = "AUTHORIZE STAGE49B2 PROSPECTIVE PAPER"
 PROTECTED_DATABASES = {"meme_hunter.db", "prospective.db"}
 
 
@@ -210,6 +211,57 @@ def final_stage49b1_manifest() -> dict[str, Any]:
     return payload
 
 
+def final_stage49b2_manifest() -> dict[str, Any]:
+    """Unactivated recovery proposal. It does not launch and does not raise the ceilings."""
+
+    previous = final_stage49b1_manifest()
+    allocation = dict(previous["request_allocation"])
+    allocation["solana_rpc_qualification_recovery"] = 2
+    allocation["solana_rpc_unallocated"] = 3
+    payload: dict[str, Any] = {
+        key: value
+        for key, value in previous.items()
+        if key != "manifest_sha256"
+    }
+    payload.update(
+        {
+            "campaign_id": "stage49b2-prospective-paper",
+            "revision": "stage49b2-operational-proposal",
+            "preserves_completed_campaign": previous["campaign_id"],
+            "preserves_sha256": list(previous["preserves_sha256"]) + [previous["manifest_sha256"]],
+            "authorization_phrase": STAGE49B2_PHRASE,
+            "request_allocation": allocation,
+            "database": "data/stage49b2_offline/prospective.db",
+            "ledger": "data/stage49_offline/stage49b2_authorization.json",
+            "activated": False,
+            "ceilings_increased_beyond_proposal": False,
+            "provider_requests_sent": 0,
+            "solana_rpc_endpoint": "https://api.mainnet-beta.solana.com",
+            "provider_proposal": {
+                "applied": False,
+                "reason": (
+                    "The public Solana RPC returned HTTP 429 on the second genuine read while this process "
+                    "had sent only one earlier RPC call. Other tenants share that endpoint. Configured Helius "
+                    "read-only infrastructure exists and is not activated."
+                ),
+                "current_endpoint": "https://api.mainnet-beta.solana.com",
+                "candidate_origin": "https://mainnet.helius-rpc.com",
+                "methods": "the same read-only account, holder, fee, rent, and block-time methods",
+                "ceiling_change": None,
+            },
+            "commands": {
+                "preflight": "python -m tools.stage49b_launcher --preflight --campaign stage49b2",
+                "authorization": "python -m tools.stage49b_launcher --authorize --phrase \"AUTHORIZE STAGE49B2 PROSPECTIVE PAPER\" --manifest-hash <stage49b2_manifest_sha256> --deadline <short-iso-deadline> --ledger data/stage49_offline/stage49b2_authorization.json --database data/stage49b2_offline/prospective.db",
+                "launch": "python -m tools.stage49b_launcher --launch --confirm-launch --phrase \"AUTHORIZE STAGE49B2 PROSPECTIVE PAPER\" --manifest-hash <stage49b2_manifest_sha256> --ledger data/stage49_offline/stage49b2_authorization.json --database data/stage49b2_offline/prospective.db",
+                "status": "python -m tools.stage49b_launcher --status --database data/stage49b2_offline/prospective.db",
+                "report": "python -m tools.stage49b_launcher --report --database data/stage49b2_offline/prospective.db",
+            },
+        }
+    )
+    payload["manifest_sha256"] = _sha({key: value for key, value in payload.items() if key != "manifest_sha256"})
+    return payload
+
+
 def evidence_preservation() -> dict[str, Any]:
     """Read the consumed evidence ledger. This does not reset or reauthorize it."""
 
@@ -233,9 +285,12 @@ def evidence_preservation() -> dict[str, Any]:
 
 
 def preflight_stage49b(manifest_hash: str | None = None, campaign: str | None = None) -> dict[str, Any]:
+    stage49b2 = final_stage49b2_manifest()
     stage49b1 = final_stage49b1_manifest()
     stage49b = final_stage49b_manifest()
-    if campaign == "stage49b1" or manifest_hash == stage49b1["manifest_sha256"]:
+    if campaign == "stage49b2" or manifest_hash == stage49b2["manifest_sha256"]:
+        manifest = stage49b2
+    elif campaign == "stage49b1" or manifest_hash == stage49b1["manifest_sha256"]:
         manifest = stage49b1
     elif campaign in {None, "", "stage49b"} or manifest_hash == stage49b["manifest_sha256"]:
         manifest = stage49b
@@ -283,7 +338,10 @@ def authorize_stage49b(
 
     stage49b = final_stage49b_manifest()
     stage49b1 = final_stage49b1_manifest()
-    if phrase == STAGE49B1_PHRASE and manifest_hash == stage49b1["manifest_sha256"]:
+    stage49b2 = final_stage49b2_manifest()
+    if phrase == STAGE49B2_PHRASE and manifest_hash == stage49b2["manifest_sha256"]:
+        manifest = stage49b2
+    elif phrase == STAGE49B1_PHRASE and manifest_hash == stage49b1["manifest_sha256"]:
         manifest = stage49b1
     elif phrase == AUTHORIZATION_PHRASE and manifest_hash == stage49b["manifest_sha256"]:
         manifest = stage49b
@@ -514,9 +572,14 @@ def launch_operator_campaign(
 
     if confirm_launch is not True:
         raise RuntimeError("LAUNCH_NOT_CONFIRMED")
-    if phrase not in {AUTHORIZATION_PHRASE, STAGE49B1_PHRASE}:
+    if phrase not in {AUTHORIZATION_PHRASE, STAGE49B1_PHRASE, STAGE49B2_PHRASE}:
         raise RuntimeError("PILOT_NOT_AUTHORIZED")
-    manifest = final_stage49b1_manifest() if phrase == STAGE49B1_PHRASE else final_stage49b_manifest()
+    if phrase == STAGE49B2_PHRASE:
+        manifest = final_stage49b2_manifest()
+    elif phrase == STAGE49B1_PHRASE:
+        manifest = final_stage49b1_manifest()
+    else:
+        manifest = final_stage49b_manifest()
     if manifest_hash != manifest["manifest_sha256"] or manifest["mode"] != "PAPER_ONLY" or manifest["activated"] is not False:
         raise RuntimeError("MANIFEST_HASH_MISMATCH")
     if manifest["orders_enabled"] is not False or manifest["wallet_connected"] is not False:
@@ -559,7 +622,7 @@ def launch_operator_campaign(
         duration_seconds=int(manifest["duration_seconds"]),
         budgets={"gecko": 258, "solana_rpc": 29, "news_rss": 4},
         spacing_seconds=12,
-        campaign_id=str(manifest["campaign_id"]) if phrase == STAGE49B1_PHRASE else "stage49a4-prospective-paper",
+        campaign_id=str(manifest["campaign_id"]) if phrase in {STAGE49B1_PHRASE, STAGE49B2_PHRASE} else "stage49a4-prospective-paper",
     )
     record["state"] = "PAPER_LAUNCHED"
     record["activated"] = False

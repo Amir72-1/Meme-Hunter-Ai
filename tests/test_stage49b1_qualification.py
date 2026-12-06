@@ -610,8 +610,14 @@ def test_rate_limit_is_counted_once_and_not_retried(tmp_path: Path) -> None:
     assert limited
     assert all(item["retried"] is False for item in limited)
     assert runner.connection.execute("SELECT consumed FROM budgets WHERE provider = 'gecko'").fetchone()[0] == 1
-    assert runner.connection.execute("SELECT status FROM jobs WHERE provider = 'gecko'").fetchone()[0] == "FAILED"
-    assert runner.connection.execute("SELECT COUNT(*) FROM jobs WHERE provider = 'gecko' AND status = 'SCHEDULED'").fetchone()[0] == 0
+    assert runner.connection.execute("SELECT status FROM jobs WHERE job_key = 'discover-0'").fetchone()[0] == "FAILED"
+    scheduled = runner.connection.execute(
+        "SELECT due_at FROM jobs WHERE provider = 'gecko' AND status = 'SCHEDULED'"
+    ).fetchall()
+    assert scheduled
+    assert all(
+        datetime.fromisoformat(row["due_at"]) >= START + timedelta(seconds=600) for row in scheduled
+    )
     runner.close()
 
 
@@ -668,9 +674,19 @@ def test_stage49b1_preflight_selects_its_own_manifest(tmp_path: Path) -> None:
     assert record["state"] == "AUTHORIZED_NOT_LAUNCHED"
     assert record["campaign_id"] == "stage49b1-prospective-paper"
     assert not (tmp_path / "not-created.db").exists()
-    assert not Path("data/stage49_offline/stage49b1_authorization.json").exists()
-    assert not Path("data/stage49b1_offline/prospective.db").exists()
-    assert not Path("data/stage49_offline/stage49b1_authorization.json").exists()
+    completed = Path("data/stage49b1_offline/prospective.db")
+    if completed.exists():
+        preserved = sqlite3.connect(completed.resolve().as_uri() + "?mode=ro", uri=True)
+        preserved.row_factory = sqlite3.Row
+        campaign = preserved.execute("SELECT campaign_id, state, stop_reason FROM campaign WHERE id = 1").fetchone()
+        preserved.close()
+        assert campaign["campaign_id"] == "stage49b1-prospective-paper"
+        assert campaign["state"] == "EXPIRED"
+        assert campaign["stop_reason"] == "deadline"
+    ledger = Path("data/stage49_offline/stage49b1_authorization.json")
+    if ledger.exists():
+        launched = json.loads(ledger.read_text(encoding="utf-8"))
+        assert launched["state"] == "PAPER_LAUNCHED"
 
 
 def test_fee_pda_is_stable() -> None:

@@ -1,0 +1,109 @@
+{
+  "campaign_id": "stage49b2-prospective-paper",
+  "revision": "stage49b2-operational-proposal",
+  "preserves_completed_campaign": "stage49b1-prospective-paper",
+  "preserves_sha256": [
+    "6593298dd89e10c69244d75669df2f76149156baa70f675e0316ee4f38ba8d59",
+    "df62b18abf98a2e75ec4e949e9b07e804cd712a14acafdc245f3571b22d437ad",
+    "a7f934571905bcfadfb01299b6bfc730acbefca71923c79e0671f101539af5f2",
+    "e8da9d9925919868e5fcc4244c69a1283961d28f039fc6233c89d5fe8c5cd654",
+    "37362363a401e11d1a98a3c120dc296ac9a0725ae45d588fef1833d5c9fb571e"
+  ],
+  "replaces_prior_manifests": false,
+  "activated": false,
+  "mode": "PAPER_ONLY",
+  "orders_enabled": false,
+  "wallet_connected": false,
+  "execution_ready": false,
+  "duration_seconds": 7200,
+  "starting_virtual_usd": "100",
+  "strategy": "balanced",
+  "maximum_simultaneous_positions": 1,
+  "zero_trades_is_success": true,
+  "trades_guaranteed": false,
+  "authorization_phrase": "AUTHORIZE STAGE49B2 PROSPECTIVE PAPER",
+  "budgets": {
+    "gecko": 258,
+    "solana_rpc": 29,
+    "news_rss": 4,
+    "social": 0,
+    "combined": 291
+  },
+  "budgets_applied": false,
+  "ceilings_increased_beyond_proposal": false,
+  "provider_requests_sent": 0,
+  "gecko_pacing": {
+    "rolling_requests_per_minute": 5,
+    "minimum_spacing_seconds": 12,
+    "public_endpoint_cache_seconds": 60,
+    "ceiling_unchanged": true
+  },
+  "discovery_schedule": {
+    "allowance": 12,
+    "interval_seconds": 600,
+    "independent_of_one_candidate": true
+  },
+  "news_schedule": {
+    "allowance": 4,
+    "interval_seconds": 1800,
+    "independent_of_entry": true
+  },
+  "rpc_limitation": "29 Solana RPC calls support one complete unbatched assessment: a 20-call holder package, 6 execution-cost reads, and a 3-call post-entry reserve. A second complete assessment does not fit. Supported getMultipleAccounts batching keeps the same account evidence and reduces one qualification to 11 RPC reads, with 3 RPC calls reserved for post-entry monitoring. Liquidity freshness is a separate confirmed getMultipleAccounts of both vaults plus getBlockTime of that context slot: 2 calls before entry and 8 calls reserved for exit refreshes. SOL/USD has no provider timestamp, so its retrieval is bounded to 60 seconds and three fill refreshes are reserved. Another candidate can be partially evaluated only when an earlier candidate stops before that package is spent.",
+  "qualification": {
+    "ranking_minimum": 40,
+    "missing_data_is_favorable": false,
+    "rpc_reads_per_complete_candidate": 11,
+    "post_entry_rpc_reserve": 3,
+    "gecko_sol_usd_reads": 1,
+    "batched_method": "getMultipleAccounts"
+  },
+  "permitted_gecko_endpoints": {
+    "discovery": "https://api.geckoterminal.com/api/v2/networks/solana/new_pools",
+    "trades": "https://api.geckoterminal.com/api/v2/networks/solana/pools/{pool}/trades",
+    "sol_usd": "https://api.geckoterminal.com/api/v2/simple/networks/solana/token_price/So11111111111111111111111111111111111111112"
+  },
+  "request_allocation": {
+    "gecko_discovery_pool_snapshots": 12,
+    "gecko_trade_observations_full_hold": 242,
+    "gecko_liquidity_refreshes": 0,
+    "gecko_sol_usd": 1,
+    "gecko_sol_usd_fill_refreshes": 3,
+    "gecko_unallocated": 0,
+    "gecko_total": 258,
+    "trade_reads_replace_pool_snapshot_monitors": true,
+    "liquidity_refresh_endpoint": "solana_rpc getMultipleAccounts confirmed + getBlockTime",
+    "liquidity_provider_time": "getBlockTime of the vault context slot",
+    "sol_usd_provider_time_supported": false,
+    "solana_rpc_qualification": 11,
+    "solana_rpc_pre_entry_liquidity": 2,
+    "solana_rpc_exit_liquidity": 8,
+    "solana_rpc_post_entry": 3,
+    "solana_rpc_unallocated": 3,
+    "solana_rpc_total": 29,
+    "news": 4,
+    "combined": 291,
+    "shortfall": null,
+    "solana_rpc_qualification_recovery": 2
+  },
+  "fully_investigated_candidates_supported": 1,
+  "second_complete_assessment_supported": false,
+  "database": "data/stage49b2_offline/prospective.db",
+  "ledger": "data/stage49_offline/stage49b2_authorization.json",
+  "commands": {
+    "preflight": "python -m tools.stage49b_launcher --preflight --campaign stage49b2",
+    "authorization": "python -m tools.stage49b_launcher --authorize --phrase \"AUTHORIZE STAGE49B2 PROSPECTIVE PAPER\" --manifest-hash <stage49b2_manifest_sha256> --deadline <short-iso-deadline> --ledger data/stage49_offline/stage49b2_authorization.json --database data/stage49b2_offline/prospective.db",
+    "launch": "python -m tools.stage49b_launcher --launch --confirm-launch --phrase \"AUTHORIZE STAGE49B2 PROSPECTIVE PAPER\" --manifest-hash <stage49b2_manifest_sha256> --ledger data/stage49_offline/stage49b2_authorization.json --database data/stage49b2_offline/prospective.db",
+    "status": "python -m tools.stage49b_launcher --status --database data/stage49b2_offline/prospective.db",
+    "report": "python -m tools.stage49b_launcher --report --database data/stage49b2_offline/prospective.db"
+  },
+  "solana_rpc_endpoint": "https://api.mainnet-beta.solana.com",
+  "provider_proposal": {
+    "applied": false,
+    "reason": "The public Solana RPC returned HTTP 429 on the second genuine read while this process had sent only one earlier RPC call. Other tenants share that endpoint. Configured Helius read-only infrastructure exists and is not activated.",
+    "current_endpoint": "https://api.mainnet-beta.solana.com",
+    "candidate_origin": "https://mainnet.helius-rpc.com",
+    "methods": "the same read-only account, holder, fee, rent, and block-time methods",
+    "ceiling_change": null
+  },
+  "manifest_sha256": "6adb53e1d8ff6f0ea1b5aa66b8fec1f10589e6e533a8390a95a41bd136ce9ea5"
+}
