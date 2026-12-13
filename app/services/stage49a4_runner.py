@@ -46,7 +46,7 @@ from app.services.stage49b1_qualification import (
     freshness_decision,
     liquidity_snapshot,
     liquidity_timestamps_compatible,
-    owner_wallet_status,
+    classify_holder_owners,
     parse_multiple_accounts,
     pool_liquidity,
     priority_samples,
@@ -2997,13 +2997,24 @@ class ProspectiveRunner:
             qualification["step"] = step
             return None
         if step == "owners":
-            wallets = []
-            for account in parse_multiple_accounts(body):
-                status = owner_wallet_status(account)
-                wallets.append(status)
-                if status["verified"] is not True:
-                    return str(status["reason"])
-            evidence["owner_wallets"] = wallets
+            requested: list[str] = []
+            for row in evidence.get("token_accounts") or []:
+                if isinstance(row, dict) and row.get("owner") and row.get("owner") not in requested:
+                    requested.append(str(row["owner"]))
+            mint = pool = None
+            if evidence.get("protocol") == "pump_fun_bonding_curve":
+                mint = str(candidate["mint"])
+                pool = str(candidate["pool"])
+            classified = classify_holder_owners(
+                parse_multiple_accounts(body),
+                requested[:5],
+                curve_address=pool,
+                mint=mint,
+                pool=pool,
+            )
+            if classified["verified"] is not True:
+                return str(classified["reason"])
+            evidence["owner_wallets"] = classified["wallets"]
             evidence["owners_verified"] = True
             qualification["step"] = step
             return None

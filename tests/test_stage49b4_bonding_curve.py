@@ -19,7 +19,7 @@ from app.services.pumpswap_pool_layout import inspect_pumpswap_pool_layout
 from app.services.stage47_continuous_agent import MIN_FREE_DISK_BYTES
 from app.services.stage49_paper import classify_liquidity
 from app.services.stage49a4_runner import GenuineCampaignProvider, ProspectiveRunner, campaign_request_permitted
-from app.services.stage49b1_qualification import pool_liquidity, qualification_plan
+from app.services.stage49b1_qualification import SYSTEM_PROGRAM, classify_holder_owners, pool_liquidity, qualification_plan
 from app.services.stage49b_launcher import (
     STAGE49B4_PHRASE,
     authorize_stage49b,
@@ -309,6 +309,115 @@ def test_migration_keeps_the_position_and_a_second_pool_cannot_duplicate_the_min
         runner.close()
 
 
+def _owner_check(accounts: list, addresses: list[str], *, mint: str = MINT, pool: str = POOL):
+    return classify_holder_owners(accounts, addresses, curve_address=pool, mint=mint, pool=pool)
+
+
+def test_only_this_candidates_valid_bonding_curve_pda_is_inventory() -> None:
+    curve = _curve()
+    wallet_account = {"executable": False, "owner": SYSTEM_PROGRAM, "lamports": 1}
+    wallet = b58encode(bytes([4]) * 32)
+    other_mint = b58encode(bytes([62]) * 32)
+    other_pool = bonding_curve_pda(other_mint)
+    accepted = _owner_check([curve, wallet_account], [POOL, wallet])
+    assert accepted["verified"] is True
+    assert accepted["wallets"][0]["beneficial_ownership"] == "BONDING_CURVE_INVENTORY"
+    assert "entry_allowed" not in accepted
+    assert accepted["wallets"][1]["beneficial_ownership"] == "WALLET_ACCOUNT"
+    program_wallet = _owner_check([curve, curve], [wallet, POOL])
+    assert program_wallet["reason"] == "OWNER_IS_NOT_A_SYSTEM_WALLET"
+    different_curve = _owner_check([_curve()], [other_pool])
+    assert different_curve["verified"] is False
+    assert different_curve["reason"] == "OWNER_IS_NOT_A_SYSTEM_WALLET"
+    wrong_mint = _owner_check([curve], [POOL], mint=other_mint, pool=POOL)
+    assert wrong_mint["reason"] == "BONDING_CURVE_IDENTITY_MISMATCH"
+    executable = _owner_check([{"executable": True, "owner": PUMP_BONDING_CURVE_PROGRAM, "data": curve["data"]}], [POOL])
+    assert executable["reason"] == "OWNER_IS_NOT_A_SYSTEM_WALLET"
+    wrong_program = _owner_check([{"executable": False, "owner": SYSTEM_PROGRAM, "data": curve["data"], "lamports": 1}], [POOL])
+    assert wrong_program["reason"] == "WRONG_PROGRAM"
+    malformed = _owner_check([{"executable": False, "owner": PUMP_BONDING_CURVE_PROGRAM, "lamports": 1}], [POOL])
+    assert malformed["verified"] is False
+    assert malformed["reason"] != "BONDING_CURVE_INVENTORY"
+    missing = _owner_check([None], [wallet])
+    assert missing["reason"] == "OWNER_ACCOUNT_MISSING"
+    bare = classify_holder_owners([curve], [POOL], curve_address=POOL)
+    assert bare["verified"] is False
+
+
+def test_recorded_stage49b4_routes_keep_goat_blocked_and_reconcile_counts() -> None:
+    database = Path(__file__).resolve().parents[1] / "data" / "stage49b4_offline" / "prospective.db"
+    connection = sqlite3.connect(f"file:{database.as_posix()}?mode=ro", uri=True)
+    connection.row_factory = sqlite3.Row
+
+    def recorded(symbol: str) -> dict:
+        rows = connection.execute(
+            """
+            SELECT candidates.mint, candidates.pool, candidates.evidence_json
+            FROM candidates
+            JOIN jobs ON jobs.mint = candidates.mint AND jobs.kind = 'owners'
+            WHERE candidates.symbol = ?
+            """,
+            (symbol,),
+        ).fetchall()
+        assert len(rows) == 1
+        evidence = json.loads(rows[0]["evidence_json"])
+        owners: list[str] = []
+        for account in evidence.get("token_accounts") or []:
+            owner = account.get("owner") if isinstance(account, dict) else None
+            if owner and owner not in owners:
+                owners.append(owner)
+        job = connection.execute(
+            "SELECT response_json FROM jobs WHERE mint = ? AND kind = 'owners'",
+            (rows[0]["mint"],),
+        ).fetchone()
+        payload = json.loads(job["response_json"])
+        values = payload["raw_provider"]["body"]["result"]["value"]
+        accounts = [item if isinstance(item, dict) else None for item in values]
+        return classify_holder_owners(
+            accounts,
+            owners[:5],
+            curve_address=rows[0]["pool"],
+            mint=rows[0]["mint"],
+            pool=rows[0]["pool"],
+        )
+
+    try:
+        aura = recorded("$AURA")
+        cat = recorded("CAT")
+        goat = recorded("$GOAT")
+        assert aura["verified"] is True and cat["verified"] is True
+        assert aura["wallets"][0]["beneficial_ownership"] == "BONDING_CURVE_INVENTORY"
+        assert cat["wallets"][0]["beneficial_ownership"] == "BONDING_CURVE_INVENTORY"
+        assert "entry_allowed" not in aura and "entry_allowed" not in cat
+        assert goat["verified"] is False
+        assert goat["reason"] == "OWNER_ACCOUNT_MISSING"
+        states = dict(connection.execute("SELECT state, COUNT(*) AS n FROM candidates GROUP BY state"))
+        assert sum(states.values()) == 220
+        assert states["DISCOVERED"] == 101
+        assert states["INSUFFICIENT_DATA"] == 119
+        reasons = dict(connection.execute("SELECT rationale, COUNT(*) AS n FROM candidates GROUP BY rationale"))
+        assert reasons["OWNER_IS_NOT_A_SYSTEM_WALLET"] == 3
+        assert reasons["UNSUPPORTED_POOL_PROGRAM"] == 1
+        assert reasons["unqualified candidate has no further scheduled checks"] == 115
+        capped = connection.execute(
+            """
+            SELECT COUNT(*) FROM candidates AS candidate
+            WHERE candidate.rationale = 'unqualified candidate has no further scheduled checks'
+              AND NOT EXISTS (
+                SELECT 1 FROM jobs
+                WHERE jobs.candidate_id = candidate.id AND jobs.kind = 'pool_route'
+              )
+            """
+        ).fetchone()[0]
+        assert capped == 115
+        meteora = connection.execute(
+            "SELECT symbol FROM candidates WHERE rationale = 'UNSUPPORTED_POOL_PROGRAM'"
+        ).fetchone()
+        assert meteora["symbol"] == "SLOPMAS"
+    finally:
+        connection.close()
+
+
 def test_stage49b4_manifest_is_inactive_and_does_not_raise_the_ceilings(tmp_path: Path) -> None:
     manifest = final_stage49b4_manifest()
     previous = final_stage49b3_manifest()
@@ -323,8 +432,11 @@ def test_stage49b4_manifest_is_inactive_and_does_not_raise_the_ceilings(tmp_path
     assert manifest["manifest_sha256"] != previous["manifest_sha256"]
     assert preflight_stage49b()["campaign_id"] == "stage49b-prospective-paper"
     assert preflight_stage49b(campaign="stage49b4")["manifest_sha256"] == manifest["manifest_sha256"]
-    record = authorize_stage49b(STAGE49B4_PHRASE, tmp_path / "ledger.json", manifest["manifest_sha256"], deadline="2026-12-31T00:00:00+00:00", database=tmp_path / "not-created.db", now=START)
+    isolated = tmp_path / "stage49b4-manifest.db"
+    record = authorize_stage49b(STAGE49B4_PHRASE, tmp_path / "ledger.json", manifest["manifest_sha256"], deadline="2026-12-31T00:00:00+00:00", database=isolated, now=START)
     assert record["state"] == "AUTHORIZED_NOT_LAUNCHED"
-    assert not Path("data/stage49b4_offline/prospective.db").exists()
+    assert record["database"] == str(isolated)
+    assert record["manifest_sha256"] == manifest["manifest_sha256"]
+    assert not isolated.exists()
     stored = Path("data/stage49_offline/stage49b4_operational_proposal.json")
     assert json.loads(stored.read_text(encoding="utf-8"))["manifest_sha256"] == manifest["manifest_sha256"]

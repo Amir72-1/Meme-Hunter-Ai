@@ -8,7 +8,7 @@ from decimal import Decimal
 from typing import Any
 
 from app.services.pump_bonding_curve import DECODER as BONDING_CURVE_DECODER
-from app.services.pump_bonding_curve import decode_bonding_curve
+from app.services.pump_bonding_curve import bonding_curve_pda, decode_bonding_curve
 from app.services.pumpswap_fee_config import PUMP_BONDING_CURVE_PROGRAM
 from app.services.pumpswap_feeconfig_layout import (
     PUMP_FEE_PROGRAM_ID,
@@ -385,6 +385,86 @@ def owner_wallet_status(account: dict[str, Any] | None) -> dict[str, Any]:
             "executable": executable,
         }
     return {"verified": True, "reason": None, "beneficial_ownership": "WALLET_ACCOUNT", "executable": False}
+
+
+def _bonding_curve_inventory_status(
+    account: dict[str, Any] | None,
+    address: str | None,
+    *,
+    mint: str | None,
+    pool: str | None,
+) -> dict[str, Any] | None:
+    """Classify only this candidate's curve PDA. Any other address stays a wallet check."""
+
+    if not mint or not pool or address != pool:
+        return None
+    try:
+        derived = bonding_curve_pda(mint)
+    except ValueError:
+        return {
+            "verified": False,
+            "reason": "BONDING_CURVE_IDENTITY_MISMATCH",
+            "beneficial_ownership": UNKNOWN,
+            "executable": False,
+        }
+    if derived != pool:
+        return {
+            "verified": False,
+            "reason": "BONDING_CURVE_IDENTITY_MISMATCH",
+            "beneficial_ownership": UNKNOWN,
+            "executable": False,
+        }
+    if not isinstance(account, dict):
+        return owner_wallet_status(account)
+    program = str(account.get("owner") or "")
+    if account.get("executable") is True or program != PUMP_BONDING_CURVE_PROGRAM:
+        status = owner_wallet_status(account)
+        if status["verified"] is True:
+            return {
+                "verified": False,
+                "reason": "WRONG_PROGRAM",
+                "beneficial_ownership": UNKNOWN,
+                "executable": False,
+            }
+        return status
+    decoded = decode_bonding_curve(account, pool=pool, mint=mint)
+    if decoded.get("supported") is not True:
+        return {
+            "verified": False,
+            "reason": str(decoded.get("reason") or "UNSUPPORTED_BONDING_CURVE_LAYOUT"),
+            "beneficial_ownership": UNKNOWN,
+            "executable": False,
+        }
+    return {
+        "verified": True,
+        "reason": None,
+        "beneficial_ownership": "BONDING_CURVE_INVENTORY",
+        "executable": False,
+    }
+
+
+def classify_holder_owners(
+    accounts: list[dict[str, Any] | None],
+    addresses: list[str],
+    *,
+    curve_address: str | None = None,
+    mint: str | None = None,
+    pool: str | None = None,
+) -> dict[str, Any]:
+    """Verify holder wallets. Only this candidate's valid bonding-curve PDA is inventory."""
+
+    recorded_pool = pool or curve_address
+    if curve_address and pool and curve_address != pool:
+        recorded_pool = None
+    wallets = []
+    for index, account in enumerate(accounts):
+        address = addresses[index] if index < len(addresses) else None
+        inventory = _bonding_curve_inventory_status(account, address, mint=mint, pool=recorded_pool)
+        status = inventory if inventory is not None else owner_wallet_status(account)
+        wallets.append(status)
+        if status["verified"] is not True:
+            return {"verified": False, "reason": status["reason"], "wallets": wallets}
+    return {"verified": True, "reason": None, "wallets": wallets}
 
 
 def fee_bps_from_accounts(accounts: list[dict[str, Any] | None]) -> dict[str, Any]:
