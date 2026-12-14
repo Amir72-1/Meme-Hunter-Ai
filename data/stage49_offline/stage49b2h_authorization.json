@@ -1,0 +1,13 @@
+{
+  "campaign_id": "stage49b2h-prospective-paper",
+  "manifest_sha256": "cbbdcbfc64a91546a29e208d527f25df025b2af3ceb4d9f2f028772a0272c15f",
+  "state": "PAPER_LAUNCHED",
+  "activated": false,
+  "orders_enabled": false,
+  "wallet_connected": false,
+  "mode": "PAPER_ONLY",
+  "provider_requests_sent": 0,
+  "deadline": "2026-12-06T20:33:20+00:00",
+  "database": "data\\stage49b2h_offline\\prospective.db",
+  "authorized_at": "2026-12-06T14:33:22.842641+00:00"
+}

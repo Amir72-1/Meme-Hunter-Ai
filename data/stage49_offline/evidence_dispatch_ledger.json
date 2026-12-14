@@ -1,0 +1,1029 @@
+{
+  "dispatched": false,
+  "provider_requests_sent": 0,
+  "campaigns": {
+    "stage49a3-owner-account-preview": {
+      "campaign_id": "stage49a3-owner-account-preview",
+      "manifest_sha256": "bfa4a01e7a52166556cefcc6124ba696993bad4c275ee4b004716c417f0d99e1",
+      "state": "AUTHORIZED",
+      "activated_for_live_send": false,
+      "maximum": 1,
+      "consumed": 1,
+      "reserved": 0,
+      "requests": [
+        {
+          "index": 0,
+          "state": "CONSUMED",
+          "request": {
+            "provider": "solana_rpc",
+            "method": "POST",
+            "endpoint": "https://api.mainnet-beta.solana.com",
+            "rpc_method": "getAccountInfo",
+            "params": [
+              "FhVo3mqL8PW5pH5U2CN4XE33DokiyZnUwuGpH2hmHLuM",
+              {
+                "encoding": "base64"
+              }
+            ]
+          },
+          "response": {
+            "status": 200,
+            "body": {
+              "jsonrpc": "2.0",
+              "result": {
+                "context": {
+                  "apiVersion": "4.4.2",
+                  "slot": 476296553
+                },
+                "value": {
+                  "data": [
+                    "",
+                    "base64"
+                  ],
+                  "executable": false,
+                  "lamports": 68825056446,
+                  "owner": "11111111111111111111111111111111",
+                  "rentEpoch": 18446744073709551615,
+                  "space": 0
+                }
+              },
+              "id": 1
+            },
+            "retried": false,
+            "followed_redirect": false
+          }
+        }
+      ],
+      "last_dispatch_at": "2026-12-01T20:15:58.397105+00:00"
+    },
+    "stage49a3-execution-cost-preview": {
+      "campaign_id": "stage49a3-execution-cost-preview",
+      "manifest_sha256": "dc0544d30433c0584849b51ed0bffc984643c604902f6951b0afdba23d822bfd",
+      "state": "AUTHORIZED",
+      "activated_for_live_send": false,
+      "maximum": 7,
+      "consumed": 7,
+      "reserved": 0,
+      "requests": [
+        {
+          "index": 0,
+          "state": "CONSUMED",
+          "request": {
+            "provider": "solana_rpc",
+            "method": "POST",
+            "endpoint": "https://api.mainnet-beta.solana.com",
+            "rpc_method": "getAccountInfo",
+            "params": [
+              "5PHirr8joyTMp9JMm6nW7hNDVyEYdkzDqazxPD7RaTjx",
+              {
+                "encoding": "base64"
+              }
+            ]
+          },
+          "response": {
+            "status": 200,
+            "body": {
+              "jsonrpc": "2.0",
+              "result": {
+                "context": {
+                  "apiVersion": "4.4.2",
+                  "slot": 476297004
+                },
+                "value": {
+                  "data": [
+                    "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AAAAAAAAAAAAFAAAAAAAAAAFAAAAAAAAABQAAAAAAAAAAPCrdaQNAAAAAAAAAAAAABQAAAAAAAAABQAAAAAAAAASAAAAAAAAAAAAUUqNDgAAAAAAAAAAAAAUAAAAAAAAAAUAAAAAAAAADwAAAAAAAAAAEPYedg8AAAAAAAAAAAAAFAAAAAAAAAAFAAAAAAAAAA0AAAAAAAAAACCb814QAAAAAAAAAAAAABQAAAAAAAAABQAAAAAAAAAKAAAAAAAAAAAwQMhHEQAAAAAAAAAAAAAUAAAAAAAAAAUAAAAAAAAACAAAAAAAAAAAQOWcMBIAAAAAAAAAAAAAFAAAAAAAAAAFAAAAAAAAAAUAAAAAAAAAFAAAAAAAAAAFAAAAAAAAAAUAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=",
+                    "base64"
+                  ],
+                  "executable": false,
+                  "lamports": 33103977,
+                  "owner": "pfeeUxB6jkeY1Hxd7CsFCAjcbHA9rWtchMGdZ6VojVZ",
+                  "rentEpoch": 18446744073709551615,
+                  "space": 4097
+                }
+              },
+              "id": 1
+            },
+            "retried": false,
+            "followed_redirect": false
+          }
+        },
+        {
+          "index": 1,
+          "state": "CONSUMED",
+          "request": {
+            "provider": "solana_rpc",
+            "method": "POST",
+            "endpoint": "https://api.mainnet-beta.solana.com",
+            "rpc_method": "getAccountInfo",
+            "params": [
+              "8Wf5TiAheLUqBrKXeYg2JtAFFMWtKdG2BSFgqUcPVwTt",
+              {
+                "encoding": "base64"
+              }
+            ]
+          },
+          "response": {
+            "status": 200,
+            "body": {
+              "jsonrpc": "2.0",
+              "result": {
+                "context": {
+                  "apiVersion": "4.4.2",
+                  "slot": 476297075
+                },
+                "value": {
+                  "data": [
+                    "jzSSu9t7TJv907uMqzQc4FKEV/LDgX0yeEQZY9zVX+1YuiTJmd2sAqoAAAAAAAAAAF8AAAAAAAAAHgAAAAAAAAABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAXwAAAAAAAAAeAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABfAAAAAAAAAB4AAAAAAAAAAAAAAAAAAABfAAAAAAAAAB4AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=",
+                    "base64"
+                  ],
+                  "executable": false,
+                  "lamports": 37292293,
+                  "owner": "pfeeUxB6jkeY1Hxd7CsFCAjcbHA9rWtchMGdZ6VojVZ",
+                  "rentEpoch": 18446744073709551615,
+                  "space": 4097
+                }
+              },
+              "id": 1
+            },
+            "retried": false,
+            "followed_redirect": false
+          }
+        },
+        {
+          "index": 2,
+          "state": "CONSUMED",
+          "request": {
+            "provider": "solana_rpc",
+            "method": "POST",
+            "endpoint": "https://api.mainnet-beta.solana.com",
+            "rpc_method": "getTokenAccountBalance",
+            "params": [
+              "D2e65kbWcCrGwFLQk9SuihxsVcNkXVFQhTm4mM6nY81C"
+            ]
+          },
+          "response": {
+            "status": 200,
+            "body": {
+              "jsonrpc": "2.0",
+              "result": {
+                "context": {
+                  "apiVersion": "4.4.2",
+                  "slot": 476297146
+                },
+                "value": {
+                  "amount": "22",
+                  "decimals": 9,
+                  "uiAmount": 2.2e-08,
+                  "uiAmountString": "0.000000022"
+                }
+              },
+              "id": 1
+            },
+            "retried": false,
+            "followed_redirect": false
+          }
+        },
+        {
+          "index": 3,
+          "state": "CONSUMED",
+          "request": {
+            "provider": "solana_rpc",
+            "method": "POST",
+            "endpoint": "https://api.mainnet-beta.solana.com",
+            "rpc_method": "getTokenAccountBalance",
+            "params": [
+              "C4MtJNTbTFAwH3QXf2ethzoQBHDnoSFGRvBSc243gKax"
+            ]
+          },
+          "response": {
+            "status": 200,
+            "body": {
+              "jsonrpc": "2.0",
+              "result": {
+                "context": {
+                  "apiVersion": "4.4.2",
+                  "slot": 476297222
+                },
+                "value": {
+                  "amount": "646",
+                  "decimals": 6,
+                  "uiAmount": 0.000646,
+                  "uiAmountString": "0.000646"
+                }
+              },
+              "id": 1
+            },
+            "retried": false,
+            "followed_redirect": false
+          }
+        },
+        {
+          "index": 4,
+          "state": "CONSUMED",
+          "request": {
+            "provider": "solana_rpc",
+            "method": "POST",
+            "endpoint": "https://api.mainnet-beta.solana.com",
+            "rpc_method": "getRecentPrioritizationFees",
+            "params": []
+          },
+          "response": {
+            "status": 200,
+            "body": {
+              "jsonrpc": "2.0",
+              "result": [
+                {
+                  "prioritizationFee": 0,
+                  "slot": 476297158
+                },
+                {
+                  "prioritizationFee": 0,
+                  "slot": 476297159
+                },
+                {
+                  "prioritizationFee": 0,
+                  "slot": 476297160
+                },
+                {
+                  "prioritizationFee": 0,
+                  "slot": 476297161
+                },
+                {
+                  "prioritizationFee": 0,
+                  "slot": 476297162
+                },
+                {
+                  "prioritizationFee": 0,
+                  "slot": 476297163
+                },
+                {
+                  "prioritizationFee": 0,
+                  "slot": 476297164
+                },
+                {
+                  "prioritizationFee": 0,
+                  "slot": 476297165
+                },
+                {
+                  "prioritizationFee": 0,
+                  "slot": 476297166
+                },
+                {
+                  "prioritizationFee": 0,
+                  "slot": 476297167
+                },
+                {
+                  "prioritizationFee": 0,
+                  "slot": 476297168
+                },
+                {
+                  "prioritizationFee": 0,
+                  "slot": 476297169
+                },
+                {
+                  "prioritizationFee": 0,
+                  "slot": 476297170
+                },
+                {
+                  "prioritizationFee": 0,
+                  "slot": 476297171
+                },
+                {
+                  "prioritizationFee": 0,
+                  "slot": 476297172
+                },
+                {
+                  "prioritizationFee": 0,
+                  "slot": 476297173
+                },
+                {
+                  "prioritizationFee": 0,
+                  "slot": 476297174
+                },
+                {
+                  "prioritizationFee": 0,
+                  "slot": 476297175
+                },
+                {
+                  "prioritizationFee": 0,
+                  "slot": 476297176
+                },
+                {
+                  "prioritizationFee": 0,
+                  "slot": 476297177
+                },
+                {
+                  "prioritizationFee": 0,
+                  "slot": 476297178
+                },
+                {
+                  "prioritizationFee": 0,
+                  "slot": 476297179
+                },
+                {
+                  "prioritizationFee": 0,
+                  "slot": 476297180
+                },
+                {
+                  "prioritizationFee": 0,
+                  "slot": 476297181
+                },
+                {
+                  "prioritizationFee": 0,
+                  "slot": 476297182
+                },
+                {
+                  "prioritizationFee": 0,
+                  "slot": 476297183
+                },
+                {
+                  "prioritizationFee": 0,
+                  "slot": 476297184
+                },
+                {
+                  "prioritizationFee": 0,
+                  "slot": 476297185
+                },
+                {
+                  "prioritizationFee": 0,
+                  "slot": 476297186
+                },
+                {
+                  "prioritizationFee": 0,
+                  "slot": 476297187
+                },
+                {
+                  "prioritizationFee": 0,
+                  "slot": 476297188
+                },
+                {
+                  "prioritizationFee": 0,
+                  "slot": 476297189
+                },
+                {
+                  "prioritizationFee": 0,
+                  "slot": 476297190
+                },
+                {
+                  "prioritizationFee": 0,
+                  "slot": 476297191
+                },
+                {
+                  "prioritizationFee": 0,
+                  "slot": 476297192
+                },
+                {
+                  "prioritizationFee": 0,
+                  "slot": 476297193
+                },
+                {
+                  "prioritizationFee": 0,
+                  "slot": 476297194
+                },
+                {
+                  "prioritizationFee": 0,
+                  "slot": 476297195
+                },
+                {
+                  "prioritizationFee": 0,
+                  "slot": 476297196
+                },
+                {
+                  "prioritizationFee": 0,
+                  "slot": 476297197
+                },
+                {
+                  "prioritizationFee": 0,
+                  "slot": 476297198
+                },
+                {
+                  "prioritizationFee": 0,
+                  "slot": 476297199
+                },
+                {
+                  "prioritizationFee": 0,
+                  "slot": 476297200
+                },
+                {
+                  "prioritizationFee": 0,
+                  "slot": 476297201
+                },
+                {
+                  "prioritizationFee": 0,
+                  "slot": 476297202
+                },
+                {
+                  "prioritizationFee": 0,
+                  "slot": 476297203
+                },
+                {
+                  "prioritizationFee": 0,
+                  "slot": 476297204
+                },
+                {
+                  "prioritizationFee": 0,
+                  "slot": 476297205
+                },
+                {
+                  "prioritizationFee": 0,
+                  "slot": 476297206
+                },
+                {
+                  "prioritizationFee": 0,
+                  "slot": 476297207
+                },
+                {
+                  "prioritizationFee": 0,
+                  "slot": 476297208
+                },
+                {
+                  "prioritizationFee": 0,
+                  "slot": 476297209
+                },
+                {
+                  "prioritizationFee": 0,
+                  "slot": 476297210
+                },
+                {
+                  "prioritizationFee": 0,
+                  "slot": 476297211
+                },
+                {
+                  "prioritizationFee": 0,
+                  "slot": 476297212
+                },
+                {
+                  "prioritizationFee": 0,
+                  "slot": 476297213
+                },
+                {
+                  "prioritizationFee": 0,
+                  "slot": 476297214
+                },
+                {
+                  "prioritizationFee": 0,
+                  "slot": 476297215
+                },
+                {
+                  "prioritizationFee": 0,
+                  "slot": 476297216
+                },
+                {
+                  "prioritizationFee": 0,
+                  "slot": 476297217
+                },
+                {
+                  "prioritizationFee": 0,
+                  "slot": 476297218
+                },
+                {
+                  "prioritizationFee": 0,
+                  "slot": 476297219
+                },
+                {
+                  "prioritizationFee": 0,
+                  "slot": 476297220
+                },
+                {
+                  "prioritizationFee": 0,
+                  "slot": 476297221
+                },
+                {
+                  "prioritizationFee": 0,
+                  "slot": 476297222
+                },
+                {
+                  "prioritizationFee": 0,
+                  "slot": 476297223
+                },
+                {
+                  "prioritizationFee": 0,
+                  "slot": 476297224
+                },
+                {
+                  "prioritizationFee": 0,
+                  "slot": 476297225
+                },
+                {
+                  "prioritizationFee": 0,
+                  "slot": 476297226
+                },
+                {
+                  "prioritizationFee": 0,
+                  "slot": 476297227
+                },
+                {
+                  "prioritizationFee": 0,
+                  "slot": 476297228
+                },
+                {
+                  "prioritizationFee": 0,
+                  "slot": 476297229
+                },
+                {
+                  "prioritizationFee": 0,
+                  "slot": 476297230
+                },
+                {
+                  "prioritizationFee": 0,
+                  "slot": 476297231
+                },
+                {
+                  "prioritizationFee": 0,
+                  "slot": 476297232
+                },
+                {
+                  "prioritizationFee": 0,
+                  "slot": 476297233
+                },
+                {
+                  "prioritizationFee": 0,
+                  "slot": 476297234
+                },
+                {
+                  "prioritizationFee": 0,
+                  "slot": 476297235
+                },
+                {
+                  "prioritizationFee": 0,
+                  "slot": 476297236
+                },
+                {
+                  "prioritizationFee": 0,
+                  "slot": 476297237
+                },
+                {
+                  "prioritizationFee": 0,
+                  "slot": 476297238
+                },
+                {
+                  "prioritizationFee": 0,
+                  "slot": 476297239
+                },
+                {
+                  "prioritizationFee": 0,
+                  "slot": 476297240
+                },
+                {
+                  "prioritizationFee": 0,
+                  "slot": 476297241
+                },
+                {
+                  "prioritizationFee": 0,
+                  "slot": 476297242
+                },
+                {
+                  "prioritizationFee": 0,
+                  "slot": 476297243
+                },
+                {
+                  "prioritizationFee": 0,
+                  "slot": 476297244
+                },
+                {
+                  "prioritizationFee": 0,
+                  "slot": 476297245
+                },
+                {
+                  "prioritizationFee": 0,
+                  "slot": 476297246
+                },
+                {
+                  "prioritizationFee": 0,
+                  "slot": 476297247
+                },
+                {
+                  "prioritizationFee": 0,
+                  "slot": 476297248
+                },
+                {
+                  "prioritizationFee": 0,
+                  "slot": 476297249
+                },
+                {
+                  "prioritizationFee": 0,
+                  "slot": 476297250
+                },
+                {
+                  "prioritizationFee": 0,
+                  "slot": 476297251
+                },
+                {
+                  "prioritizationFee": 0,
+                  "slot": 476297252
+                },
+                {
+                  "prioritizationFee": 0,
+                  "slot": 476297253
+                },
+                {
+                  "prioritizationFee": 0,
+                  "slot": 476297254
+                },
+                {
+                  "prioritizationFee": 0,
+                  "slot": 476297255
+                },
+                {
+                  "prioritizationFee": 0,
+                  "slot": 476297256
+                },
+                {
+                  "prioritizationFee": 0,
+                  "slot": 476297257
+                },
+                {
+                  "prioritizationFee": 0,
+                  "slot": 476297258
+                },
+                {
+                  "prioritizationFee": 0,
+                  "slot": 476297259
+                },
+                {
+                  "prioritizationFee": 0,
+                  "slot": 476297260
+                },
+                {
+                  "prioritizationFee": 0,
+                  "slot": 476297261
+                },
+                {
+                  "prioritizationFee": 0,
+                  "slot": 476297262
+                },
+                {
+                  "prioritizationFee": 0,
+                  "slot": 476297263
+                },
+                {
+                  "prioritizationFee": 0,
+                  "slot": 476297264
+                },
+                {
+                  "prioritizationFee": 0,
+                  "slot": 476297265
+                },
+                {
+                  "prioritizationFee": 0,
+                  "slot": 476297266
+                },
+                {
+                  "prioritizationFee": 0,
+                  "slot": 476297267
+                },
+                {
+                  "prioritizationFee": 0,
+                  "slot": 476297268
+                },
+                {
+                  "prioritizationFee": 0,
+                  "slot": 476297269
+                },
+                {
+                  "prioritizationFee": 0,
+                  "slot": 476297270
+                },
+                {
+                  "prioritizationFee": 0,
+                  "slot": 476297271
+                },
+                {
+                  "prioritizationFee": 0,
+                  "slot": 476297272
+                },
+                {
+                  "prioritizationFee": 0,
+                  "slot": 476297273
+                },
+                {
+                  "prioritizationFee": 0,
+                  "slot": 476297274
+                },
+                {
+                  "prioritizationFee": 0,
+                  "slot": 476297275
+                },
+                {
+                  "prioritizationFee": 0,
+                  "slot": 476297276
+                },
+                {
+                  "prioritizationFee": 0,
+                  "slot": 476297277
+                },
+                {
+                  "prioritizationFee": 0,
+                  "slot": 476297278
+                },
+                {
+                  "prioritizationFee": 0,
+                  "slot": 476297279
+                },
+                {
+                  "prioritizationFee": 0,
+                  "slot": 476297280
+                },
+                {
+                  "prioritizationFee": 0,
+                  "slot": 476297281
+                },
+                {
+                  "prioritizationFee": 0,
+                  "slot": 476297282
+                },
+                {
+                  "prioritizationFee": 0,
+                  "slot": 476297283
+                },
+                {
+                  "prioritizationFee": 0,
+                  "slot": 476297284
+                },
+                {
+                  "prioritizationFee": 0,
+                  "slot": 476297285
+                },
+                {
+                  "prioritizationFee": 0,
+                  "slot": 476297286
+                },
+                {
+                  "prioritizationFee": 0,
+                  "slot": 476297287
+                },
+                {
+                  "prioritizationFee": 0,
+                  "slot": 476297288
+                },
+                {
+                  "prioritizationFee": 0,
+                  "slot": 476297289
+                },
+                {
+                  "prioritizationFee": 0,
+                  "slot": 476297290
+                },
+                {
+                  "prioritizationFee": 0,
+                  "slot": 476297291
+                },
+                {
+                  "prioritizationFee": 0,
+                  "slot": 476297292
+                },
+                {
+                  "prioritizationFee": 0,
+                  "slot": 476297293
+                },
+                {
+                  "prioritizationFee": 0,
+                  "slot": 476297294
+                },
+                {
+                  "prioritizationFee": 0,
+                  "slot": 476297295
+                },
+                {
+                  "prioritizationFee": 0,
+                  "slot": 476297296
+                },
+                {
+                  "prioritizationFee": 0,
+                  "slot": 476297297
+                },
+                {
+                  "prioritizationFee": 0,
+                  "slot": 476297298
+                },
+                {
+                  "prioritizationFee": 0,
+                  "slot": 476297299
+                },
+                {
+                  "prioritizationFee": 0,
+                  "slot": 476297300
+                },
+                {
+                  "prioritizationFee": 0,
+                  "slot": 476297301
+                },
+                {
+                  "prioritizationFee": 0,
+                  "slot": 476297302
+                },
+                {
+                  "prioritizationFee": 0,
+                  "slot": 476297303
+                },
+                {
+                  "prioritizationFee": 0,
+                  "slot": 476297304
+                },
+                {
+                  "prioritizationFee": 0,
+                  "slot": 476297305
+                },
+                {
+                  "prioritizationFee": 0,
+                  "slot": 476297306
+                },
+                {
+                  "prioritizationFee": 0,
+                  "slot": 476297307
+                }
+              ],
+              "id": 1
+            },
+            "retried": false,
+            "followed_redirect": false
+          }
+        },
+        {
+          "index": 5,
+          "state": "CONSUMED",
+          "request": {
+            "provider": "solana_rpc",
+            "method": "POST",
+            "endpoint": "https://api.mainnet-beta.solana.com",
+            "rpc_method": "getMinimumBalanceForRentExemption",
+            "params": [
+              165
+            ]
+          },
+          "response": {
+            "status": 200,
+            "body": {
+              "jsonrpc": "2.0",
+              "result": 1488440,
+              "id": 1
+            },
+            "retried": false,
+            "followed_redirect": false
+          }
+        },
+        {
+          "index": 6,
+          "state": "CONSUMED",
+          "request": {
+            "provider": "gecko",
+            "method": "GET",
+            "endpoint": "https://api.geckoterminal.com/api/v2/networks/solana/pools/multi/4K2Mx5mxQzuyiL3LHVb8iBTtH3FeYhUAf3ovQ6QxUTrM",
+            "rpc_method": null,
+            "params": null
+          },
+          "response": {
+            "status": 200,
+            "body": {
+              "data": [
+                {
+                  "id": "solana_4K2Mx5mxQzuyiL3LHVb8iBTtH3FeYhUAf3ovQ6QxUTrM",
+                  "type": "pool",
+                  "attributes": {
+                    "base_token_price_usd": "0.00240307732561153611847303515667867903896394246925233443472865502",
+                    "base_token_price_native_currency": "0.0000335897542118446",
+                    "quote_token_price_usd": "71.953807970154363678622330168264152189254949414",
+                    "quote_token_price_native_currency": "1.0",
+                    "base_token_price_quote_token": "0.00003358975421",
+                    "quote_token_price_base_token": "29770.9829519197",
+                    "address": "4K2Mx5mxQzuyiL3LHVb8iBTtH3FeYhUAf3ovQ6QxUTrM",
+                    "name": "freg / SOL",
+                    "pool_name": "freg / SOL",
+                    "pool_fee_percentage": null,
+                    "pool_created_at": "2026-11-29T19:29:08Z",
+                    "fdv_usd": "2416910.724",
+                    "market_cap_usd": null,
+                    "price_change_percentage": {
+                      "m5": "0",
+                      "m15": "0",
+                      "m30": "0",
+                      "h1": "0",
+                      "h6": "0",
+                      "h24": "0"
+                    },
+                    "transactions": {
+                      "m5": {
+                        "buys": 0,
+                        "sells": 0,
+                        "buyers": 0,
+                        "sellers": 0,
+                        "unique_traders": 0
+                      },
+                      "m15": {
+                        "buys": 0,
+                        "sells": 0,
+                        "buyers": 0,
+                        "sellers": 0,
+                        "unique_traders": 0
+                      },
+                      "m30": {
+                        "buys": 0,
+                        "sells": 0,
+                        "buyers": 0,
+                        "sellers": 0,
+                        "unique_traders": 0
+                      },
+                      "h1": {
+                        "buys": 0,
+                        "sells": 0,
+                        "buyers": 0,
+                        "sellers": 0,
+                        "unique_traders": 0
+                      },
+                      "h6": {
+                        "buys": 0,
+                        "sells": 0,
+                        "buyers": 0,
+                        "sellers": 0,
+                        "unique_traders": 0
+                      },
+                      "h24": {
+                        "buys": 0,
+                        "sells": 0,
+                        "buyers": 0,
+                        "sellers": 0,
+                        "unique_traders": 0
+                      }
+                    },
+                    "volume_usd": {
+                      "m5": "0.0",
+                      "m15": "0.0",
+                      "m30": "0.0",
+                      "h1": "0.0",
+                      "h6": "0.0",
+                      "h24": "0.0"
+                    },
+                    "reserve_in_usd": "68816.0215",
+                    "locked_liquidity_percentage": "100.0"
+                  },
+                  "relationships": {
+                    "base_token": {
+                      "data": {
+                        "id": "solana_5sPtvdmak8h3tTQPVXK7kt1rvjHknPTqafM9Qn3XN7cp",
+                        "type": "token"
+                      }
+                    },
+                    "quote_token": {
+                      "data": {
+                        "id": "solana_So11111111111111111111111111111111111111112",
+                        "type": "token"
+                      }
+                    },
+                    "dex": {
+                      "data": {
+                        "id": "pumpswap",
+                        "type": "dex"
+                      }
+                    }
+                  }
+                }
+              ]
+            },
+            "retried": false,
+            "followed_redirect": false
+          }
+        }
+      ],
+      "last_dispatch_at": "2026-12-01T20:19:11.176346+00:00"
+    },
+    "stage49a4-sol-usd-preview": {
+      "campaign_id": "stage49a4-sol-usd-preview",
+      "manifest_sha256": "08a515584bcb3b45e952bdc8b4cf2931d2320a34a2506d06c3e36fe912a5724f",
+      "state": "AUTHORIZED",
+      "activated_for_live_send": false,
+      "maximum": 1,
+      "consumed": 1,
+      "reserved": 0,
+      "requests": [
+        {
+          "index": 0,
+          "state": "CONSUMED",
+          "request": {
+            "provider": "gecko",
+            "method": "GET",
+            "endpoint": "https://api.geckoterminal.com/api/v2/simple/networks/solana/token_price/So11111111111111111111111111111111111111112",
+            "rpc_method": null,
+            "params": null
+          },
+          "response": {
+            "status": 200,
+            "body": {
+              "data": {
+                "id": "af5375fa-88a4-4c4c-86f7-0ffca40c196b",
+                "type": "simple_token_price",
+                "attributes": {
+                  "token_prices": {
+                    "So11111111111111111111111111111111111111112": "73.376795222235067498356701185"
+                  }
+                }
+              }
+            },
+            "retried": false,
+            "followed_redirect": false
+          }
+        }
+      ],
+      "last_dispatch_at": "2026-12-01T20:19:57.868458+00:00"
+    }
+  }
+}

@@ -478,11 +478,16 @@ def test_three_helius_packages_fit_and_the_fourth_does_not_spend_the_exit_reserv
             "SELECT qualification_reserved, consumed, maximum FROM budgets WHERE provider = 'solana_rpc'"
         ).fetchone()
         screens = runner.connection.execute("SELECT COUNT(*) FROM jobs WHERE kind = 'mint_screen'").fetchone()[0]
+        deferred = [
+            row["detail"]
+            for row in runner.connection.execute("SELECT detail FROM events WHERE kind = 'qualification_deferred'")
+        ]
     finally:
         runner.close()
     assert statuses == ["COMPLETE", "COMPLETE", "COMPLETE"]
-    assert screened == 1
-    assert screens == 1
+    assert deferred == ["three qualification packages are already reserved"]
+    assert screened == 0
+    assert screens == 0
     assert reserved["consumed"] == 33
     assert reserved["qualification_reserved"] == 3
     assert reserved["maximum"] - reserved["consumed"] - reserved["qualification_reserved"] == 24

@@ -1,0 +1,13 @@
+{
+  "campaign_id": "stage49b-prospective-paper",
+  "manifest_sha256": "6593298dd89e10c69244d75669df2f76149156baa70f675e0316ee4f38ba8d59",
+  "state": "PAPER_LAUNCHED",
+  "activated": false,
+  "orders_enabled": false,
+  "wallet_connected": false,
+  "mode": "PAPER_ONLY",
+  "provider_requests_sent": 0,
+  "deadline": "2026-12-04T19:08:03+00:00",
+  "database": "c:\\Users\\user\\Desktop\\curs\\memeHUNTERaI\\meme-hunter-ai\\data\\stage49a4_offline\\prospective.db",
+  "authorized_at": "2026-12-04T18:48:08.633121+00:00"
+}

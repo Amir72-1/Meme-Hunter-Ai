@@ -805,6 +805,46 @@ class GenuineCampaignProvider:
         return observation_from_campaign_response(job, response, retrieved_at="")
 
 
+# A fetched account or mint proved this outcome. Missing and unavailable evidence is not in this set.
+TERMINAL_QUALIFICATION_SLOT_RELEASE_REASONS = frozenset(
+    {
+        "OWNER_IS_NOT_A_SYSTEM_WALLET",
+        "WRONG_PROGRAM",
+        "TOKEN2022_EXTENSION_SEMANTICS_NOT_VERIFIED",
+        "POOL_LAYOUT_UNSUPPORTED",
+        "TRUNCATED_ACCOUNT",
+        "UNSUPPORTED_POOL_VERSION",
+        "MISSING_DOCUMENTED_TAIL",
+        "UNSUPPORTED_BONDING_CURVE_LAYOUT",
+        "BONDING_CURVE_COMPLETE",
+        "BONDING_CURVE_MIGRATED",
+        "UNSUPPORTED_QUOTE_MINT",
+        "UNSUPPORTED_QUOTE_VALUATION",
+        "BONDING_CURVE_IDENTITY_MISMATCH",
+        "BONDING_CURVE_RESERVES_UNUSABLE",
+        "UNSUPPORTED_POOL_PROGRAM",
+        "BONDING_CURVE_VAULT_MISMATCH",
+        "UNSUPPORTED_CONFIG_LAYOUT",
+    }
+)
+
+
+def qualification_occupies_slot(qualification: dict[str, Any] | None) -> bool:
+    """Keep the qualification record. Release the slot only for a deterministic terminal stop."""
+
+    if not isinstance(qualification, dict):
+        return False
+    status = qualification.get("status")
+    reason = qualification.get("reason")
+    if status in {"ACTIVE", "COMPLETE"}:
+        return True
+    if status == "REJECTED":
+        return reason not in {"MINT_AUTHORITY_PRESENT", "DANGEROUS_EXTENSION"}
+    if status != "INCOMPLETE":
+        return False
+    return reason not in TERMINAL_QUALIFICATION_SLOT_RELEASE_REASONS
+
+
 class ProspectiveRunner:
     def __init__(
         self,
@@ -2614,7 +2654,7 @@ class ProspectiveRunner:
                 ),
             )
             evidence = self._evidence(candidate)
-            if rpc_free >= 1 and not evidence.get("mint_screen"):
+            if not package_limit_reached and rpc_free >= 1 and not evidence.get("mint_screen"):
                 evidence["mint_screen"] = "SCHEDULED"
                 self._save_evidence(candidate, evidence)
                 self.connection.execute(
@@ -2772,7 +2812,7 @@ class ProspectiveRunner:
                     else "the strongest candidate waits because one complete assessment and the post-entry reserve do not both fit",
                 ),
             )
-            if rpc_free >= 1 and not evidence.get("mint_screen"):
+            if not package_limit_reached and rpc_free >= 1 and not evidence.get("mint_screen"):
                 evidence["mint_screen"] = "SCHEDULED"
                 self._save_evidence(candidate, evidence)
                 self.connection.execute(
@@ -2825,7 +2865,7 @@ class ProspectiveRunner:
         for row in self.connection.execute("SELECT evidence_json FROM candidates"):
             evidence = json.loads(row["evidence_json"] or "{}")
             qualification = evidence.get("qualification") if isinstance(evidence.get("qualification"), dict) else {}
-            if qualification.get("status") in {"ACTIVE", "COMPLETE", "INCOMPLETE", "REJECTED"}:
+            if qualification_occupies_slot(qualification):
                 begun += 1
         return begun
 
