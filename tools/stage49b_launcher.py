@@ -14,6 +14,7 @@ from app.services.stage49b_launcher import (
     STAGE49B2H_PHRASE,
     STAGE49B3_PHRASE,
     STAGE49B4_PHRASE,
+    STAGE49B6_PHRASE,
     authorization_ledger_path,
     authorize_stage49b,
     emergency_stop_stage49b,
@@ -22,8 +23,10 @@ from app.services.stage49b_launcher import (
     final_stage49b2h_manifest,
     final_stage49b3_manifest,
     final_stage49b4_manifest,
+    final_stage49b6_manifest,
     final_stage49b_manifest,
     launch_operator_campaign,
+    prepare_stage49b6,
     logs_stage49b,
     preflight_stage49b,
     report_stage49b,
@@ -36,6 +39,7 @@ from app.services.stage49a4_runner import default_database
 def main(argv: list[str] | None = None) -> None:
     parser = argparse.ArgumentParser(description="Stage 49B launcher. Genuine launch stays disabled.")
     parser.add_argument("--preflight", action="store_true")
+    parser.add_argument("--prepare", action="store_true")
     parser.add_argument("--authorize", action="store_true")
     parser.add_argument("--launch", action="store_true")
     parser.add_argument("--status", action="store_true")
@@ -54,6 +58,17 @@ def main(argv: list[str] | None = None) -> None:
     try:
         if args.preflight:
             print(json.dumps(preflight_stage49b(args.manifest_hash or None, args.campaign or None), indent=2, default=str))
+            return
+        if args.prepare:
+            if args.launch or args.authorize or not args.database or not args.manifest_hash or args.phrase != STAGE49B6_PHRASE:
+                raise SystemExit("CAMPAIGN_IDENTITY_REJECTED")
+            if args.manifest_hash != final_stage49b6_manifest()["manifest_sha256"]:
+                raise SystemExit("MANIFEST_HASH_MISMATCH")
+            print(json.dumps(prepare_stage49b6(
+                phrase=args.phrase,
+                manifest_hash=args.manifest_hash,
+                database=Path(args.database),
+            ), indent=2))
             return
         if args.authorize:
             if not args.ledger or not args.manifest_hash or not args.deadline or not args.database:

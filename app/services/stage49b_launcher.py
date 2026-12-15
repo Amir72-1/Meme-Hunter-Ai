@@ -2,9 +2,12 @@
 
 from __future__ import annotations
 
+import ctypes
 import json
+import os
 import shutil
 import sqlite3
+import stat
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any
@@ -12,11 +15,14 @@ from typing import Any
 from app.services.stage47_continuous_agent import MIN_FREE_DISK_BYTES
 from app.services.stage47_worker import GECKO_MULTI, SOLANA_RPC
 from app.services.stage47c_reliability import HELIUS_RPC_ORIGIN, helius_provider_contract
+from app.services.stage48_engine import DEFAULT_PROFILE, STRATEGY_VERSION
 from app.services.stage49a4_evidence import evidence_ledger_path
 from app.services.stage49a4_runner import (
     GenuineCampaignProvider,
     ProspectiveRunner,
     ScriptedProvider,
+    _migrate,
+    _now_text,
     _sha,
     campaign_request_permitted,
     campaign_rpc_post_url,
@@ -28,7 +34,19 @@ from app.services.stage49a4_runner import (
     revised_stage49b_manifest,
 )
 from app.services.stage49_paper import campaign_proposal
-from app.services.stage49b1_qualification import rpc_configuration_capacity
+from app.services.stage49b1_qualification import (
+    EXIT_LIQUIDITY_REFRESHES,
+    FRESHNESS_SECONDS,
+    HELIUS_QUALIFICATION_PACKAGES,
+    LIQUIDITY_REFRESH_RPC,
+    QUALIFICATION_SCORE_MINIMUM,
+    RPC_POST_ENTRY_RESERVE,
+    RPC_QUALIFICATION_READS,
+    RPC_QUALIFICATION_RECOVERY,
+    TRADE_OBSERVATION_CEILING,
+    rpc_configuration_capacity,
+)
+from app.services.stage49b1_reliability import UNQUALIFIED_MARKET_LIMIT
 
 AUTHORIZATION_PHRASE = "AUTHORIZE STAGE49B PROSPECTIVE PAPER"
 STAGE49B1_PHRASE = "AUTHORIZE STAGE49B1 PROSPECTIVE PAPER"
@@ -36,6 +54,20 @@ STAGE49B2_PHRASE = "AUTHORIZE STAGE49B2 PROSPECTIVE PAPER"
 STAGE49B2H_PHRASE = "AUTHORIZE STAGE49B2H PROSPECTIVE PAPER"
 STAGE49B3_PHRASE = "AUTHORIZE STAGE49B3 PROSPECTIVE PAPER"
 STAGE49B4_PHRASE = "AUTHORIZE STAGE49B4 PROSPECTIVE PAPER"
+STAGE49B6_PHRASE = "AUTHORIZE STAGE49B6 PROSPECTIVE PAPER"
+STAGE49B6_CAMPAIGN_ID = "stage49b6-prospective-paper"
+STAGE49B6_DATABASE = "data/stage49b6_offline/prospective.db"
+STAGE49B6_LEDGER = "data/stage49_offline/stage49b6_authorization.json"
+HISTORICAL_CAMPAIGN_DATABASES = frozenset(
+    {
+        "data/stage49a4_offline/prospective.db",
+        "data/stage49b1_offline/prospective.db",
+        "data/stage49b2_offline/prospective.db",
+        "data/stage49b2h_offline/prospective.db",
+        "data/stage49b3_offline/prospective.db",
+        "data/stage49b4_offline/prospective.db",
+    }
+)
 PROTECTED_DATABASES = {"meme_hunter.db", "prospective.db"}
 
 
@@ -490,6 +522,674 @@ def final_stage49b4_manifest() -> dict[str, Any]:
     return payload
 
 
+def final_stage49b6_manifest() -> dict[str, Any]:
+    """Inactive paper proposal. Preparation does not authorize or launch the campaign."""
+
+    previous = final_stage49b4_manifest()
+    payload: dict[str, Any] = {key: value for key, value in previous.items() if key != "manifest_sha256"}
+    payload.update(
+        {
+            "campaign_id": STAGE49B6_CAMPAIGN_ID,
+            "revision": "stage49b6-preparation",
+            "preserves_completed_campaign": "data/stage49b4_offline/prospective.db",
+            "preserves_helius_manifest": previous["campaign_id"],
+            "preserves_sha256": list(previous["preserves_sha256"]) + [previous["manifest_sha256"]],
+            "authorization_phrase": STAGE49B6_PHRASE,
+            "database": STAGE49B6_DATABASE,
+            "ledger": STAGE49B6_LEDGER,
+            "activated": False,
+            "increase_authorized": False,
+            "provider_requests_sent": 0,
+            "preparation_launches": False,
+            "preparation_authorizes": False,
+            "preparation_state": "PREPARED",
+            "retained_limits": {
+                "qualification_packages": HELIUS_QUALIFICATION_PACKAGES,
+                "unqualified_market_limit": UNQUALIFIED_MARKET_LIMIT,
+                "trade_observation_ceiling": TRADE_OBSERVATION_CEILING,
+                "qualification_score_minimum": QUALIFICATION_SCORE_MINIMUM,
+                "freshness_seconds": FRESHNESS_SECONDS,
+                "rpc_qualification_reads": RPC_QUALIFICATION_READS,
+                "rpc_qualification_recovery": RPC_QUALIFICATION_RECOVERY,
+                "rpc_post_entry_reserve": RPC_POST_ENTRY_RESERVE,
+                "liquidity_refresh_rpc": LIQUIDITY_REFRESH_RPC,
+                "exit_liquidity_refreshes": EXIT_LIQUIDITY_REFRESHES,
+                "exit_reserve_spent_on_new_candidates": False,
+            },
+            "commands": {
+                "preflight": "python -m tools.stage49b_launcher --preflight --campaign stage49b6",
+                "prepare": "python -m tools.stage49b_launcher --prepare --phrase \"AUTHORIZE STAGE49B6 PROSPECTIVE PAPER\" --manifest-hash <stage49b6_manifest_sha256> --database data/stage49b6_offline/prospective.db",
+                "authorization": "NOT_ENABLED",
+                "launch": "SEPARATE_CONFIRMATION_REQUIRED",
+            },
+        }
+    )
+    payload["manifest_sha256"] = _sha({key: value for key, value in payload.items() if key != "manifest_sha256"})
+    return payload
+
+
+def _repository_root() -> Path:
+    return Path(__file__).resolve().parents[2]
+
+
+def _absolute_without_following(path: Path) -> Path:
+    return Path(os.path.abspath(os.fspath(path)))
+
+
+def _repository_relative_exact(path: Path) -> str | None:
+    """Case-sensitive repository path. This does not follow a symlink or junction."""
+
+    absolute = os.path.normpath(str(_absolute_without_following(path)))
+    root = os.path.normpath(str(_absolute_without_following(_repository_root())))
+    prefix = root + os.sep
+    if not absolute.casefold().startswith(prefix.casefold()):
+        return None
+    return absolute[len(prefix):].replace("\\", "/")
+
+
+def _is_reparse_point(path: Path) -> bool:
+    try:
+        attributes = os.lstat(path).st_file_attributes
+    except OSError:
+        return False
+    if attributes is None:
+        raise RuntimeError("FILE_IDENTITY_UNVERIFIED")
+    return bool(attributes & stat.FILE_ATTRIBUTE_REPARSE_POINT)
+
+
+def _reject_reparse_ancestors(path: Path) -> None:
+    absolute = _absolute_without_following(path)
+    current = Path(absolute.anchor)
+    for part in absolute.parts[1:]:
+        current = current / part
+        if _is_reparse_point(current):
+            raise RuntimeError("DATABASE_LINK_REJECTED")
+
+
+def classify_stage49b6_database(path: Path, *, isolated_test_database: bool = False) -> str:
+    """Accept the canonical Stage 49B.6 database. Isolated paths require the test-only argument."""
+
+    if path.name.casefold() == "meme_hunter.db":
+        raise RuntimeError("PRODUCTION_PORTFOLIO_PROTECTED")
+    _reject_reparse_ancestors(path)
+    relative = _repository_relative_exact(path)
+    if relative in HISTORICAL_CAMPAIGN_DATABASES:
+        raise RuntimeError("HISTORICAL_DATABASE_REJECTED")
+    if relative == STAGE49B6_DATABASE:
+        if isolated_test_database:
+            raise RuntimeError("DATABASE_PATH_REJECTED")
+        return "new"
+    if relative is None and isolated_test_database:
+        return "isolated"
+    raise RuntimeError("DATABASE_PATH_REJECTED")
+
+
+def _require_preparation_platform() -> None:
+    """Windows is the only platform that can pin the parent directory against replacement."""
+
+    if os.name != "nt":
+        raise RuntimeError("UNSUPPORTED_PREPARATION_PLATFORM")
+
+
+class _HeldFile:
+    """The exclusively created file, identified by its handle rather than its path."""
+
+    def __init__(self, handle: int, identity: tuple[int, int]) -> None:
+        self.handle = handle
+        self.identity = identity
+
+    def close(self) -> None:
+        handle = self.handle
+        if handle is None:
+            return
+        self.handle = None
+        _close_created_file(handle)
+
+
+class _HeldDirectory:
+    """A directory held open so its name cannot be deleted, renamed, or replaced."""
+
+    def __init__(self, handle: int, identity: tuple[int, int]) -> None:
+        self.handle = handle
+        self.identity = identity
+
+    def close(self) -> None:
+        handle = self.handle
+        if handle is None:
+            return
+        self.handle = None
+        _close_created_file(handle)
+
+
+def _invalid_win_handle(handle: int) -> bool:
+    return int(handle) in {-1, 0xFFFFFFFF, 0xFFFFFFFFFFFFFFFF}
+
+
+def _win_kernel32() -> ctypes.WinDLL:
+    kernel32 = ctypes.WinDLL("kernel32", use_last_error=True)
+    kernel32.CreateFileW.argtypes = [
+        ctypes.wintypes.LPCWSTR,
+        ctypes.wintypes.DWORD,
+        ctypes.wintypes.DWORD,
+        ctypes.c_void_p,
+        ctypes.wintypes.DWORD,
+        ctypes.wintypes.DWORD,
+        ctypes.wintypes.HANDLE,
+    ]
+    kernel32.CreateFileW.restype = ctypes.wintypes.HANDLE
+    kernel32.GetFileInformationByHandle.argtypes = [ctypes.wintypes.HANDLE, ctypes.c_void_p]
+    kernel32.GetFileInformationByHandle.restype = ctypes.wintypes.BOOL
+    kernel32.CloseHandle.argtypes = [ctypes.wintypes.HANDLE]
+    kernel32.CloseHandle.restype = ctypes.wintypes.BOOL
+    return kernel32
+
+
+class _BY_HANDLE_FILE_INFORMATION(ctypes.Structure):
+    _fields_ = [
+        ("dwFileAttributes", ctypes.wintypes.DWORD),
+        ("ftCreationTime", ctypes.wintypes.FILETIME),
+        ("ftLastAccessTime", ctypes.wintypes.FILETIME),
+        ("ftLastWriteTime", ctypes.wintypes.FILETIME),
+        ("dwVolumeSerialNumber", ctypes.wintypes.DWORD),
+        ("nFileSizeHigh", ctypes.wintypes.DWORD),
+        ("nFileSizeLow", ctypes.wintypes.DWORD),
+        ("nNumberOfLinks", ctypes.wintypes.DWORD),
+        ("nFileIndexHigh", ctypes.wintypes.DWORD),
+        ("nFileIndexLow", ctypes.wintypes.DWORD),
+    ]
+
+
+class _UNICODE_STRING(ctypes.Structure):
+    _fields_ = [
+        ("Length", ctypes.c_ushort),
+        ("MaximumLength", ctypes.c_ushort),
+        ("Buffer", ctypes.c_wchar_p),
+    ]
+
+
+class _OBJECT_ATTRIBUTES(ctypes.Structure):
+    _fields_ = [
+        ("Length", ctypes.c_ulong),
+        ("RootDirectory", ctypes.wintypes.HANDLE),
+        ("ObjectName", ctypes.POINTER(_UNICODE_STRING)),
+        ("Attributes", ctypes.c_ulong),
+        ("SecurityDescriptor", ctypes.c_void_p),
+        ("SecurityQualityOfService", ctypes.c_void_p),
+    ]
+
+
+class _IO_STATUS_BLOCK(ctypes.Structure):
+    class _Status(ctypes.Union):
+        _fields_ = [
+            ("Status", ctypes.c_long),
+            ("Pointer", ctypes.c_void_p),
+        ]
+
+    _anonymous_ = ("_status",)
+    _fields_ = [
+        ("_status", _Status),
+        ("Information", ctypes.c_size_t),
+    ]
+
+
+def _identity_from_handle(handle: int) -> tuple[int, int]:
+    if os.name == "nt":
+        info = _BY_HANDLE_FILE_INFORMATION()
+        if not _win_kernel32().GetFileInformationByHandle(handle, ctypes.byref(info)):
+            raise RuntimeError("FILE_IDENTITY_UNVERIFIED")
+        if info.dwFileAttributes & stat.FILE_ATTRIBUTE_REPARSE_POINT:
+            raise RuntimeError("DATABASE_LINK_REJECTED")
+        file_index = (int(info.nFileIndexHigh) << 32) | int(info.nFileIndexLow)
+        volume = int(info.dwVolumeSerialNumber)
+        if volume == 0 or file_index == 0:
+            raise RuntimeError("FILE_IDENTITY_UNVERIFIED")
+        return volume, file_index
+    raise RuntimeError("UNSUPPORTED_PREPARATION_PLATFORM")
+
+
+def _open_existing_for_identity(path: Path) -> int:
+    _require_preparation_platform()
+    generic_read = 0x80000000
+    file_share_read = 0x00000001
+    file_share_write = 0x00000002
+    file_share_delete = 0x00000004
+    open_existing = 3
+    file_flag_backup_semantics = 0x02000000
+    file_flag_open_reparse_point = 0x00200000
+    handle = _win_kernel32().CreateFileW(
+        str(path),
+        generic_read,
+        file_share_read | file_share_write | file_share_delete,
+        None,
+        open_existing,
+        file_flag_backup_semantics | file_flag_open_reparse_point,
+        None,
+    )
+    if _invalid_win_handle(handle):
+        raise RuntimeError("FILE_IDENTITY_UNVERIFIED")
+    return int(handle)
+
+
+def _single_file_component(name: str) -> str:
+    if not name or name in {".", ".."} or any(mark in name for mark in ("\\", "/", ":", "\x00")):
+        raise RuntimeError("FILE_IDENTITY_UNVERIFIED")
+    return name
+
+
+def _require_same_directory(parent: _HeldDirectory) -> None:
+    """Reject a parent handle whose directory object changed or became a reparse point."""
+
+    if parent is None or parent.handle is None:
+        raise RuntimeError("FILE_IDENTITY_UNVERIFIED")
+    if _identity_from_handle(parent.handle) != parent.identity:
+        raise RuntimeError("DATABASE_LINK_REJECTED")
+
+
+def _close_created_file(handle: int) -> None:
+    _require_preparation_platform()
+    _win_kernel32().CloseHandle(handle)
+
+
+def _win_ntdll() -> ctypes.WinDLL:
+    ntdll = ctypes.WinDLL("ntdll", use_last_error=True)
+    ntdll.NtCreateFile.argtypes = [
+        ctypes.POINTER(ctypes.wintypes.HANDLE),
+        ctypes.wintypes.DWORD,
+        ctypes.POINTER(_OBJECT_ATTRIBUTES),
+        ctypes.POINTER(_IO_STATUS_BLOCK),
+        ctypes.c_void_p,
+        ctypes.wintypes.DWORD,
+        ctypes.wintypes.DWORD,
+        ctypes.wintypes.DWORD,
+        ctypes.wintypes.DWORD,
+        ctypes.c_void_p,
+        ctypes.wintypes.DWORD,
+    ]
+    ntdll.NtCreateFile.restype = ctypes.c_long
+    ntdll.NtQueryInformationFile.argtypes = [
+        ctypes.wintypes.HANDLE,
+        ctypes.POINTER(_IO_STATUS_BLOCK),
+        ctypes.c_void_p,
+        ctypes.wintypes.ULONG,
+        ctypes.wintypes.ULONG,
+    ]
+    ntdll.NtQueryInformationFile.restype = ctypes.c_long
+    return ntdll
+
+
+def _open_root_directory(anchor: str) -> _HeldDirectory:
+    """Open a volume root without delete sharing and without following a mount point."""
+
+    _require_preparation_platform()
+    file_read_attributes = 0x00000080
+    file_list_directory = 0x00000001
+    file_share_read = 0x00000001
+    file_share_write = 0x00000002
+    open_existing = 3
+    file_flag_backup_semantics = 0x02000000
+    file_flag_open_reparse_point = 0x00200000
+    handle = _win_kernel32().CreateFileW(
+        anchor,
+        file_read_attributes | file_list_directory,
+        file_share_read | file_share_write,
+        None,
+        open_existing,
+        file_flag_backup_semantics | file_flag_open_reparse_point,
+        None,
+    )
+    if _invalid_win_handle(handle):
+        raise RuntimeError("FILE_IDENTITY_UNVERIFIED")
+    try:
+        identity = _identity_from_handle(int(handle))
+    except Exception:
+        _close_created_file(int(handle))
+        raise
+    return _HeldDirectory(int(handle), identity)
+
+
+def _relative_directory(parent: _HeldDirectory, name: str, disposition: int) -> _HeldDirectory:
+    """Open or create one child directory through the parent handle.
+
+    ``FILE_OPEN_REPARSE_POINT`` applies to this component. The parent handle is the
+    root of the lookup, so an ancestor junction is not followed.
+    """
+
+    if parent.handle is None or not name or name in {".", ".."}:
+        raise RuntimeError("FILE_IDENTITY_UNVERIFIED")
+    name_buffer = ctypes.create_unicode_buffer(name)
+    unicode_name = _UNICODE_STRING()
+    unicode_name.Length = len(name) * 2
+    unicode_name.MaximumLength = (len(name) + 1) * 2
+    unicode_name.Buffer = ctypes.cast(name_buffer, ctypes.c_wchar_p)
+    attributes = _OBJECT_ATTRIBUTES()
+    attributes.Length = ctypes.sizeof(_OBJECT_ATTRIBUTES)
+    attributes.RootDirectory = parent.handle
+    attributes.ObjectName = ctypes.pointer(unicode_name)
+    attributes.Attributes = 0x00000040
+    status_block = _IO_STATUS_BLOCK()
+    handle = ctypes.wintypes.HANDLE()
+    file_read_attributes = 0x00000080
+    file_list_directory = 0x00000001
+    synchronize = 0x00100000
+    file_share_read = 0x00000001
+    file_share_write = 0x00000002
+    file_attribute_normal = 0x00000080
+    file_directory_file = 0x00000001
+    file_open_reparse_point = 0x00200000
+    file_synchronous_nonalert = 0x00000020
+    status = _win_ntdll().NtCreateFile(
+        ctypes.byref(handle),
+        file_read_attributes | file_list_directory | synchronize,
+        ctypes.byref(attributes),
+        ctypes.byref(status_block),
+        None,
+        file_attribute_normal,
+        file_share_read | file_share_write,
+        disposition,
+        file_directory_file | file_open_reparse_point | file_synchronous_nonalert,
+        None,
+        0,
+    )
+    if status != 0 or not handle.value or _invalid_win_handle(int(handle.value)):
+        missing = ctypes.c_long(0xC0000034).value
+        collision = ctypes.c_long(0xC0000035).value
+        if status == missing:
+            raise FileNotFoundError(name)
+        if status == collision:
+            raise FileExistsError(name)
+        raise RuntimeError("FILE_IDENTITY_UNVERIFIED")
+    raw = int(handle.value)
+    try:
+        identity = _identity_from_handle(raw)
+    except Exception:
+        _close_created_file(raw)
+        raise
+    return _HeldDirectory(raw, identity)
+
+
+def _open_or_create_child_directory(parent: _HeldDirectory, name: str) -> _HeldDirectory:
+    nt_file_open = 1
+    nt_file_create = 2
+    try:
+        return _relative_directory(parent, name, nt_file_open)
+    except FileNotFoundError:
+        try:
+            return _relative_directory(parent, name, nt_file_create)
+        except FileExistsError:
+            return _relative_directory(parent, name, nt_file_open)
+
+
+def _pin_directory_chain(directory: Path) -> list[_HeldDirectory]:
+    """Hold every directory from the volume root through ``directory``.
+
+    Missing directories are created relative to the held parent. A junction or
+    symlink is rejected from the directory handle before a database file is created.
+    """
+
+    _require_preparation_platform()
+    absolute = _absolute_without_following(directory)
+    held: list[_HeldDirectory] = []
+    try:
+        current = _open_root_directory(absolute.anchor)
+        held.append(current)
+        for part in absolute.parts[1:]:
+            current = _open_or_create_child_directory(current, part)
+            held.append(current)
+        if not held:
+            raise RuntimeError("FILE_IDENTITY_UNVERIFIED")
+        return held
+    except Exception:
+        for item in reversed(held):
+            item.close()
+        raise
+
+
+def _volume_relative_name(handle: int) -> str:
+    file_name_information = 9
+    overflow = ctypes.c_long(0x80000005).value
+    for size in (1024, 8192, 65536):
+        buffer = ctypes.create_string_buffer(size)
+        status_block = _IO_STATUS_BLOCK()
+        status = _win_ntdll().NtQueryInformationFile(
+            handle,
+            ctypes.byref(status_block),
+            buffer,
+            size,
+            file_name_information,
+        )
+        if status == overflow:
+            continue
+        if status != 0:
+            raise RuntimeError("FILE_IDENTITY_UNVERIFIED")
+        length = int.from_bytes(buffer.raw[:4], "little")
+        if length <= 0 or 4 + length > size:
+            raise RuntimeError("FILE_IDENTITY_UNVERIFIED")
+        return buffer.raw[4:4 + length].decode("utf-16le")
+    raise RuntimeError("FILE_IDENTITY_UNVERIFIED")
+
+
+def _require_anchored_child(parent: _HeldDirectory, handle: int, name: str) -> None:
+    parent_name = _volume_relative_name(parent.handle)
+    child_name = _volume_relative_name(handle)
+    expected = parent_name + name if parent_name.endswith("\\") else parent_name + "\\" + name
+    if child_name.casefold() != expected.casefold():
+        raise RuntimeError("DATABASE_LINK_REJECTED")
+
+
+def _create_exclusive_file(parent: _HeldDirectory, name: str) -> _HeldFile:
+    """Create one new file inside the already held directory object.
+
+    The name is a single component relative to ``parent.handle``. A junction set on
+    that directory cannot be followed: ``FILE_CREATE`` either creates the file in
+    that object or fails closed.
+    """
+
+    _require_preparation_platform()
+    name = _single_file_component(name)
+    _require_same_directory(parent)
+    name_buffer = ctypes.create_unicode_buffer(name)
+    unicode_name = _UNICODE_STRING()
+    unicode_name.Length = len(name) * 2
+    unicode_name.MaximumLength = (len(name) + 1) * 2
+    unicode_name.Buffer = ctypes.cast(name_buffer, ctypes.c_wchar_p)
+    attributes = _OBJECT_ATTRIBUTES()
+    attributes.Length = ctypes.sizeof(_OBJECT_ATTRIBUTES)
+    attributes.RootDirectory = parent.handle
+    attributes.ObjectName = ctypes.pointer(unicode_name)
+    attributes.Attributes = 0x00000040
+    status_block = _IO_STATUS_BLOCK()
+    handle = ctypes.wintypes.HANDLE()
+    generic_read = 0x80000000
+    generic_write = 0x40000000
+    synchronize = 0x00100000
+    file_share_read = 0x00000001
+    file_share_write = 0x00000002
+    file_attribute_normal = 0x00000080
+    nt_file_create = 2
+    file_non_directory_file = 0x00000040
+    file_open_reparse_point = 0x00200000
+    file_synchronous_nonalert = 0x00000020
+    status = _win_ntdll().NtCreateFile(
+        ctypes.byref(handle),
+        generic_read | generic_write | synchronize,
+        ctypes.byref(attributes),
+        ctypes.byref(status_block),
+        None,
+        file_attribute_normal,
+        file_share_read | file_share_write,
+        nt_file_create,
+        file_non_directory_file | file_open_reparse_point | file_synchronous_nonalert,
+        None,
+        0,
+    )
+    if status != 0 or not handle.value or _invalid_win_handle(int(handle.value)):
+        collision = ctypes.c_long(0xC0000035).value
+        link_stopped = {
+            ctypes.c_long(0xC0000280).value,
+            ctypes.c_long(0x8000002D).value,
+            ctypes.c_long(0x00000104).value,
+        }
+        if status == collision:
+            raise RuntimeError("DATABASE_ALREADY_EXISTS")
+        if status in link_stopped:
+            raise RuntimeError("DATABASE_LINK_REJECTED")
+        try:
+            _require_same_directory(parent)
+        except RuntimeError as exc:
+            raise RuntimeError("DATABASE_LINK_REJECTED") from exc
+        raise RuntimeError("FILE_IDENTITY_UNVERIFIED")
+    raw = int(handle.value)
+    try:
+        _require_same_directory(parent)
+        identity = _identity_from_handle(raw)
+        _require_anchored_child(parent, raw, name)
+    except Exception:
+        _close_created_file(raw)
+        raise
+    return _HeldFile(raw, identity)
+
+
+def _confirm_same_file(path: Path, identity: tuple[int, int]) -> None:
+    handle = _open_existing_for_identity(path)
+    try:
+        current = _identity_from_handle(handle)
+    finally:
+        _close_created_file(handle)
+    if current != identity:
+        raise RuntimeError("DATABASE_IDENTITY_MISMATCH")
+
+
+def prepare_stage49b6(
+    *,
+    phrase: str,
+    manifest_hash: str,
+    database: Path,
+    now: datetime | None = None,
+    isolated_test_database: bool = False,
+) -> dict[str, Any]:
+    """Create one prepared paper book. This does not authorize, launch, or contact a provider.
+
+    The production caller must leave ``isolated_test_database`` false. The CLI does not set it.
+    """
+
+    manifest = final_stage49b6_manifest()
+    if phrase != STAGE49B6_PHRASE or manifest.get("campaign_id") != STAGE49B6_CAMPAIGN_ID:
+        raise RuntimeError("CAMPAIGN_IDENTITY_REJECTED")
+    if manifest_hash != manifest["manifest_sha256"] or manifest.get("mode") != "PAPER_ONLY":
+        raise RuntimeError("MANIFEST_HASH_MISMATCH")
+    if manifest.get("activated") is not False or manifest.get("orders_enabled") is not False or manifest.get("wallet_connected") is not False:
+        raise RuntimeError("PILOT_NOT_ACTIVATED")
+    if manifest.get("starting_virtual_usd") != "100" or manifest.get("zero_trades_is_success") is not True:
+        raise RuntimeError("BUDGET_MISMATCH")
+    expected_budget = {"gecko": 258, "solana_rpc": 60, "news_rss": 4, "social": 0, "combined": 322}
+    if manifest.get("budgets") != expected_budget:
+        raise RuntimeError("BUDGET_MISMATCH")
+    endpoint = str(manifest.get("solana_rpc_endpoint") or "")
+    if endpoint != HELIUS_RPC_ORIGIN or "?" in endpoint:
+        raise RuntimeError("UNKNOWN_RPC_ENDPOINT")
+    _require_preparation_platform()
+    database = _absolute_without_following(database)
+    scope = classify_stage49b6_database(database, isolated_test_database=isolated_test_database)
+    if database.exists():
+        raise RuntimeError("DATABASE_ALREADY_EXISTS")
+    held: _HeldFile | None = None
+    connection: sqlite3.Connection | None = None
+    parents: list[_HeldDirectory] = []
+    try:
+        parents = _pin_directory_chain(database.parent)
+        parent_identity = parents[-1].identity
+        _confirm_same_file(database.parent, parent_identity)
+        held = _create_exclusive_file(parents[-1], database.name)
+        _confirm_same_file(database, held.identity)
+        _confirm_same_file(database.parent, parent_identity)
+        connection = sqlite3.connect(os.fspath(database))
+        connection.row_factory = sqlite3.Row
+        connection.execute("PRAGMA foreign_keys = ON")
+        _confirm_same_file(database, held.identity)
+        _confirm_same_file(database.parent, parent_identity)
+        clock = now or datetime.now(timezone.utc)
+        if clock.tzinfo is None:
+            clock = clock.replace(tzinfo=timezone.utc)
+        prepared_at = _now_text(clock)
+        _migrate(connection)
+        if connection.execute("SELECT id FROM campaign WHERE id = 1").fetchone() is not None:
+            raise RuntimeError("DATABASE_ALREADY_EXISTS")
+        connection.execute("BEGIN IMMEDIATE")
+        connection.execute(
+            """
+            INSERT INTO campaign (
+                id, campaign_id, mode, strategy, strategy_version, state, provider_mode,
+                started_at, expires_at, heartbeat, emergency_stop, orders_enabled,
+                wallet_connected, spacing_seconds, activated, solana_rpc_endpoint
+            ) VALUES (1, ?, 'PAPER_ONLY', ?, ?, 'PREPARED', 'prepared', ?, ?, NULL, 0, 0, 0, 12, 0, ?)
+            """,
+            (STAGE49B6_CAMPAIGN_ID, DEFAULT_PROFILE, STRATEGY_VERSION, prepared_at, prepared_at, endpoint),
+        )
+        connection.execute(
+            "INSERT INTO portfolio (id, starting_cash, cash, reserved_cash, realized_pnl, day_loss, peak_equity) VALUES (1, '100', '100', '0', '0', '0', '100')"
+        )
+        for provider in ("gecko", "solana_rpc", "news_rss"):
+            connection.execute(
+                "INSERT INTO budgets (provider, maximum, consumed, reserved) VALUES (?, ?, 0, 0)",
+                (provider, int(manifest["budgets"][provider])),
+            )
+        connection.execute(
+            "INSERT INTO events (at, kind, detail) VALUES (?, 'prepared', ?)",
+            (prepared_at, "paper portfolio prepared without launch"),
+        )
+        connection.commit()
+    except Exception:
+        if connection is not None:
+            connection.close()
+            connection = None
+        if held is not None and parents:
+            identity = held.identity
+            parent_identity = parents[-1].identity
+            same_file = False
+            try:
+                _confirm_same_file(database, identity)
+                _confirm_same_file(database.parent, parent_identity)
+                same_file = True
+            except Exception:
+                same_file = False
+            held.close()
+            held = None
+            if same_file:
+                try:
+                    _confirm_same_file(database, identity)
+                    _confirm_same_file(database.parent, parent_identity)
+                    database.unlink()
+                except Exception:
+                    pass
+        raise
+    finally:
+        if connection is not None:
+            connection.close()
+        if held is not None:
+            held.close()
+        for parent in reversed(parents):
+            parent.close()
+    return {
+        "campaign_id": STAGE49B6_CAMPAIGN_ID,
+        "manifest_sha256": manifest_hash,
+        "state": "PREPARED",
+        "mode": "PAPER_ONLY",
+        "authorized": False,
+        "launched": False,
+        "paper_launched": False,
+        "activated": False,
+        "orders_enabled": False,
+        "wallet_connected": False,
+        "starting_virtual_usd": "100",
+        "orders": 0,
+        "positions": 0,
+        "worker_started": False,
+        "provider_requests_sent": 0,
+        "database_scope": scope,
+        "database": STAGE49B6_DATABASE if scope == "new" else "isolated",
+    }
+
+
 def evidence_preservation() -> dict[str, Any]:
     """Read the consumed evidence ledger. This does not reset or reauthorize it."""
 
@@ -513,13 +1213,16 @@ def evidence_preservation() -> dict[str, Any]:
 
 
 def preflight_stage49b(manifest_hash: str | None = None, campaign: str | None = None) -> dict[str, Any]:
+    stage49b6 = final_stage49b6_manifest()
     stage49b4 = final_stage49b4_manifest()
     stage49b3 = final_stage49b3_manifest()
     stage49b2h = final_stage49b2h_manifest()
     stage49b2 = final_stage49b2_manifest()
     stage49b1 = final_stage49b1_manifest()
     stage49b = final_stage49b_manifest()
-    if campaign == "stage49b4" or manifest_hash == stage49b4["manifest_sha256"]:
+    if campaign == "stage49b6" or manifest_hash == stage49b6["manifest_sha256"]:
+        manifest = stage49b6
+    elif campaign == "stage49b4" or manifest_hash == stage49b4["manifest_sha256"]:
         manifest = stage49b4
     elif campaign == "stage49b3" or manifest_hash == stage49b3["manifest_sha256"]:
         manifest = stage49b3
