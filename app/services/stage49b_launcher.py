@@ -8,6 +8,8 @@ import os
 import shutil
 import sqlite3
 import stat
+import subprocess
+import time
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any
@@ -20,9 +22,11 @@ from app.services.stage49a4_evidence import evidence_ledger_path
 from app.services.stage49a4_runner import (
     GenuineCampaignProvider,
     ProspectiveRunner,
+    STALE_LOCK_SECONDS,
     ScriptedProvider,
     _migrate,
     _now_text,
+    _parse_time,
     _sha,
     campaign_request_permitted,
     campaign_rpc_post_url,
@@ -41,12 +45,13 @@ from app.services.stage49b1_qualification import (
     LIQUIDITY_REFRESH_RPC,
     QUALIFICATION_SCORE_MINIMUM,
     RPC_POST_ENTRY_RESERVE,
+    DISCOVERY_JOB_PRIORITY,
     RPC_QUALIFICATION_READS,
     RPC_QUALIFICATION_RECOVERY,
     TRADE_OBSERVATION_CEILING,
     rpc_configuration_capacity,
 )
-from app.services.stage49b1_reliability import UNQUALIFIED_MARKET_LIMIT
+from app.services.stage49b1_reliability import NEWS_INTERVAL_SECONDS, NEWS_LIMIT, UNQUALIFIED_MARKET_LIMIT
 
 AUTHORIZATION_PHRASE = "AUTHORIZE STAGE49B PROSPECTIVE PAPER"
 STAGE49B1_PHRASE = "AUTHORIZE STAGE49B1 PROSPECTIVE PAPER"
@@ -55,6 +60,7 @@ STAGE49B2H_PHRASE = "AUTHORIZE STAGE49B2H PROSPECTIVE PAPER"
 STAGE49B3_PHRASE = "AUTHORIZE STAGE49B3 PROSPECTIVE PAPER"
 STAGE49B4_PHRASE = "AUTHORIZE STAGE49B4 PROSPECTIVE PAPER"
 STAGE49B6_PHRASE = "AUTHORIZE STAGE49B6 PROSPECTIVE PAPER"
+STAGE49B6_BRANCH = "main"
 STAGE49B6_CAMPAIGN_ID = "stage49b6-prospective-paper"
 STAGE49B6_DATABASE = "data/stage49b6_offline/prospective.db"
 STAGE49B6_LEDGER = "data/stage49_offline/stage49b6_authorization.json"
@@ -748,6 +754,16 @@ def _identity_from_handle(handle: int) -> tuple[int, int]:
 
 
 def _open_existing_for_identity(path: Path) -> int:
+    return _open_existing_file(path, share_delete=True)
+
+
+def _open_existing_no_delete(path: Path) -> int:
+    """Hold an existing file so its directory entry cannot be replaced."""
+
+    return _open_existing_file(path, share_delete=False)
+
+
+def _open_existing_file(path: Path, *, share_delete: bool) -> int:
     _require_preparation_platform()
     generic_read = 0x80000000
     file_share_read = 0x00000001
@@ -756,10 +772,13 @@ def _open_existing_for_identity(path: Path) -> int:
     open_existing = 3
     file_flag_backup_semantics = 0x02000000
     file_flag_open_reparse_point = 0x00200000
+    share = file_share_read | file_share_write
+    if share_delete:
+        share |= file_share_delete
     handle = _win_kernel32().CreateFileW(
         str(path),
         generic_read,
-        file_share_read | file_share_write | file_share_delete,
+        share,
         None,
         open_existing,
         file_flag_backup_semantics | file_flag_open_reparse_point,
@@ -1187,6 +1206,1013 @@ def prepare_stage49b6(
         "provider_requests_sent": 0,
         "database_scope": scope,
         "database": STAGE49B6_DATABASE if scope == "new" else "isolated",
+    }
+
+
+_STAGE49B6_LEDGER_KEYS = frozenset(
+    {
+        "activated",
+        "authorized_at",
+        "campaign_id",
+        "database",
+        "database_identity",
+        "database_scope",
+        "expires_at",
+        "launched_at",
+        "manifest_sha256",
+        "mode",
+        "orders_enabled",
+        "provider_requests_sent",
+        "revision",
+        "state",
+        "wallet_connected",
+        "worker_started",
+    }
+)
+_STAGE49B6_ZERO_TABLES = (
+    "orders",
+    "positions",
+    "fills",
+    "provider_calls",
+    "candidates",
+    "transitions",
+    "equity",
+    "cash_adjustments",
+    "provider_cooldown",
+    "raw_responses",
+    "news_articles",
+)
+_STAGE49B6_NEWS_PRIORITY = 90
+
+
+def _clock(now: datetime | None) -> datetime:
+    clock = now or datetime.now(timezone.utc)
+    if clock.tzinfo is None:
+        clock = clock.replace(tzinfo=timezone.utc)
+    return clock.astimezone(timezone.utc)
+
+
+def _git_text(args: list[str]) -> str:
+    try:
+        completed = subprocess.run(
+            ["git", *args],
+            cwd=_repository_root(),
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+    except OSError as exc:
+        raise RuntimeError("REVISION_UNVERIFIED") from exc
+    if completed.returncode != 0:
+        raise RuntimeError("REVISION_UNVERIFIED")
+    return completed.stdout
+
+
+def _valid_revision(revision: str) -> bool:
+    return len(revision) == 40 and all(character in "0123456789abcdef" for character in revision)
+
+
+def _source_revision() -> str:
+    """Return HEAD only when it is the committed Stage 49B.6 implementation on main.
+
+    A dirty tracked change or a non-ignored untracked file fails closed. Ignored files,
+    including databases and ``.env``, do not count.
+    """
+
+    branch = _git_text(["rev-parse", "--abbrev-ref", "HEAD"]).strip()
+    if branch != STAGE49B6_BRANCH:
+        raise RuntimeError("REVISION_UNVERIFIED")
+    revision = _git_text(["rev-parse", "HEAD"]).strip()
+    if not _valid_revision(revision):
+        raise RuntimeError("REVISION_UNVERIFIED")
+    status = _git_text(["status", "--porcelain=v1", "--untracked-files=all"])
+    if status.strip():
+        raise RuntimeError("WORKTREE_DIRTY")
+    return revision
+
+
+def _stage49b6_manifest_or_reject(phrase: str, manifest_hash: str, campaign_id: str) -> dict[str, Any]:
+    """Accept only the Stage 49B.6 phrase, campaign, and manifest. This opens nothing."""
+
+    if phrase != STAGE49B6_PHRASE:
+        raise RuntimeError("PILOT_NOT_AUTHORIZED")
+    if campaign_id != STAGE49B6_CAMPAIGN_ID:
+        raise RuntimeError("CAMPAIGN_IDENTITY_REJECTED")
+    manifest = final_stage49b6_manifest()
+    if manifest_hash != manifest["manifest_sha256"] or manifest.get("mode") != "PAPER_ONLY":
+        raise RuntimeError("MANIFEST_HASH_MISMATCH")
+    if manifest.get("campaign_id") != STAGE49B6_CAMPAIGN_ID:
+        raise RuntimeError("CAMPAIGN_IDENTITY_REJECTED")
+    if manifest.get("activated") is not False or manifest.get("orders_enabled") is not False or manifest.get("wallet_connected") is not False:
+        raise RuntimeError("PILOT_NOT_ACTIVATED")
+    if manifest.get("zero_trades_is_success") is not True or manifest.get("starting_virtual_usd") != "100":
+        raise RuntimeError("BUDGET_MISMATCH")
+    if manifest.get("budgets") != {"gecko": 258, "solana_rpc": 60, "news_rss": 4, "social": 0, "combined": 322}:
+        raise RuntimeError("BUDGET_MISMATCH")
+    if int(manifest.get("duration_seconds") or 0) != 7200:
+        raise RuntimeError("BUDGET_MISMATCH")
+    if str(manifest.get("solana_rpc_endpoint") or "") != HELIUS_RPC_ORIGIN:
+        raise RuntimeError("UNKNOWN_RPC_ENDPOINT")
+    return manifest
+
+
+def _classify_stage49b6_ledger(path: Path, *, isolated_test_database: bool) -> str:
+    _reject_reparse_ancestors(path)
+    if path.exists() and _is_reparse_point(path):
+        raise RuntimeError("LEDGER_PATH_REJECTED")
+    relative = _repository_relative_exact(path)
+    if relative == STAGE49B6_LEDGER:
+        if isolated_test_database:
+            raise RuntimeError("LEDGER_PATH_REJECTED")
+        return "canonical"
+    if relative is None and isolated_test_database and path.suffix == ".json":
+        return "isolated"
+    raise RuntimeError("LEDGER_PATH_REJECTED")
+
+
+def _database_label(database: Path, scope: str) -> str:
+    if scope == "new":
+        return STAGE49B6_DATABASE
+    return str(_absolute_without_following(database))
+
+
+def _identity_record(identity: tuple[int, int]) -> dict[str, str]:
+    return {"volume_serial": str(identity[0]), "file_index": str(identity[1])}
+
+
+def _identity_pair(record: dict[str, Any]) -> tuple[int, int]:
+    raw = record.get("database_identity")
+    if not isinstance(raw, dict):
+        raise RuntimeError("AUTHORIZATION_LEDGER_INVALID")
+    try:
+        volume = int(str(raw["volume_serial"]))
+        index = int(str(raw["file_index"]))
+    except (KeyError, TypeError, ValueError) as exc:
+        raise RuntimeError("AUTHORIZATION_LEDGER_INVALID") from exc
+    if volume <= 0 or index <= 0:
+        raise RuntimeError("AUTHORIZATION_LEDGER_INVALID")
+    return volume, index
+
+
+class _PinnedDatabase:
+    """An existing database held open so it cannot be deleted or replaced."""
+
+    def __init__(self, path: Path) -> None:
+        self.path = path
+        self.handle: int | None = _open_existing_no_delete(path)
+        try:
+            self.identity = _identity_from_handle(self.handle)
+            _confirm_same_file(path, self.identity)
+        except Exception:
+            self.close()
+            raise
+
+    def confirm(self) -> None:
+        if self.handle is None or _identity_from_handle(self.handle) != self.identity:
+            raise RuntimeError("DATABASE_IDENTITY_MISMATCH")
+        _confirm_same_file(self.path, self.identity)
+
+    def close(self) -> None:
+        handle = self.handle
+        self.handle = None
+        if handle is not None:
+            _close_created_file(handle)
+
+
+def _require_stage49b6_database_file(path: Path) -> None:
+    if _is_reparse_point(path):
+        raise RuntimeError("DATABASE_LINK_REJECTED")
+    if not path.is_file():
+        raise RuntimeError("DATABASE_NOT_PREPARED")
+
+
+def _connect_existing(path: Path, *, write: bool) -> sqlite3.Connection:
+    mode = "rw" if write else "ro"
+    uri = f"{_absolute_without_following(path).as_uri()}?mode={mode}"
+    try:
+        connection = sqlite3.connect(uri, uri=True)
+    except sqlite3.Error as exc:
+        raise RuntimeError("DATABASE_NOT_PREPARED") from exc
+    connection.row_factory = sqlite3.Row
+    if write:
+        connection.isolation_level = None
+        connection.execute("PRAGMA foreign_keys = ON")
+    return connection
+
+
+def _rollback(connection: sqlite3.Connection) -> None:
+    try:
+        connection.execute("ROLLBACK")
+    except sqlite3.Error:
+        pass
+
+
+def _count_table(connection: sqlite3.Connection, table: str) -> int:
+    try:
+        return int(connection.execute(f"SELECT COUNT(*) FROM {table}").fetchone()[0])
+    except sqlite3.Error as exc:
+        raise RuntimeError("PREPARED_INVARIANT_FAILED") from exc
+
+
+def _budget_rows(connection: sqlite3.Connection) -> list[dict[str, Any]]:
+    try:
+        fetched = connection.execute(
+            """
+            SELECT provider, maximum, consumed, reserved, monitoring_reserved, qualification_reserved
+            FROM budgets ORDER BY provider
+            """
+        ).fetchall()
+    except sqlite3.Error as exc:
+        raise RuntimeError("PREPARED_INVARIANT_FAILED") from exc
+    return [
+        {
+            "provider": row["provider"],
+            "maximum": int(row["maximum"]),
+            "consumed": int(row["consumed"]),
+            "reserved": int(row["reserved"]),
+            "monitoring_reserved": int(row["monitoring_reserved"]),
+            "qualification_reserved": int(row["qualification_reserved"]),
+        }
+        for row in fetched
+    ]
+
+
+def _expected_budgets() -> list[dict[str, Any]]:
+    return [
+        {"provider": "gecko", "maximum": 258, "consumed": 0, "reserved": 0, "monitoring_reserved": 0, "qualification_reserved": 0},
+        {"provider": "news_rss", "maximum": 4, "consumed": 0, "reserved": 0, "monitoring_reserved": 0, "qualification_reserved": 0},
+        {"provider": "solana_rpc", "maximum": 60, "consumed": 0, "reserved": 0, "monitoring_reserved": 0, "qualification_reserved": 0},
+    ]
+
+
+def _load_book(connection: sqlite3.Connection) -> dict[str, Any]:
+    try:
+        campaign = connection.execute("SELECT * FROM campaign WHERE id = 1").fetchone()
+        portfolio = connection.execute("SELECT * FROM portfolio WHERE id = 1").fetchone()
+        events = connection.execute("SELECT kind, detail FROM events ORDER BY id").fetchall()
+        locks = connection.execute("SELECT token, heartbeat, epoch FROM worker_lock").fetchall()
+        jobs = connection.execute(
+            """
+            SELECT job_key, kind, provider, priority, due_at, status, dispatch_state,
+                   candidate_id, mint, pool, accounting_applied, response_json
+            FROM jobs ORDER BY job_key
+            """
+        ).fetchall()
+    except sqlite3.Error as exc:
+        raise RuntimeError("PREPARED_INVARIANT_FAILED") from exc
+    if campaign is None or portfolio is None:
+        raise RuntimeError("DATABASE_NOT_PREPARED")
+    return {
+        "campaign": dict(campaign),
+        "portfolio": dict(portfolio),
+        "events": [{"kind": row["kind"], "detail": row["detail"]} for row in events],
+        "locks": [dict(row) for row in locks],
+        "jobs": [
+            {
+                "job_key": row["job_key"],
+                "kind": row["kind"],
+                "provider": row["provider"],
+                "priority": int(row["priority"]),
+                "due_at": row["due_at"],
+                "status": row["status"],
+                "dispatch_state": row["dispatch_state"],
+                "candidate_id": row["candidate_id"],
+                "mint": row["mint"],
+                "pool": row["pool"],
+                "accounting_applied": int(row["accounting_applied"]),
+                "response_json": row["response_json"],
+            }
+            for row in jobs
+        ],
+        "budgets": _budget_rows(connection),
+        "counts": {table: _count_table(connection, table) for table in _STAGE49B6_ZERO_TABLES + ("jobs", "worker_lock")},
+    }
+
+
+def _require_flat_portfolio(portfolio: dict[str, Any], error: str) -> None:
+    expected = {
+        "starting_cash": "100",
+        "cash": "100",
+        "reserved_cash": "0",
+        "realized_pnl": "0",
+        "day_loss": "0",
+        "peak_equity": "100",
+    }
+    for key, value in expected.items():
+        if str(portfolio.get(key)) != value:
+            raise RuntimeError(error)
+
+
+def _blank(value: Any) -> bool:
+    return value in {None, ""}
+
+
+def _require_prepared_book(book: dict[str, Any]) -> None:
+    campaign = book["campaign"]
+    if campaign.get("state") != "PREPARED":
+        raise RuntimeError("DATABASE_STATE_REJECTED")
+    if campaign.get("campaign_id") != STAGE49B6_CAMPAIGN_ID or campaign.get("mode") != "PAPER_ONLY":
+        raise RuntimeError("CAMPAIGN_IDENTITY_REJECTED")
+    if campaign.get("provider_mode") != "prepared" or campaign.get("started_at") != campaign.get("expires_at"):
+        raise RuntimeError("PREPARED_INVARIANT_FAILED")
+    if campaign.get("strategy") != DEFAULT_PROFILE or campaign.get("strategy_version") != STRATEGY_VERSION:
+        raise RuntimeError("PREPARED_INVARIANT_FAILED")
+    if int(campaign.get("spacing_seconds") or 0) != 12 or campaign.get("solana_rpc_endpoint") != HELIUS_RPC_ORIGIN:
+        raise RuntimeError("PREPARED_INVARIANT_FAILED")
+    if any(int(campaign.get(flag) or 0) != 0 for flag in ("orders_enabled", "wallet_connected", "activated", "emergency_stop")):
+        raise RuntimeError("PREPARED_INVARIANT_FAILED")
+    if not _blank(campaign.get("stop_reason")) or not _blank(campaign.get("heartbeat")):
+        raise RuntimeError("PREPARED_INVARIANT_FAILED")
+    if not _blank(campaign.get("scheduler_phase")) or not _blank(campaign.get("scheduler_reason")):
+        raise RuntimeError("PREPARED_INVARIANT_FAILED")
+    _require_flat_portfolio(book["portfolio"], "PREPARED_INVARIANT_FAILED")
+    if book["budgets"] != _expected_budgets() or any(book["counts"].values()):
+        raise RuntimeError("PREPARED_INVARIANT_FAILED")
+    if book["locks"] or book["jobs"]:
+        raise RuntimeError("PREPARED_INVARIANT_FAILED")
+    if book["events"] != [{"kind": "prepared", "detail": "paper portfolio prepared without launch"}]:
+        raise RuntimeError("PREPARED_INVARIANT_FAILED")
+
+
+def _reject_worker_lock(book: dict[str, Any], now: datetime) -> None:
+    locks = book["locks"]
+    if not locks:
+        return
+    if len(locks) != 1:
+        raise RuntimeError("PREPARED_INVARIANT_FAILED")
+    try:
+        age = (_clock(now) - _parse_time(str(locks[0]["heartbeat"]))).total_seconds()
+    except (TypeError, ValueError) as exc:
+        raise RuntimeError("PREPARED_INVARIANT_FAILED") from exc
+    if age < STALE_LOCK_SECONDS:
+        raise RuntimeError("WORKER_LOCK_HELD")
+    raise RuntimeError("PREPARED_INVARIANT_FAILED")
+
+
+def _job_plan(started_text: str, news_budget: int) -> list[dict[str, Any]]:
+    if DISCOVERY_JOB_PRIORITY != 32:
+        raise RuntimeError("BUDGET_MISMATCH")
+    started = _parse_time(started_text)
+    plan = [
+        {
+            "job_key": "discover-0",
+            "kind": "discover",
+            "provider": "gecko",
+            "priority": 32,
+            "due_at": started_text,
+            "status": "SCHEDULED",
+            "dispatch_state": "NOT_SENT",
+            "candidate_id": None,
+            "mint": None,
+            "pool": None,
+            "accounting_applied": 0,
+            "response_json": None,
+        }
+    ]
+    for index in range(min(NEWS_LIMIT, int(news_budget))):
+        plan.append(
+            {
+                "job_key": f"news-{index}",
+                "kind": "news",
+                "provider": "news_rss",
+                "priority": _STAGE49B6_NEWS_PRIORITY,
+                "due_at": _now_text(started + timedelta(seconds=index * NEWS_INTERVAL_SECONDS)),
+                "status": "SCHEDULED",
+                "dispatch_state": "NOT_SENT",
+                "candidate_id": None,
+                "mint": None,
+                "pool": None,
+                "accounting_applied": 0,
+                "response_json": None,
+            }
+        )
+    return plan
+
+
+def _launch_event_detail(started_text: str, expires_text: str, revision: str, job_count: int) -> dict[str, Any]:
+    return {
+        "expires_at": expires_text,
+        "jobs": job_count,
+        "provider_requests_sent": 0,
+        "revision": revision,
+        "started_at": started_text,
+        "worker_started": False,
+    }
+
+
+def _require_launched_book(book: dict[str, Any], duration_seconds: int, news_budget: int) -> dict[str, Any]:
+    """Accept only the single transition this launcher writes. Anything else stays unlaunched."""
+
+    campaign = book["campaign"]
+    if campaign.get("state") != "RUNNING" or campaign.get("provider_mode") != "genuine":
+        raise RuntimeError("LAUNCH_RECONCILIATION_REJECTED")
+    if campaign.get("campaign_id") != STAGE49B6_CAMPAIGN_ID or campaign.get("mode") != "PAPER_ONLY":
+        raise RuntimeError("LAUNCH_RECONCILIATION_REJECTED")
+    if any(int(campaign.get(flag) or 0) != 0 for flag in ("orders_enabled", "wallet_connected", "activated", "emergency_stop")):
+        raise RuntimeError("LAUNCH_RECONCILIATION_REJECTED")
+    if not _blank(campaign.get("stop_reason")) or not _blank(campaign.get("scheduler_phase")) or not _blank(campaign.get("scheduler_reason")):
+        raise RuntimeError("LAUNCH_RECONCILIATION_REJECTED")
+    if campaign.get("strategy") != DEFAULT_PROFILE or campaign.get("strategy_version") != STRATEGY_VERSION:
+        raise RuntimeError("LAUNCH_RECONCILIATION_REJECTED")
+    if int(campaign.get("spacing_seconds") or 0) != 12 or campaign.get("solana_rpc_endpoint") != HELIUS_RPC_ORIGIN:
+        raise RuntimeError("LAUNCH_RECONCILIATION_REJECTED")
+    _require_flat_portfolio(book["portfolio"], "LAUNCH_RECONCILIATION_REJECTED")
+    if book["budgets"] != _expected_budgets() or book["locks"]:
+        raise RuntimeError("LAUNCH_RECONCILIATION_REJECTED")
+    if any(book["counts"][table] != 0 for table in _STAGE49B6_ZERO_TABLES + ("worker_lock",)):
+        raise RuntimeError("LAUNCH_RECONCILIATION_REJECTED")
+    if len(book["events"]) != 2 or book["events"][0] != {"kind": "prepared", "detail": "paper portfolio prepared without launch"}:
+        raise RuntimeError("LAUNCH_RECONCILIATION_REJECTED")
+    if book["events"][1]["kind"] != "launched":
+        raise RuntimeError("LAUNCH_RECONCILIATION_REJECTED")
+    try:
+        detail = json.loads(book["events"][1]["detail"])
+        started = _parse_time(str(campaign.get("started_at")))
+        expires = _parse_time(str(campaign.get("expires_at")))
+    except (TypeError, ValueError, json.JSONDecodeError) as exc:
+        raise RuntimeError("LAUNCH_RECONCILIATION_REJECTED") from exc
+    plan = _job_plan(str(campaign.get("started_at")), news_budget)
+    expected = _launch_event_detail(str(campaign.get("started_at")), str(campaign.get("expires_at")), str(detail.get("revision") or ""), len(plan))
+    revision = str(detail.get("revision") or "")
+    if detail != expected or expires - started != timedelta(seconds=duration_seconds):
+        raise RuntimeError("LAUNCH_RECONCILIATION_REJECTED")
+    if len(revision) != 40 or any(character not in "0123456789abcdef" for character in revision):
+        raise RuntimeError("LAUNCH_RECONCILIATION_REJECTED")
+    if book["jobs"] != plan or book["counts"]["jobs"] != len(plan):
+        raise RuntimeError("LAUNCH_RECONCILIATION_REJECTED")
+    return {
+        "started_at": str(campaign["started_at"]),
+        "expires_at": str(campaign["expires_at"]),
+        "revision": revision,
+        "jobs": len(plan),
+    }
+
+
+def _schedule_stage49b6_jobs(connection: sqlite3.Connection, started_text: str, news_budget: int) -> int:
+    """Schedule the same initial jobs as a new paper campaign, exactly once per launch transaction."""
+
+    for job in _job_plan(started_text, news_budget):
+        connection.execute(
+            """
+            INSERT INTO jobs (job_key, kind, provider, priority, due_at, status, candidate_id, mint, pool)
+            VALUES (?, ?, ?, ?, ?, 'SCHEDULED', NULL, NULL, NULL)
+            """,
+            (job["job_key"], job["kind"], job["provider"], job["priority"], job["due_at"]),
+        )
+    return len(_job_plan(started_text, news_budget))
+
+
+def _stage49b6_transition(
+    connection: sqlite3.Connection,
+    now: datetime,
+    revision: str | None,
+    duration_seconds: int,
+    news_budget: int,
+) -> dict[str, Any]:
+    book = _load_book(connection)
+    if book["campaign"].get("state") == "RUNNING":
+        confirmed = _require_launched_book(book, duration_seconds, news_budget)
+        if confirmed["revision"] != revision:
+            raise RuntimeError("REVISION_UNVERIFIED")
+        return {"wrote": False, "reconciled": True, **confirmed}
+    _reject_worker_lock(book, now)
+    _require_prepared_book(book)
+    if not isinstance(revision, str) or len(revision) != 40:
+        raise RuntimeError("REVISION_UNVERIFIED")
+    started = _now_text(now)
+    expires = _now_text(now + timedelta(seconds=duration_seconds))
+    updated = connection.execute(
+        """
+        UPDATE campaign
+        SET state = 'RUNNING', provider_mode = 'genuine', started_at = ?, expires_at = ?
+        WHERE id = 1
+          AND campaign_id = ?
+          AND mode = 'PAPER_ONLY'
+          AND state = 'PREPARED'
+          AND provider_mode = 'prepared'
+          AND started_at = expires_at
+          AND orders_enabled = 0
+          AND wallet_connected = 0
+          AND activated = 0
+          AND emergency_stop = 0
+        """,
+        (started, expires, STAGE49B6_CAMPAIGN_ID),
+    )
+    if updated.rowcount != 1:
+        raise RuntimeError("DATABASE_STATE_REJECTED")
+    job_count = _schedule_stage49b6_jobs(connection, started, news_budget)
+    detail = _launch_event_detail(started, expires, revision, job_count)
+    connection.execute(
+        "INSERT INTO events (at, kind, detail) VALUES (?, 'launched', ?)",
+        (started, json.dumps(detail, sort_keys=True, separators=(",", ":"))),
+    )
+    confirmed = _require_launched_book(_load_book(connection), duration_seconds, news_budget)
+    if confirmed["started_at"] != started or confirmed["expires_at"] != expires or confirmed["revision"] != revision:
+        raise RuntimeError("LAUNCH_RECONCILIATION_REJECTED")
+    return {"wrote": True, "reconciled": False, **confirmed}
+
+
+def _write_new_ledger(path: Path, record: dict[str, Any]) -> None:
+    if path.exists() or _is_reparse_point(path):
+        raise RuntimeError("AUTHORIZATION_LEDGER_EXISTS")
+    payload = (json.dumps(record, indent=2, sort_keys=True) + "\n").encode("utf-8")
+    try:
+        descriptor = os.open(path, os.O_CREAT | os.O_EXCL | os.O_WRONLY)
+    except FileExistsError as exc:
+        raise RuntimeError("AUTHORIZATION_LEDGER_EXISTS") from exc
+    try:
+        os.write(descriptor, payload)
+        os.fsync(descriptor)
+    except Exception:
+        os.close(descriptor)
+        try:
+            path.unlink()
+        except OSError:
+            pass
+        raise
+    else:
+        os.close(descriptor)
+
+
+def _load_stage49b6_ledger(
+    path: Path,
+    *,
+    manifest_hash: str,
+    identity: tuple[int, int],
+    scope: str,
+    database_label: str,
+) -> dict[str, Any]:
+    if _is_reparse_point(path):
+        raise RuntimeError("LEDGER_PATH_REJECTED")
+    if not path.exists():
+        raise RuntimeError("AUTHORIZATION_LEDGER_MISSING")
+    if not path.is_file():
+        raise RuntimeError("LEDGER_PATH_REJECTED")
+    try:
+        loaded = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as exc:
+        raise RuntimeError("AUTHORIZATION_LEDGER_INVALID") from exc
+    if not isinstance(loaded, dict) or set(loaded) != _STAGE49B6_LEDGER_KEYS:
+        raise RuntimeError("AUTHORIZATION_LEDGER_INVALID")
+    if loaded.get("campaign_id") != STAGE49B6_CAMPAIGN_ID or loaded.get("mode") != "PAPER_ONLY":
+        raise RuntimeError("AUTHORIZATION_LEDGER_INVALID")
+    if loaded.get("manifest_sha256") != manifest_hash:
+        raise RuntimeError("MANIFEST_HASH_MISMATCH")
+    if loaded.get("activated") is not False or loaded.get("orders_enabled") is not False or loaded.get("wallet_connected") is not False:
+        raise RuntimeError("AUTHORIZATION_LEDGER_INVALID")
+    if loaded.get("worker_started") is not False or loaded.get("provider_requests_sent") != 0:
+        raise RuntimeError("AUTHORIZATION_LEDGER_INVALID")
+    if loaded.get("state") not in {"AUTHORIZED_NOT_LAUNCHED", "LAUNCHED"}:
+        raise RuntimeError("AUTHORIZATION_LEDGER_INVALID")
+    if loaded.get("database") != database_label or loaded.get("database_scope") != scope:
+        raise RuntimeError("DATABASE_NOT_AUTHORIZED")
+    if _identity_pair(loaded) != identity:
+        raise RuntimeError("DATABASE_NOT_AUTHORIZED")
+    if loaded["state"] == "AUTHORIZED_NOT_LAUNCHED":
+        if loaded.get("launched_at") is not None or loaded.get("expires_at") is not None or loaded.get("revision") is not None:
+            raise RuntimeError("AUTHORIZATION_LEDGER_INVALID")
+    elif not all(isinstance(loaded.get(key), str) and loaded.get(key) for key in ("launched_at", "expires_at", "revision")):
+        raise RuntimeError("AUTHORIZATION_LEDGER_INVALID")
+    return loaded
+
+
+def _publish_stage49b6_launch(
+    path: Path,
+    facts: dict[str, Any],
+    *,
+    manifest_hash: str,
+    identity: tuple[int, int],
+    scope: str,
+    database_label: str,
+) -> dict[str, Any]:
+    current = _load_stage49b6_ledger(
+        path,
+        manifest_hash=manifest_hash,
+        identity=identity,
+        scope=scope,
+        database_label=database_label,
+    )
+    if current["state"] == "LAUNCHED":
+        if (current["launched_at"], current["expires_at"], current["revision"]) != (
+            facts["started_at"],
+            facts["expires_at"],
+            facts["revision"],
+        ):
+            raise RuntimeError("AUTHORIZATION_LEDGER_INVALID")
+        return current
+    if current["state"] != "AUTHORIZED_NOT_LAUNCHED":
+        raise RuntimeError("AUTHORIZATION_LEDGER_INVALID")
+    updated = dict(current)
+    updated["state"] = "LAUNCHED"
+    updated["launched_at"] = facts["started_at"]
+    updated["expires_at"] = facts["expires_at"]
+    updated["revision"] = facts["revision"]
+    updated["worker_started"] = False
+    updated["provider_requests_sent"] = 0
+    updated["activated"] = False
+    updated["orders_enabled"] = False
+    updated["wallet_connected"] = False
+    temporary = path.with_name(path.name + ".tmp")
+    if _is_reparse_point(temporary):
+        raise RuntimeError("LEDGER_PATH_REJECTED")
+    if temporary.exists():
+        temporary.unlink()
+    payload = (json.dumps(updated, indent=2, sort_keys=True) + "\n").encode("utf-8")
+    try:
+        descriptor = os.open(temporary, os.O_CREAT | os.O_EXCL | os.O_WRONLY)
+    except FileExistsError as exc:
+        raise RuntimeError("AUTHORIZATION_LEDGER_INVALID") from exc
+    try:
+        os.write(descriptor, payload)
+        os.fsync(descriptor)
+    except Exception:
+        os.close(descriptor)
+        try:
+            temporary.unlink()
+        except OSError:
+            pass
+        raise
+    os.close(descriptor)
+    os.replace(temporary, path)
+    return updated
+
+
+def _bind_stage49b6_paths(
+    database: Path,
+    ledger_path: Path,
+    *,
+    isolated_test_database: bool,
+) -> tuple[Path, Path, str, str]:
+    database = _absolute_without_following(database)
+    ledger_path = _absolute_without_following(ledger_path)
+    scope = classify_stage49b6_database(database, isolated_test_database=isolated_test_database)
+    ledger_scope = _classify_stage49b6_ledger(ledger_path, isolated_test_database=isolated_test_database)
+    if (scope == "new") != (ledger_scope == "canonical"):
+        raise RuntimeError("LEDGER_PATH_REJECTED")
+    _require_stage49b6_database_file(database)
+    return database, ledger_path, scope, _database_label(database, scope)
+
+
+def authorize_stage49b6(
+    *,
+    phrase: str,
+    manifest_hash: str,
+    campaign_id: str,
+    database: Path,
+    ledger_path: Path,
+    now: datetime | None = None,
+    isolated_test_database: bool = False,
+) -> dict[str, Any]:
+    """Authorize one prepared Stage 49B.6 book. This does not launch, tick, or send."""
+
+    _stage49b6_manifest_or_reject(phrase, manifest_hash, campaign_id)
+    database, ledger_path, scope, label = _bind_stage49b6_paths(
+        database,
+        ledger_path,
+        isolated_test_database=isolated_test_database,
+    )
+    _source_revision()
+    pinned = _PinnedDatabase(database)
+    try:
+        connection = _connect_existing(database, write=False)
+        try:
+            book = _load_book(connection)
+        finally:
+            connection.close()
+        _reject_worker_lock(book, _clock(now))
+        _require_prepared_book(book)
+        pinned.confirm()
+        record = {
+            "activated": False,
+            "authorized_at": _now_text(_clock(now)),
+            "campaign_id": STAGE49B6_CAMPAIGN_ID,
+            "database": label,
+            "database_identity": _identity_record(pinned.identity),
+            "database_scope": scope,
+            "expires_at": None,
+            "launched_at": None,
+            "manifest_sha256": manifest_hash,
+            "mode": "PAPER_ONLY",
+            "orders_enabled": False,
+            "provider_requests_sent": 0,
+            "revision": None,
+            "state": "AUTHORIZED_NOT_LAUNCHED",
+            "wallet_connected": False,
+            "worker_started": False,
+        }
+        ledger_path.parent.mkdir(parents=True, exist_ok=True)
+        _write_new_ledger(ledger_path, record)
+        pinned.confirm()
+    finally:
+        pinned.close()
+    return record
+
+
+def _launch_status(manifest_hash: str, scope: str, facts: dict[str, Any]) -> dict[str, Any]:
+    return {
+        "campaign_id": STAGE49B6_CAMPAIGN_ID,
+        "manifest_sha256": manifest_hash,
+        "state": "RUNNING",
+        "ledger_state": "LAUNCHED",
+        "mode": "PAPER_ONLY",
+        "authorized": True,
+        "launched": True,
+        "reconciled": facts["reconciled"],
+        "paper_launched": True,
+        "activated": False,
+        "orders_enabled": False,
+        "wallet_connected": False,
+        "worker_started": False,
+        "provider_requests_sent": 0,
+        "ticks": 0,
+        "started_at": facts["started_at"],
+        "expires_at": facts["expires_at"],
+        "revision": facts["revision"],
+        "jobs_scheduled": 0 if facts["reconciled"] else facts["jobs"],
+        "database_scope": scope,
+    }
+
+
+def launch_stage49b6_prepared(
+    *,
+    phrase: str,
+    manifest_hash: str,
+    campaign_id: str,
+    database: Path,
+    ledger_path: Path,
+    confirm_launch: bool,
+    now: datetime | None = None,
+    isolated_test_database: bool = False,
+) -> dict[str, Any]:
+    """Transition one authorized prepared book to RUNNING. This does not tick or send."""
+
+    if confirm_launch is not True:
+        raise RuntimeError("LAUNCH_NOT_CONFIRMED")
+    manifest = _stage49b6_manifest_or_reject(phrase, manifest_hash, campaign_id)
+    database, ledger_path, scope, label = _bind_stage49b6_paths(
+        database,
+        ledger_path,
+        isolated_test_database=isolated_test_database,
+    )
+    clock = _clock(now)
+    duration = int(manifest["duration_seconds"])
+    news_budget = int(manifest["budgets"]["news_rss"])
+    revision = _source_revision()
+    pinned = _PinnedDatabase(database)
+    try:
+        record = _load_stage49b6_ledger(
+            ledger_path,
+            manifest_hash=manifest_hash,
+            identity=pinned.identity,
+            scope=scope,
+            database_label=label,
+        )
+        preview = _connect_existing(database, write=False)
+        try:
+            book = _load_book(preview)
+        finally:
+            preview.close()
+        if record["state"] == "LAUNCHED":
+            campaign = book["campaign"]
+            if campaign.get("campaign_id") != STAGE49B6_CAMPAIGN_ID or campaign.get("mode") != "PAPER_ONLY":
+                raise RuntimeError("LAUNCH_RECONCILIATION_REJECTED")
+            if any(int(campaign.get(flag) or 0) != 0 for flag in ("orders_enabled", "wallet_connected", "activated")):
+                raise RuntimeError("LAUNCH_RECONCILIATION_REJECTED")
+            if campaign.get("state") not in {"RUNNING", "EXPIRED", "STOPPED"}:
+                raise RuntimeError("LAUNCH_RECONCILIATION_REJECTED")
+            raise RuntimeError("CAMPAIGN_ALREADY_LAUNCHED")
+        if record["state"] != "AUTHORIZED_NOT_LAUNCHED":
+            raise RuntimeError("AUTHORIZATION_LEDGER_INVALID")
+        if book["campaign"].get("state") not in {"PREPARED", "RUNNING"}:
+            raise RuntimeError("DATABASE_STATE_REJECTED")
+        writer = _connect_existing(database, write=True)
+        try:
+            try:
+                writer.execute("BEGIN IMMEDIATE")
+                facts = _stage49b6_transition(writer, clock, revision, duration, news_budget)
+                if facts["wrote"]:
+                    writer.execute("COMMIT")
+                else:
+                    writer.execute("ROLLBACK")
+            except sqlite3.OperationalError as exc:
+                _rollback(writer)
+                if "locked" in str(exc).casefold():
+                    raise RuntimeError("WORKER_LOCK_HELD") from exc
+                raise
+            except Exception:
+                _rollback(writer)
+                raise
+        finally:
+            writer.close()
+        pinned.confirm()
+        _publish_stage49b6_launch(
+            ledger_path,
+            facts,
+            manifest_hash=manifest_hash,
+            identity=pinned.identity,
+            scope=scope,
+            database_label=label,
+        )
+        pinned.confirm()
+    finally:
+        pinned.close()
+    return _launch_status(manifest_hash, scope, facts)
+
+
+def _require_worker_campaign(book: dict[str, Any]) -> datetime:
+    """Accept only the launched Stage 49B.6 book. This does not tick."""
+
+    campaign = book["campaign"]
+    state = campaign.get("state")
+    if state == "PREPARED":
+        raise RuntimeError("DATABASE_STATE_REJECTED")
+    if state == "EXPIRED":
+        raise RuntimeError("CAMPAIGN_EXPIRED")
+    if state != "RUNNING":
+        raise RuntimeError("CAMPAIGN_NOT_RUNNING")
+    if campaign.get("campaign_id") != STAGE49B6_CAMPAIGN_ID or campaign.get("mode") != "PAPER_ONLY":
+        raise RuntimeError("CAMPAIGN_IDENTITY_REJECTED")
+    if campaign.get("provider_mode") != "genuine":
+        raise RuntimeError("DATABASE_STATE_REJECTED")
+    if any(int(campaign.get(flag) or 0) != 0 for flag in ("orders_enabled", "wallet_connected", "activated")):
+        raise RuntimeError("PILOT_NOT_ACTIVATED")
+    if int(campaign.get("emergency_stop") or 0) != 0:
+        raise RuntimeError("CAMPAIGN_NOT_RUNNING")
+    try:
+        started = _parse_time(str(campaign.get("started_at")))
+        expires = _parse_time(str(campaign.get("expires_at")))
+    except (TypeError, ValueError) as exc:
+        raise RuntimeError("CAMPAIGN_DEADLINE_CHANGED") from exc
+    if expires - started != timedelta(seconds=7200):
+        raise RuntimeError("CAMPAIGN_DEADLINE_CHANGED")
+    return expires
+
+
+def _worker_snapshot(runner: ProspectiveRunner) -> dict[str, Any]:
+    status = runner.status()
+    row = runner.connection.execute(
+        "SELECT state, expires_at, started_at, orders_enabled, wallet_connected, activated, emergency_stop, stop_reason FROM campaign WHERE id = 1"
+    ).fetchone()
+    calls = int(runner.connection.execute("SELECT COUNT(*) FROM provider_calls").fetchone()[0])
+    return {
+        "mode": "PAPER_ONLY",
+        "state": None if row is None else row["state"],
+        "stop_reason": None if row is None else row["stop_reason"],
+        "started_at": None if row is None else row["started_at"],
+        "expires_at": None if row is None else row["expires_at"],
+        "emergency_stop": bool(row["emergency_stop"]) if row is not None else False,
+        "orders_enabled": bool(row["orders_enabled"]) if row is not None else False,
+        "wallet_connected": bool(row["wallet_connected"]) if row is not None else False,
+        "activated": bool(row["activated"]) if row is not None else False,
+        "virtual_cash": status["virtual_cash"],
+        "open_positions": status["open_positions"],
+        "orders": status["orders"],
+        "budgets": status["budgets"],
+        "provider_calls": calls,
+        "worker_running": runner.epoch is not None,
+    }
+
+
+def run_stage49b6_worker(
+    *,
+    campaign_id: str,
+    manifest_hash: str,
+    database: Path,
+    ledger_path: Path,
+    isolated_test_database: bool = False,
+    transport: Any = None,
+    clock: Any = None,
+    sleeper: Any = None,
+    shutdown_requested: Any = None,
+    echo: Any = None,
+) -> dict[str, Any]:
+    """Run the launched paper campaign until expiry, stop, or shutdown. This sends no transactions."""
+
+    manifest = _stage49b6_manifest_or_reject(STAGE49B6_PHRASE, manifest_hash, campaign_id)
+    database, ledger_path, scope, label = _bind_stage49b6_paths(
+        database,
+        ledger_path,
+        isolated_test_database=isolated_test_database,
+    )
+    revision = _source_revision()
+    if int(manifest["duration_seconds"]) != 7200:
+        raise RuntimeError("CAMPAIGN_DEADLINE_CHANGED")
+    clock_fn = clock or (lambda: datetime.now(timezone.utc))
+    sleep_fn = sleeper or time.sleep
+    stop_fn = shutdown_requested or (lambda: False)
+    provider_transport = default_campaign_transport if transport is None else transport
+    pinned = _PinnedDatabase(database)
+    runner: ProspectiveRunner | None = None
+    outcome = "stopped"
+    ticks = 0
+    try:
+        record = _load_stage49b6_ledger(
+            ledger_path,
+            manifest_hash=manifest_hash,
+            identity=pinned.identity,
+            scope=scope,
+            database_label=label,
+        )
+        if record.get("state") != "LAUNCHED":
+            raise RuntimeError("AUTHORIZATION_LEDGER_INVALID")
+        if record.get("revision") != revision:
+            raise RuntimeError("REVISION_UNVERIFIED")
+        preview = _connect_existing(database, write=False)
+        try:
+            book = _load_book(preview)
+        finally:
+            preview.close()
+        expires = _require_worker_campaign(book)
+        started_at = str(book["campaign"]["started_at"])
+        expires_at = str(book["campaign"]["expires_at"])
+        runner = ProspectiveRunner(database, GenuineCampaignProvider(provider_transport))
+        try:
+            while True:
+                if stop_fn():
+                    outcome = "shutdown"
+                    break
+                current = _clock(clock_fn())
+                row = runner.connection.execute(
+                    "SELECT state, emergency_stop, started_at, expires_at FROM campaign WHERE id = 1"
+                ).fetchone()
+                if row["started_at"] != started_at or row["expires_at"] != expires_at:
+                    raise RuntimeError("CAMPAIGN_DEADLINE_CHANGED")
+                if int(row["emergency_stop"]) != 0:
+                    outcome = "emergency_stop"
+                    break
+                if row["state"] == "EXPIRED":
+                    outcome = "expired"
+                    break
+                if row["state"] != "RUNNING":
+                    outcome = "stopped"
+                    break
+                try:
+                    runner.tick(current)
+                except KeyboardInterrupt:
+                    outcome = "shutdown"
+                    break
+                except RuntimeError as exc:
+                    if str(exc) == "WORKER_LOCK_HELD":
+                        raise
+                    raise
+                ticks += 1
+                snapshot = _worker_snapshot(runner)
+                if echo is not None:
+                    echo({"paper_only": True, "ticks": ticks, **snapshot, "worker_running": True})
+                if snapshot["expires_at"] != expires_at or snapshot["started_at"] != started_at:
+                    raise RuntimeError("CAMPAIGN_DEADLINE_CHANGED")
+                if snapshot["emergency_stop"]:
+                    outcome = "emergency_stop"
+                    break
+                if snapshot["state"] == "EXPIRED":
+                    outcome = "expired"
+                    break
+                if snapshot["state"] != "RUNNING":
+                    outcome = "stopped"
+                    break
+                if current >= expires:
+                    outcome = "expired"
+                    break
+                pause = min(12.0, max((expires - current).total_seconds(), 0.0))
+                try:
+                    sleep_fn(pause)
+                except KeyboardInterrupt:
+                    outcome = "shutdown"
+                    break
+        except KeyboardInterrupt:
+            outcome = "shutdown"
+        snapshot = _worker_snapshot(runner)
+    finally:
+        if runner is not None:
+            try:
+                if runner.epoch is not None:
+                    runner.release()
+            finally:
+                runner.close()
+        pinned.close()
+    snapshot["worker_running"] = False
+    return {
+        "campaign_id": STAGE49B6_CAMPAIGN_ID,
+        "manifest_sha256": manifest_hash,
+        "revision": revision,
+        "mode": "PAPER_ONLY",
+        "paper_only": True,
+        "outcome": outcome,
+        "ticks": ticks,
+        "orders_enabled": snapshot["orders_enabled"],
+        "wallet_connected": snapshot["wallet_connected"],
+        "activated": snapshot["activated"],
+        "worker_running": False,
+        "provider_requests_sent": snapshot["provider_calls"],
+        "state": snapshot["state"],
+        "stop_reason": snapshot["stop_reason"],
+        "started_at": snapshot["started_at"],
+        "expires_at": snapshot["expires_at"],
+        "virtual_cash": snapshot["virtual_cash"],
+        "open_positions": snapshot["open_positions"],
+        "orders": snapshot["orders"],
+        "budgets": snapshot["budgets"],
+        "database_scope": scope,
     }
 
 

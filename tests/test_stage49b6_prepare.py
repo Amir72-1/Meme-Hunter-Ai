@@ -1,4 +1,5 @@
 import ctypes
+import hashlib
 import os
 import sqlite3
 import subprocess
@@ -31,13 +32,26 @@ from tools.stage49b_launcher import main
 DEADLINE = "2026-12-31T00:00:00+00:00"
 
 
+def _fingerprint(path: Path):
+    if not path.exists():
+        return None
+    info = path.stat()
+    return (info.st_size, info.st_mtime_ns, hashlib.sha256(path.read_bytes()).hexdigest())
+
+
+def _official_stage49b6_fingerprint():
+    return _fingerprint(_repository_root() / STAGE49B6_DATABASE)
+
+
 @pytest.fixture(autouse=True)
-def real_stage49b6_files_stay_absent():
-    assert not Path(STAGE49B6_DATABASE).exists()
-    assert not Path(STAGE49B6_LEDGER).exists()
+def official_stage49b6_files_stay_unchanged():
+    database = _official_stage49b6_fingerprint()
+    historical = _fingerprint(_repository_root() / "data/stage49b4_offline/prospective.db")
+    assert not (_repository_root() / STAGE49B6_LEDGER).exists()
     yield
-    assert not Path(STAGE49B6_DATABASE).exists()
-    assert not Path(STAGE49B6_LEDGER).exists()
+    assert _official_stage49b6_fingerprint() == database
+    assert _fingerprint(_repository_root() / "data/stage49b4_offline/prospective.db") == historical
+    assert not (_repository_root() / STAGE49B6_LEDGER).exists()
 
 
 def _prepare(database: Path):
@@ -130,10 +144,13 @@ def test_manifest_hash_must_match_before_any_file_is_created(tmp_path: Path) -> 
 
 
 def test_new_database_path_is_recognized_without_creating_it(tmp_path: Path) -> None:
-    canonical = Path(STAGE49B6_DATABASE)
+    canonical = _repository_root() / STAGE49B6_DATABASE
+    before = _official_stage49b6_fingerprint()
     assert classify_stage49b6_database(canonical) == "new"
-    assert not canonical.exists()
-    assert not canonical.parent.exists()
+    assert _official_stage49b6_fingerprint() == before
+    if before is None:
+        assert not canonical.exists()
+        assert not canonical.parent.exists()
     isolated = tmp_path / "prospective.db"
     with pytest.raises(RuntimeError, match="DATABASE_PATH_REJECTED"):
         classify_stage49b6_database(isolated)
@@ -245,7 +262,7 @@ def test_invalid_identity_and_launch_fail_closed(tmp_path: Path) -> None:
             database=database,
             ledger_path=ledger,
         )
-    with pytest.raises(SystemExit, match="LAUNCH_NOT_CONFIRMED"):
+    with pytest.raises(SystemExit, match="DATABASE_PATH_REJECTED"):
         main([
             "--launch",
             "--confirm-launch",
@@ -311,13 +328,16 @@ def test_cli_prepare_rejects_every_noncanonical_path(tmp_path: Path, monkeypatch
 def test_canonical_path_is_accepted_and_cwd_aliases_are_not(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     root = _repository_root()
     canonical = root / STAGE49B6_DATABASE
+    official = _official_stage49b6_fingerprint()
     assert classify_stage49b6_database(canonical) == "new"
     assert classify_stage49b6_database(Path(STAGE49B6_DATABASE)) == "new"
-    assert not canonical.exists()
+    assert _official_stage49b6_fingerprint() == official
     variant = root / "data" / "STAGE49B6_OFFLINE" / "prospective.db"
     with pytest.raises(RuntimeError, match="DATABASE_PATH_REJECTED"):
         classify_stage49b6_database(variant)
-    assert not variant.parent.exists()
+    assert _official_stage49b6_fingerprint() == official
+    if official is None:
+        assert not variant.parent.exists()
     traversed = root / "data" / "stage49b6_offline" / ".." / "stage49b4_offline" / "prospective.db"
     historical = root / "data" / "stage49b4_offline" / "prospective.db"
     before = historical.stat()
@@ -351,7 +371,7 @@ def test_canonical_path_is_accepted_and_cwd_aliases_are_not(tmp_path: Path, monk
             database=canonical,
             isolated_test_database=True,
         )
-    assert not canonical.exists()
+    assert _official_stage49b6_fingerprint() == official
 
 
 def test_exclusive_identity_does_not_match_a_different_file(tmp_path: Path) -> None:
@@ -417,6 +437,7 @@ def test_failed_initialization_removes_only_the_new_file(tmp_path: Path, monkeyp
 
 
 def test_symlink_redirection_is_rejected(tmp_path: Path) -> None:
+    official = _official_stage49b6_fingerprint()
     target = tmp_path / "target.db"
     target.write_bytes(b"keep")
     link = tmp_path / "link.db"
@@ -432,7 +453,7 @@ def test_symlink_redirection_is_rejected(tmp_path: Path) -> None:
     with pytest.raises(RuntimeError, match="DATABASE_LINK_REJECTED"):
         _prepare(link)
     assert target.read_bytes() == b"keep"
-    assert not Path(STAGE49B6_DATABASE).exists()
+    assert _official_stage49b6_fingerprint() == official
 
 
 def _make_junction(link: Path, target: Path) -> None:
@@ -566,6 +587,7 @@ def test_junction_after_validation_cannot_redirect_creation(tmp_path: Path, monk
 
 
 def test_junction_parent_is_rejected_without_following_it(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    official = _official_stage49b6_fingerprint()
     target = tmp_path / "real"
     target.mkdir()
     link = tmp_path / "linkparent"
@@ -576,7 +598,7 @@ def test_junction_parent_is_rejected_without_following_it(tmp_path: Path, monkey
             _prepare(link / "prospective.db")
         assert not (target / "prospective.db").exists()
         assert list(target.iterdir()) == []
-        assert not Path(STAGE49B6_DATABASE).exists()
+        assert _official_stage49b6_fingerprint() == official
     finally:
         os.rmdir(link)
 
