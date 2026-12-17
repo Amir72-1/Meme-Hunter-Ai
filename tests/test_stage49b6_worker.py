@@ -29,6 +29,7 @@ from tools.stage49b_launcher import main
 PREPARE_AT = datetime(2026, 12, 15, 20, 58, 50, tzinfo=timezone.utc)
 LAUNCH_AT = datetime(2026, 12, 16, 1, 0, tzinfo=timezone.utc)
 EXPIRES_AT = LAUNCH_AT + timedelta(seconds=7200)
+LATE = PREPARE_AT + timedelta(days=1)
 MANIFEST_HASH = "ea133d1b83c463c26fc39a9f59a8f4a8cedc92324c659dad78b30a1afcf3e12a"
 CLEAN_REVISION = "a" * 40
 
@@ -617,3 +618,154 @@ def test_a_different_revision_cannot_run_the_launched_campaign(tmp_path: Path, m
         _run(database, ledger)
     assert _count(database, "provider_calls") == 0
     assert _campaign(database)["expires_at"] == _now_text(EXPIRES_AT)
+
+
+def test_preparation_does_not_create_an_already_expired_campaign(tmp_path: Path) -> None:
+    database = tmp_path / "prospective.db"
+    ledger = tmp_path / "ledger.json"
+    _prepare(database)
+    before = database.read_bytes()
+    campaign = _campaign(database)
+    assert campaign["state"] == "PREPARED"
+    assert campaign["started_at"] == campaign["expires_at"] == _now_text(PREPARE_AT)
+    with pytest.raises(RuntimeError, match="AUTHORIZATION_LEDGER_MISSING"):
+        _run(database, ledger, clock=lambda: LATE)
+    assert database.read_bytes() == before
+    assert _campaign(database)["state"] == "PREPARED"
+
+
+def test_authorization_does_not_consume_campaign_runtime(tmp_path: Path) -> None:
+    database = tmp_path / "prospective.db"
+    ledger = tmp_path / "ledger.json"
+    _prepare(database)
+    before = database.read_bytes()
+    authorize_stage49b6(
+        phrase=STAGE49B6_PHRASE,
+        manifest_hash=MANIFEST_HASH,
+        campaign_id=STAGE49B6_CAMPAIGN_ID,
+        database=database,
+        ledger_path=ledger,
+        now=LATE,
+        isolated_test_database=True,
+    )
+    assert database.read_bytes() == before
+    record = json.loads(ledger.read_text(encoding="utf-8"))
+    assert record["state"] == "AUTHORIZED_NOT_LAUNCHED"
+    assert record["expires_at"] is None
+    assert record["launched_at"] is None
+    with pytest.raises(RuntimeError, match="LAUNCH_NOT_CONFIRMED"):
+        launch_stage49b6_prepared(
+            phrase=STAGE49B6_PHRASE,
+            manifest_hash=MANIFEST_HASH,
+            campaign_id=STAGE49B6_CAMPAIGN_ID,
+            database=database,
+            ledger_path=ledger,
+            confirm_launch=False,
+            now=LATE,
+            isolated_test_database=True,
+        )
+    assert database.read_bytes() == before
+    assert _campaign(database)["state"] == "PREPARED"
+
+
+def test_a_later_launch_receives_the_full_duration(tmp_path: Path) -> None:
+    database = tmp_path / "prospective.db"
+    ledger = tmp_path / "ledger.json"
+    _prepare(database)
+    _authorize(database, ledger)
+    result = launch_stage49b6_prepared(
+        phrase=STAGE49B6_PHRASE,
+        manifest_hash=MANIFEST_HASH,
+        campaign_id=STAGE49B6_CAMPAIGN_ID,
+        database=database,
+        ledger_path=ledger,
+        confirm_launch=True,
+        now=LATE,
+        isolated_test_database=True,
+    )
+    deadline = _now_text(LATE + timedelta(seconds=7200))
+    assert result["started_at"] == _now_text(LATE)
+    assert result["expires_at"] == deadline
+    assert result["started_at"] != _now_text(PREPARE_AT)
+    campaign = _campaign(database)
+    assert campaign["state"] == "RUNNING"
+    assert campaign["started_at"] == _now_text(LATE)
+    assert campaign["expires_at"] == deadline
+    first = _once(database, ledger, clock=lambda: LATE)
+    second = _once(database, ledger, clock=lambda: LATE)
+    assert first["state"] == "RUNNING"
+    assert first["outcome"] == "shutdown"
+    assert second["expires_at"] == first["expires_at"] == deadline
+    assert second["started_at"] == first["started_at"] == _now_text(LATE)
+    assert _campaign(database)["expires_at"] == deadline
+
+
+def test_expiry_boundary_and_restart_cannot_revive_the_campaign(tmp_path: Path) -> None:
+    database = tmp_path / "prospective.db"
+    ledger = tmp_path / "ledger.json"
+    _prepare(database)
+    _authorize(database, ledger)
+    launch_stage49b6_prepared(
+        phrase=STAGE49B6_PHRASE,
+        manifest_hash=MANIFEST_HASH,
+        campaign_id=STAGE49B6_CAMPAIGN_ID,
+        database=database,
+        ledger_path=ledger,
+        confirm_launch=True,
+        now=LATE,
+        isolated_test_database=True,
+    )
+    deadline = _now_text(LATE + timedelta(seconds=7200))
+    running = _once(database, ledger, clock=lambda: LATE + timedelta(seconds=7199))
+    assert running["state"] == "RUNNING"
+    assert running["expires_at"] == deadline
+    expiry_calls: list[dict] = []
+    expired = _once(
+        database,
+        ledger,
+        clock=lambda: LATE + timedelta(seconds=7200),
+        transport=lambda spec: expiry_calls.append(spec) or _empty(spec),
+    )
+    assert expired["outcome"] == "expired"
+    assert expired["state"] == "EXPIRED"
+    assert expired["stop_reason"] == "deadline"
+    assert expired["expires_at"] == deadline
+    assert expired["started_at"] == _now_text(LATE)
+    assert expiry_calls == []
+    with pytest.raises(RuntimeError, match="CAMPAIGN_EXPIRED"):
+        _run(database, ledger, clock=lambda: LATE + timedelta(seconds=7201))
+    campaign = _campaign(database)
+    assert campaign["state"] == "EXPIRED"
+    assert campaign["started_at"] == _now_text(LATE)
+    assert campaign["expires_at"] == deadline
+    assert _count(database, "orders") == 0
+    assert _cash(database) == "100"
+
+
+def test_preparation_sentinel_cannot_be_expired_by_the_worker(tmp_path: Path) -> None:
+    database, ledger = _launched(tmp_path)
+    sentinel = _now_text(PREPARE_AT)
+    connection = _connect(database)
+    connection.execute(
+        "UPDATE campaign SET state = 'RUNNING', started_at = ?, expires_at = ? WHERE id = 1",
+        (sentinel, sentinel),
+    )
+    connection.commit()
+    connection.close()
+    with pytest.raises(RuntimeError, match="CAMPAIGN_NOT_RUNNING"):
+        _run(database, ledger, clock=lambda: LATE)
+    campaign = _campaign(database)
+    assert campaign["state"] == "RUNNING"
+    assert campaign["started_at"] == campaign["expires_at"] == sentinel
+    assert _count(database, "provider_calls") == 0
+    assert _count(database, "orders") == 0
+
+
+def test_help_documents_the_key_without_loading_dotenv(capsys: pytest.CaptureFixture[str]) -> None:
+    with pytest.raises(SystemExit) as raised:
+        main(["--help"])
+    assert raised.value.code == 0
+    output = capsys.readouterr().out
+    assert "HELIUS_API_KEY" in output
+    assert "does not load .env" in output
+    assert "api-key=" not in output

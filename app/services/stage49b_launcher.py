@@ -1142,6 +1142,7 @@ def prepare_stage49b6(
                 wallet_connected, spacing_seconds, activated, solana_rpc_endpoint
             ) VALUES (1, ?, 'PAPER_ONLY', ?, ?, 'PREPARED', 'prepared', ?, ?, NULL, 0, 0, 0, 12, 0, ?)
             """,
+            # Equal timestamps are a not-started sentinel. They are not the 7,200-second deadline.
             (STAGE49B6_CAMPAIGN_ID, DEFAULT_PROFILE, STRATEGY_VERSION, prepared_at, prepared_at, endpoint),
         )
         connection.execute(
@@ -1514,6 +1515,7 @@ def _require_prepared_book(book: dict[str, Any]) -> None:
     if campaign.get("campaign_id") != STAGE49B6_CAMPAIGN_ID or campaign.get("mode") != "PAPER_ONLY":
         raise RuntimeError("CAMPAIGN_IDENTITY_REJECTED")
     if campaign.get("provider_mode") != "prepared" or campaign.get("started_at") != campaign.get("expires_at"):
+        # The matching timestamps record preparation only. Launch replaces both.
         raise RuntimeError("PREPARED_INVARIANT_FAILED")
     if campaign.get("strategy") != DEFAULT_PROFILE or campaign.get("strategy_version") != STRATEGY_VERSION:
         raise RuntimeError("PREPARED_INVARIANT_FAILED")
@@ -2019,6 +2021,21 @@ def launch_stage49b6_prepared(
     return _launch_status(manifest_hash, scope, facts)
 
 
+def _launched_deadline(campaign: dict[str, Any]) -> datetime:
+    """Return the deadline written at launch. The preparation sentinel is not a deadline."""
+
+    try:
+        started = _parse_time(str(campaign.get("started_at")))
+        expires = _parse_time(str(campaign.get("expires_at")))
+    except (TypeError, ValueError) as exc:
+        raise RuntimeError("CAMPAIGN_DEADLINE_CHANGED") from exc
+    if started == expires:
+        raise RuntimeError("CAMPAIGN_NOT_RUNNING")
+    if expires - started != timedelta(seconds=7200) or expires <= started:
+        raise RuntimeError("CAMPAIGN_DEADLINE_CHANGED")
+    return expires
+
+
 def _require_worker_campaign(book: dict[str, Any]) -> datetime:
     """Accept only the launched Stage 49B.6 book. This does not tick."""
 
@@ -2038,14 +2055,7 @@ def _require_worker_campaign(book: dict[str, Any]) -> datetime:
         raise RuntimeError("PILOT_NOT_ACTIVATED")
     if int(campaign.get("emergency_stop") or 0) != 0:
         raise RuntimeError("CAMPAIGN_NOT_RUNNING")
-    try:
-        started = _parse_time(str(campaign.get("started_at")))
-        expires = _parse_time(str(campaign.get("expires_at")))
-    except (TypeError, ValueError) as exc:
-        raise RuntimeError("CAMPAIGN_DEADLINE_CHANGED") from exc
-    if expires - started != timedelta(seconds=7200):
-        raise RuntimeError("CAMPAIGN_DEADLINE_CHANGED")
-    return expires
+    return _launched_deadline(campaign)
 
 
 def _worker_snapshot(runner: ProspectiveRunner) -> dict[str, Any]:
@@ -2086,7 +2096,12 @@ def run_stage49b6_worker(
     shutdown_requested: Any = None,
     echo: Any = None,
 ) -> dict[str, Any]:
-    """Run the launched paper campaign until expiry, stop, or shutdown. This sends no transactions."""
+    """Run the launched paper campaign until its persisted deadline, stop, or shutdown.
+
+    The 7,200-second clock is the ``expires_at`` launch wrote. This does not load ``.env``,
+    does not accept an API key, and sends no transactions. Helius reads use ``HELIUS_API_KEY``
+    from the process environment and fail closed when it is absent.
+    """
 
     manifest = _stage49b6_manifest_or_reject(STAGE49B6_PHRASE, manifest_hash, campaign_id)
     database, ledger_path, scope, label = _bind_stage49b6_paths(

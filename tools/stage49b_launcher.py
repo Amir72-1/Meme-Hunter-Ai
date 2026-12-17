@@ -42,7 +42,14 @@ from app.services.stage49a4_runner import default_database
 
 
 def main(argv: list[str] | None = None) -> None:
-    parser = argparse.ArgumentParser(description="Stage 49B launcher. Live trading stays disabled.")
+    parser = argparse.ArgumentParser(
+        description="Stage 49B launcher. Live trading stays disabled.",
+        epilog=(
+            "The Stage 49B.6 7200-second clock starts when launch commits, not at preparation. "
+            "The paper worker reads HELIUS_API_KEY from the process environment when it builds an RPC request. "
+            "It does not load .env and has no argument for the key. An unset variable fails closed."
+        ),
+    )
     parser.add_argument("--preflight", action="store_true")
     parser.add_argument("--prepare", action="store_true")
     parser.add_argument("--authorize", action="store_true")
