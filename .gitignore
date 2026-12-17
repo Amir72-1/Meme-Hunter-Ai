@@ -50,3 +50,4 @@ data/chatgpt_review/
 .vscode/
 .DS_Store
 Thumbs.db
+/data/stage49_offline/stage49b6_authorization.json
