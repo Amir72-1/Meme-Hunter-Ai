@@ -26,6 +26,12 @@ from app.services.stage49b1_reliability import TOKEN_PROGRAM
 
 QUALIFICATION_SCORE_MINIMUM = 40
 FRESHNESS_SECONDS = 60
+# One accepted provider body may be decoded in full up to this size.
+# The Stage 49B.6 fee response was 11,388 bytes, and qualification account
+# batches plus RSS documents need room above the old diagnostic caps.
+# 1 MiB bounds memory and each persisted row. A larger body fails closed.
+MAX_PROVIDER_RESPONSE_BYTES = 1_048_576
+DIAGNOSTIC_RESPONSE_CHARS = 8000
 RPC_QUALIFICATION_READS = 11
 RPC_POST_ENTRY_RESERVE = 3
 RPC_QUALIFICATION_RECOVERY = 2
@@ -338,6 +344,44 @@ def parse_multiple_accounts(body: dict[str, Any]) -> list[dict[str, Any] | None]
     if not isinstance(value, list):
         return []
     return [row if isinstance(row, dict) else None for row in value]
+
+
+FEE_ACCOUNT_ABSENT = "FEE_ACCOUNT_ABSENT"
+FEE_RESPONSE_INCOMPLETE = "FEE_RESPONSE_INCOMPLETE"
+FEE_ACCOUNT_COUNT = 2
+
+
+def classify_fee_response(body: dict[str, Any] | None, *, bonding_curve: bool) -> dict[str, Any]:
+    """Separate a proved null fee account from incomplete or invalid fee evidence.
+
+    Confirmed absence requires a complete JSON-RPC result whose required fee-account
+    position is explicitly null. Any other defect stays unconfirmed.
+    """
+
+    if not isinstance(body, dict) or not body or diagnostic_body_is_truncated(body):
+        return {"outcome": "recoverable", "reason": FEE_RESPONSE_INCOMPLETE}
+    if body.get("error"):
+        return {"outcome": "recoverable", "reason": "JSONRPC_ERROR"}
+    result = body.get("result")
+    if not isinstance(result, dict) or "value" not in result or not isinstance(result.get("value"), list):
+        return {"outcome": "recoverable", "reason": FEE_RESPONSE_INCOMPLETE}
+    value = result["value"]
+    if len(value) != FEE_ACCOUNT_COUNT:
+        return {"outcome": "invalid", "reason": "FEE_CONFIG_MISSING"}
+    accounts: list[dict[str, Any] | None] = []
+    for row in value:
+        if row is None:
+            accounts.append(None)
+        elif isinstance(row, dict):
+            accounts.append(row)
+        else:
+            return {"outcome": "invalid", "reason": "FEE_CONFIG_MISSING"}
+    required = accounts[1] if bonding_curve else accounts[0]
+    if required is None:
+        return {"outcome": "absent", "reason": FEE_ACCOUNT_ABSENT, "accounts": accounts}
+    if str(required.get("owner") or "") != PUMP_FEE_PROGRAM_ID:
+        return {"outcome": "invalid", "reason": "FEE_CONFIG_MISSING", "accounts": accounts}
+    return {"outcome": "present", "reason": None, "accounts": accounts}
 
 
 def token_account_fields(account: dict[str, Any] | None) -> dict[str, Any]:
@@ -827,11 +871,38 @@ def sanitized_raw_response(response: dict[str, Any]) -> dict[str, Any]:
     }
 
 
+def diagnostic_body_is_truncated(body: Any) -> bool:
+    """A bounded diagnostic marker is not a provider response."""
+
+    return isinstance(body, dict) and body.get("truncated") is True and "result" not in body and "text" not in body
+
+
+def complete_provider_body(payload: dict[str, Any]) -> dict[str, Any]:
+    """Return the body that decoding may use. A truncated diagnostic is not enough."""
+
+    body = payload.get("provider_body")
+    if isinstance(body, dict) and not diagnostic_body_is_truncated(body):
+        return body
+    raw = payload.get("raw_provider")
+    raw_body = raw.get("body") if isinstance(raw, dict) else None
+    if isinstance(raw_body, dict) and not diagnostic_body_is_truncated(raw_body):
+        return raw_body
+    return {}
+
+
+def provider_body_bytes(body: Any) -> int:
+    import json
+
+    if isinstance(body, dict) and isinstance(body.get("text"), str) and set(body) <= {"text"}:
+        return len(body["text"].encode("utf-8"))
+    return len(json.dumps(body, default=str).encode("utf-8"))
+
+
 def _bounded(body: dict[str, Any]) -> dict[str, Any]:
     import json
 
     text = json.dumps(body, default=str)
-    if len(text) <= 8000:
+    if len(text) <= DIAGNOSTIC_RESPONSE_CHARS:
         return body
     return {"truncated": True, "bytes": len(text)}
 

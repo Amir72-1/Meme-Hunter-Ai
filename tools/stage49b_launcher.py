@@ -17,9 +17,12 @@ from app.services.stage49b_launcher import (
     STAGE49B4_PHRASE,
     STAGE49B6_CAMPAIGN_ID,
     STAGE49B6_PHRASE,
+    STAGE49B7_CAMPAIGN_ID,
+    STAGE49B7_PHRASE,
     authorization_ledger_path,
     authorize_stage49b,
     authorize_stage49b6,
+    authorize_stage49b7,
     emergency_stop_stage49b,
     final_stage49b1_manifest,
     final_stage49b2_manifest,
@@ -27,11 +30,15 @@ from app.services.stage49b_launcher import (
     final_stage49b3_manifest,
     final_stage49b4_manifest,
     final_stage49b6_manifest,
+    final_stage49b7_manifest,
     final_stage49b_manifest,
     launch_operator_campaign,
     launch_stage49b6_prepared,
+    launch_stage49b7_prepared,
     prepare_stage49b6,
+    prepare_stage49b7,
     run_stage49b6_worker,
+    run_stage49b7_worker,
     logs_stage49b,
     preflight_stage49b,
     report_stage49b,
@@ -73,7 +80,21 @@ def main(argv: list[str] | None = None) -> None:
             print(json.dumps(preflight_stage49b(args.manifest_hash or None, args.campaign or None), indent=2, default=str))
             return
         if args.prepare:
-            if args.launch or args.authorize or not args.database or not args.manifest_hash or args.phrase != STAGE49B6_PHRASE:
+            if args.launch or args.authorize or not args.database or not args.manifest_hash:
+                raise SystemExit("CAMPAIGN_IDENTITY_REJECTED")
+            if args.phrase == STAGE49B7_PHRASE:
+                if not args.ledger:
+                    raise SystemExit("CAMPAIGN_IDENTITY_REJECTED")
+                if args.manifest_hash != final_stage49b7_manifest()["manifest_sha256"]:
+                    raise SystemExit("MANIFEST_HASH_MISMATCH")
+                print(json.dumps(prepare_stage49b7(
+                    phrase=args.phrase,
+                    manifest_hash=args.manifest_hash,
+                    database=Path(args.database),
+                    ledger_path=Path(args.ledger),
+                ), indent=2))
+                return
+            if args.phrase != STAGE49B6_PHRASE:
                 raise SystemExit("CAMPAIGN_IDENTITY_REJECTED")
             if args.manifest_hash != final_stage49b6_manifest()["manifest_sha256"]:
                 raise SystemExit("MANIFEST_HASH_MISMATCH")
@@ -96,15 +117,25 @@ def main(argv: list[str] | None = None) -> None:
                 or args.emergency_stop
                 or args.report
                 or args.deadline
-                or args.phrase not in {"", STAGE49B6_PHRASE}
-                or args.campaign != STAGE49B6_CAMPAIGN_ID
                 or not args.manifest_hash
                 or not args.database
                 or not args.ledger
             ):
                 raise SystemExit("CAMPAIGN_IDENTITY_REJECTED")
-            if args.manifest_hash != final_stage49b6_manifest()["manifest_sha256"]:
-                raise SystemExit("MANIFEST_HASH_MISMATCH")
+            if args.campaign == STAGE49B7_CAMPAIGN_ID:
+                if args.phrase not in {"", STAGE49B7_PHRASE}:
+                    raise SystemExit("CAMPAIGN_IDENTITY_REJECTED")
+                if args.manifest_hash != final_stage49b7_manifest()["manifest_sha256"]:
+                    raise SystemExit("MANIFEST_HASH_MISMATCH")
+                worker = run_stage49b7_worker
+                campaign_id = STAGE49B7_CAMPAIGN_ID
+            elif args.campaign == STAGE49B6_CAMPAIGN_ID and args.phrase in {"", STAGE49B6_PHRASE}:
+                if args.manifest_hash != final_stage49b6_manifest()["manifest_sha256"]:
+                    raise SystemExit("MANIFEST_HASH_MISMATCH")
+                worker = run_stage49b6_worker
+                campaign_id = STAGE49B6_CAMPAIGN_ID
+            else:
+                raise SystemExit("CAMPAIGN_IDENTITY_REJECTED")
             stopping = {"requested": False}
 
             def request_shutdown(*_args: object) -> None:
@@ -114,8 +145,8 @@ def main(argv: list[str] | None = None) -> None:
             previous = signal.getsignal(signal.SIGINT)
             signal.signal(signal.SIGINT, request_shutdown)
             try:
-                result = run_stage49b6_worker(
-                    campaign_id=STAGE49B6_CAMPAIGN_ID,
+                result = worker(
+                    campaign_id=campaign_id,
                     manifest_hash=args.manifest_hash,
                     database=Path(args.database),
                     ledger_path=Path(args.ledger),
@@ -124,6 +155,34 @@ def main(argv: list[str] | None = None) -> None:
             finally:
                 signal.signal(signal.SIGINT, previous)
             print(json.dumps(result, indent=2, default=str))
+            return
+        if args.authorize and args.phrase == STAGE49B7_PHRASE:
+            if args.launch or args.prepare or args.deadline or not args.ledger or not args.manifest_hash or not args.database:
+                raise SystemExit("CAMPAIGN_IDENTITY_REJECTED")
+            if args.manifest_hash != final_stage49b7_manifest()["manifest_sha256"]:
+                raise SystemExit("MANIFEST_HASH_MISMATCH")
+            record = authorize_stage49b7(
+                phrase=args.phrase,
+                manifest_hash=args.manifest_hash,
+                campaign_id=STAGE49B7_CAMPAIGN_ID,
+                database=Path(args.database),
+                ledger_path=Path(args.ledger),
+            )
+            print(json.dumps({"authorized": True, "launched": False, "worker_started": False, "ledger": record}, indent=2))
+            return
+        if args.launch and args.phrase == STAGE49B7_PHRASE:
+            if not args.confirm_launch or args.authorize or args.prepare or not args.manifest_hash or not args.database or not args.ledger:
+                raise SystemExit("LAUNCH_NOT_CONFIRMED")
+            if args.manifest_hash != final_stage49b7_manifest()["manifest_sha256"]:
+                raise SystemExit("MANIFEST_HASH_MISMATCH")
+            print(json.dumps(launch_stage49b7_prepared(
+                phrase=args.phrase,
+                manifest_hash=args.manifest_hash,
+                campaign_id=STAGE49B7_CAMPAIGN_ID,
+                database=Path(args.database),
+                ledger_path=Path(args.ledger),
+                confirm_launch=True,
+            ), indent=2))
             return
         if args.authorize and args.phrase == STAGE49B6_PHRASE:
             if args.launch or args.prepare or args.deadline or not args.ledger or not args.manifest_hash or not args.database:

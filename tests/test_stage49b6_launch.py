@@ -64,11 +64,11 @@ def official_files_stay_unchanged():
     root = _repository_root()
     prepared = _fingerprint(root / STAGE49B6_DATABASE)
     historical = _fingerprint(root / "data/stage49b4_offline/prospective.db")
-    assert not (root / STAGE49B6_LEDGER).exists()
+    ledger = _fingerprint(root / STAGE49B6_LEDGER)
     yield
     assert _fingerprint(root / STAGE49B6_DATABASE) == prepared
     assert _fingerprint(root / "data/stage49b4_offline/prospective.db") == historical
-    assert not (root / STAGE49B6_LEDGER).exists()
+    assert _fingerprint(root / STAGE49B6_LEDGER) == ledger
 
 
 def _prepare(database: Path) -> None:
@@ -156,6 +156,7 @@ def test_wrong_phrase_and_hash_do_not_open_a_database(tmp_path: Path) -> None:
 def test_wrong_campaign_and_path_are_rejected(tmp_path: Path) -> None:
     database = tmp_path / "prospective.db"
     ledger = tmp_path / "ledger.json"
+    official_ledger = _fingerprint(_repository_root() / STAGE49B6_LEDGER)
     _prepare(database)
     with pytest.raises(RuntimeError, match="CAMPAIGN_IDENTITY_REJECTED"):
         _authorize(database, ledger, campaign_id="stage49b4-prospective-paper")
@@ -166,7 +167,8 @@ def test_wrong_campaign_and_path_are_rejected(tmp_path: Path) -> None:
     with pytest.raises(RuntimeError, match="CAMPAIGN_IDENTITY_REJECTED"):
         _launch(database, ledger, campaign_id="stage49b-prospective-paper")
     assert not ledger.exists()
-    assert not (_repository_root() / STAGE49B6_LEDGER).exists()
+    official = _repository_root() / STAGE49B6_LEDGER
+    assert _fingerprint(official) == official_ledger
     connection = _read(database)
     assert connection.execute("SELECT state FROM campaign").fetchone()["state"] == "PREPARED"
     connection.close()
@@ -214,6 +216,7 @@ def test_historical_databases_are_rejected_without_sqlite(monkeypatch: pytest.Mo
 
     monkeypatch.setattr("app.services.stage49b_launcher.sqlite3.connect", guard)
     ledger = _repository_root() / STAGE49B6_LEDGER
+    official_ledger = _fingerprint(ledger)
     for relative in sorted(HISTORICAL_CAMPAIGN_DATABASES):
         path = _repository_root() / relative
         before = path.stat() if path.exists() else None
@@ -250,7 +253,7 @@ def test_historical_databases_are_rejected_without_sqlite(monkeypatch: pytest.Mo
         else:
             after = path.stat()
             assert (after.st_size, after.st_mtime_ns) == (before.st_size, before.st_mtime_ns)
-    assert not ledger.exists()
+    assert _fingerprint(ledger) == official_ledger
 
 
 def test_non_prepared_state_is_rejected(tmp_path: Path) -> None:

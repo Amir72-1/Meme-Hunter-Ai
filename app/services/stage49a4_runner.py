@@ -54,7 +54,12 @@ from app.services.stage49b1_qualification import (
     retrieval_is_current,
     rpc_context_slot,
     rent_exemption,
+    complete_provider_body,
+    classify_fee_response,
+    provider_body_bytes,
     sanitized_raw_response,
+    FEE_ACCOUNT_ABSENT,
+    MAX_PROVIDER_RESPONSE_BYTES,
     sol_usd_from_gecko,
     token_account_fields,
 )
@@ -688,6 +693,8 @@ def observation_from_campaign_response(job: dict[str, Any], response: dict[str, 
     """Normalize one HTTP body. Retrieval time is never stored as a provider timestamp."""
 
     body = response.get("body") if isinstance(response.get("body"), dict) else {}
+    if provider_body_bytes(body) > MAX_PROVIDER_RESPONSE_BYTES:
+        body = {}
     evidence = body.get("campaign_evidence") if isinstance(body.get("campaign_evidence"), dict) else {}
     parsed: dict[str, Any] = {}
     if isinstance(body.get("data"), list):
@@ -752,7 +759,8 @@ def observation_from_campaign_response(job: dict[str, Any], response: dict[str, 
         "extensions_present": evidence.get("extensions_present") or [],
         "articles": articles,
         "discovered_pools": discovered_pools_from_body(body, retrieved_at) if str(job.get("kind") or "") == "discover" else [],
-        "raw_provider": {**sanitized_raw_response(response), "rpc_method": job.get("rpc_method")},
+        "provider_body": body if isinstance(body, dict) else {},
+        "raw_provider": {**sanitized_raw_response({"status": response.get("status"), "body": body}), "rpc_method": job.get("rpc_method")},
         "synthetic_campaign_evidence": bool(evidence) and evidence.get("security_available") is True,
     }
     if str(job.get("kind") or "") in {"monitor", "exit_check"} and not evidence:
@@ -802,6 +810,9 @@ class GenuineCampaignProvider:
             raise ProviderRateLimit(_retry_after_seconds(response))
         if response.get("status") != 200:
             raise RuntimeError("PROVIDER_FAILURE")
+        body = response.get("body") if isinstance(response.get("body"), dict) else {}
+        if provider_body_bytes(body) > MAX_PROVIDER_RESPONSE_BYTES:
+            raise RuntimeError("RESPONSE_TOO_LARGE")
         return observation_from_campaign_response(job, response, retrieved_at="")
 
 
@@ -825,6 +836,7 @@ TERMINAL_QUALIFICATION_SLOT_RELEASE_REASONS = frozenset(
         "UNSUPPORTED_POOL_PROGRAM",
         "BONDING_CURVE_VAULT_MISMATCH",
         "UNSUPPORTED_CONFIG_LAYOUT",
+        "FEE_ACCOUNT_ABSENT",
     }
 )
 
@@ -1256,8 +1268,8 @@ class ProspectiveRunner:
             return {"job_key": job["job_key"], "status": "FAILED", "error": str(exc)}
         if isinstance(payload, dict):
             payload["retrieved_at"] = _now_text(now)
-            raw_body = payload.get("raw_provider").get("body") if isinstance(payload.get("raw_provider"), dict) else None
-            if str(job["kind"]) in {"monitor", "exit_check"} and payload.get("synthetic_campaign_evidence") is not True and isinstance(raw_body, dict):
+            raw_body = complete_provider_body(payload)
+            if str(job["kind"]) in {"monitor", "exit_check"} and payload.get("synthetic_campaign_evidence") is not True and raw_body:
                 trade = campaign_trade_from_body(
                     raw_body,
                     pool=str(job["pool"] or ""),
@@ -1957,7 +1969,7 @@ class ProspectiveRunner:
         if candidate is None:
             return {"job_key": job["job_key"], "status": "IGNORED"}
         evidence = self._evidence(candidate)
-        body = payload.get("raw_provider", {}).get("body") if isinstance(payload.get("raw_provider"), dict) else {}
+        body = complete_provider_body(payload)
         if evidence.get("protocol") == "pump_fun_bonding_curve":
             qualification = evidence.get("qualification") if isinstance(evidence.get("qualification"), dict) else {}
             failure = self._record_bonding_curve_vaults(candidate, evidence, qualification, body, payload)
@@ -2004,7 +2016,7 @@ class ProspectiveRunner:
         if candidate is None:
             return {"job_key": job["job_key"], "status": "IGNORED"}
         evidence = self._evidence(candidate)
-        body = payload.get("raw_provider", {}).get("body") if isinstance(payload.get("raw_provider"), dict) else {}
+        body = complete_provider_body(payload)
         observed = block_time_from_rpc(body)
         evidence["liquidity_block_time"] = observed
         evidence["liquidity_time_slot"] = evidence.get("vault_slot") if observed else None
@@ -2017,7 +2029,7 @@ class ProspectiveRunner:
         if candidate is None:
             return {"job_key": job["job_key"], "status": "IGNORED"}
         evidence = self._evidence(candidate)
-        body = payload.get("raw_provider", {}).get("body") if isinstance(payload.get("raw_provider"), dict) else {}
+        body = complete_provider_body(payload)
         price = sol_usd_from_gecko(body)
         if price["supported"] is not True:
             return {"job_key": job["job_key"], "status": price["reason"]}
@@ -2244,8 +2256,13 @@ class ProspectiveRunner:
 
     def _apply_news(self, payload: dict[str, Any], now: datetime) -> dict[str, Any]:
         articles = payload.get("articles") if isinstance(payload.get("articles"), list) else []
-        if not articles and isinstance(payload.get("body"), dict):
-            articles = parse_news_feed(payload["body"], _now_text(now), source=NEWS_SOURCE)
+        if not articles:
+            body = complete_provider_body(payload)
+            raw_body = payload.get("body")
+            if not body and isinstance(raw_body, dict) and raw_body.get("truncated") is not True:
+                body = raw_body
+            if body:
+                articles = parse_news_feed(body, _now_text(now), source=NEWS_SOURCE)
         inserted = 0
         for article in articles:
             if not isinstance(article, dict) or not article.get("fingerprint"):
@@ -2557,6 +2574,59 @@ class ProspectiveRunner:
         ).fetchone()
         return pending is not None
 
+    def _market_evidence_current(self, candidate: sqlite3.Row, now: datetime) -> bool:
+        """A market snapshot can age out. It is never security evidence."""
+
+        history = self._history(candidate)
+        stamps = [
+            str(row.get("retrieved_at") or "")
+            for row in history
+            if isinstance(row, dict) and row.get("source") == "market" and row.get("retrieved_at")
+        ]
+        if not stamps:
+            return True
+        latest = max(stamps)
+        try:
+            age = (_parse_time(_now_text(now)) - _parse_time(latest)).total_seconds()
+        except (TypeError, ValueError):
+            return False
+        return 0 <= age <= FRESHNESS_SECONDS
+
+    def _schedule_eligible_refresh(self, candidate: sqlite3.Row, now: datetime) -> None:
+        """Refresh the selected RPC-eligible candidate before qualification. This does not reserve a package."""
+
+        pending = self.connection.execute(
+            """
+            SELECT 1 FROM jobs
+            WHERE candidate_id = ? AND kind = 'monitor' AND status IN ('SCHEDULED', 'RESERVED', 'RESPONDED', 'DISPATCHED')
+            """,
+            (candidate["id"],),
+        ).fetchone()
+        if pending is not None:
+            return
+        gecko = self.connection.execute("SELECT * FROM budgets WHERE provider = 'gecko'").fetchone()
+        if gecko is None:
+            return
+        free = int(gecko["maximum"]) - int(gecko["consumed"]) - int(gecko["reserved"]) - int(gecko["monitoring_reserved"]) - int(gecko["qualification_reserved"])
+        if free < 1:
+            self.connection.execute(
+                "INSERT INTO events (at, kind, detail) VALUES (?, 'qualification_deferred', ?)",
+                (_now_text(now), "the selected candidate waits because its market observation is stale and no Gecko read remains"),
+            )
+            return
+        due = _now_text(now)
+        self.connection.execute(
+            """
+            INSERT OR IGNORE INTO jobs (job_key, kind, provider, priority, due_at, status, candidate_id, mint, pool)
+            VALUES (?, 'monitor', 'gecko', 35, ?, 'SCHEDULED', ?, ?, ?)
+            """,
+            (f"monitor-refresh-{candidate['mint']}-{candidate['pool']}-{due}", due, candidate["id"], candidate["mint"], candidate["pool"]),
+        )
+        self.connection.execute(
+            "INSERT INTO events (at, kind, detail) VALUES (?, 'qualification_refresh', ?)",
+            (_now_text(now), f"selected candidate {candidate['mint']} waits for a current market observation"),
+        )
+
     def _schedule_market_followup(self, candidate: sqlite3.Row, now: datetime, *, repeated: bool = False) -> None:
         if self._open_position(candidate["mint"], candidate["pool"]) is None and self._trade_observations_used() >= TRADE_OBSERVATION_CEILING:
             self.connection.execute(
@@ -2623,6 +2693,9 @@ class ProspectiveRunner:
                 "INSERT INTO events (at, kind, detail) VALUES (?, 'candidate_ranked', ?)",
                 (_now_text(now), f"selected score {ranked[0][0]}; {len(ranked) - 1} lower-ranked candidates wait"),
             )
+        if not self._market_evidence_current(winner, now):
+            self._schedule_eligible_refresh(winner, now)
+            return
         evidence = self._evidence(winner)
         route = evidence.get("pool_route") if isinstance(evidence.get("pool_route"), dict) else {}
         if route.get("supported") is True and evidence.get("pool_supported") is True:
@@ -2678,7 +2751,7 @@ class ProspectiveRunner:
         if candidate is None:
             self._ensure_discovery(now)
             return {"job_key": job["job_key"], "status": "IGNORED"}
-        body = payload.get("raw_provider", {}).get("body") if isinstance(payload.get("raw_provider"), dict) else {}
+        body = complete_provider_body(payload)
         account = body.get("result", {}).get("value") if isinstance(body.get("result"), dict) else None
         parsed = pool_liquidity(
             account if isinstance(account, dict) else None,
@@ -2922,8 +2995,20 @@ class ProspectiveRunner:
             return {"job_key": job["job_key"], "status": candidate["state"], "mint": candidate["mint"]}
         evidence = self._evidence(candidate)
         qualification = evidence.get("qualification") if isinstance(evidence.get("qualification"), dict) else {}
-        body = payload.get("raw_provider", {}).get("body") if isinstance(payload.get("raw_provider"), dict) else {}
+        body = complete_provider_body(payload)
         step = str(job["kind"])
+        if step == "fees":
+            classified = classify_fee_response(
+                body,
+                bonding_curve=evidence.get("protocol") == "pump_fun_bonding_curve",
+            )
+            if classified["outcome"] == "recoverable":
+                self._recover_or_abandon(job, now, str(classified["reason"]))
+                return {"job_key": job["job_key"], "status": classified["reason"], "mint": candidate["mint"]}
+            if classified["outcome"] in {"absent", "invalid"}:
+                failure = str(classified["reason"])
+                self._stop_qualification(candidate, failure, now)
+                return {"job_key": job["job_key"], "status": failure, "mint": candidate["mint"]}
         failure = self._record_qualification_step(candidate, evidence, qualification, step, body, payload)
         if failure is not None:
             self._stop_qualification(

@@ -76,11 +76,11 @@ def official_files_stay_unchanged():
     root = _repository_root()
     prepared = _fingerprint(root / STAGE49B6_DATABASE)
     historical = _fingerprint(root / "data/stage49b4_offline/prospective.db")
-    assert not (root / STAGE49B6_LEDGER).exists()
+    ledger = _fingerprint(root / STAGE49B6_LEDGER)
     yield
     assert _fingerprint(root / STAGE49B6_DATABASE) == prepared
     assert _fingerprint(root / "data/stage49b4_offline/prospective.db") == historical
-    assert not (root / STAGE49B6_LEDGER).exists()
+    assert _fingerprint(root / STAGE49B6_LEDGER) == ledger
 
 
 def _prepare(database: Path) -> None:

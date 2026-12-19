@@ -49,6 +49,7 @@ from app.services.stage49b1_qualification import (
     RPC_QUALIFICATION_READS,
     RPC_QUALIFICATION_RECOVERY,
     TRADE_OBSERVATION_CEILING,
+    MAX_PROVIDER_RESPONSE_BYTES,
     rpc_configuration_capacity,
 )
 from app.services.stage49b1_reliability import NEWS_INTERVAL_SECONDS, NEWS_LIMIT, UNQUALIFIED_MARKET_LIMIT
@@ -64,6 +65,10 @@ STAGE49B6_BRANCH = "main"
 STAGE49B6_CAMPAIGN_ID = "stage49b6-prospective-paper"
 STAGE49B6_DATABASE = "data/stage49b6_offline/prospective.db"
 STAGE49B6_LEDGER = "data/stage49_offline/stage49b6_authorization.json"
+STAGE49B7_PHRASE = "AUTHORIZE STAGE49B7 PROSPECTIVE PAPER"
+STAGE49B7_CAMPAIGN_ID = "stage49b7-two-hour-prospective-paper"
+STAGE49B7_DATABASE = "data/stage49b7_offline/prospective.db"
+STAGE49B7_LEDGER = "data/stage49_offline/stage49b7_authorization.json"
 HISTORICAL_CAMPAIGN_DATABASES = frozenset(
     {
         "data/stage49a4_offline/prospective.db",
@@ -574,6 +579,45 @@ def final_stage49b6_manifest() -> dict[str, Any]:
     return payload
 
 
+def final_stage49b7_manifest() -> dict[str, Any]:
+    """Inactive two-hour paper proposal. Preparation does not authorize or launch."""
+
+    previous = final_stage49b6_manifest()
+    payload: dict[str, Any] = {key: value for key, value in previous.items() if key != "manifest_sha256"}
+    payload.update(
+        {
+            "campaign_id": STAGE49B7_CAMPAIGN_ID,
+            "revision": "stage49b7-preparation",
+            "preserves_completed_campaign": STAGE49B6_DATABASE,
+            "preserves_helius_manifest": previous["campaign_id"],
+            "preserves_sha256": list(previous["preserves_sha256"]) + [previous["manifest_sha256"]],
+            "authorization_phrase": STAGE49B7_PHRASE,
+            "database": STAGE49B7_DATABASE,
+            "ledger": STAGE49B7_LEDGER,
+            "activated": False,
+            "increase_authorized": False,
+            "provider_requests_sent": 0,
+            "preparation_launches": False,
+            "preparation_authorizes": False,
+            "preparation_state": "PREPARED",
+            "duration_seconds": 7200,
+            "starting_virtual_usd": "100",
+            "retained_limits": {
+                **previous["retained_limits"],
+                "max_provider_response_bytes": MAX_PROVIDER_RESPONSE_BYTES,
+            },
+            "commands": {
+                "preflight": "python -m tools.stage49b_launcher --preflight --campaign stage49b7",
+                "prepare": "python -m tools.stage49b_launcher --prepare --phrase \"AUTHORIZE STAGE49B7 PROSPECTIVE PAPER\" --manifest-hash <stage49b7_manifest_sha256> --database data/stage49b7_offline/prospective.db --ledger data/stage49_offline/stage49b7_authorization.json",
+                "authorization": "NOT_ENABLED",
+                "launch": "SEPARATE_CONFIRMATION_REQUIRED",
+            },
+        }
+    )
+    payload["manifest_sha256"] = _sha({key: value for key, value in payload.items() if key != "manifest_sha256"})
+    return payload
+
+
 def _repository_root() -> Path:
     return Path(__file__).resolve().parents[2]
 
@@ -622,6 +666,24 @@ def classify_stage49b6_database(path: Path, *, isolated_test_database: bool = Fa
     if relative in HISTORICAL_CAMPAIGN_DATABASES:
         raise RuntimeError("HISTORICAL_DATABASE_REJECTED")
     if relative == STAGE49B6_DATABASE:
+        if isolated_test_database:
+            raise RuntimeError("DATABASE_PATH_REJECTED")
+        return "new"
+    if relative is None and isolated_test_database:
+        return "isolated"
+    raise RuntimeError("DATABASE_PATH_REJECTED")
+
+
+def classify_stage49b7_database(path: Path, *, isolated_test_database: bool = False) -> str:
+    """Accept the canonical Stage 49B.7 database. Isolated paths require the test-only argument."""
+
+    if path.name.casefold() == "meme_hunter.db":
+        raise RuntimeError("PRODUCTION_PORTFOLIO_PROTECTED")
+    _reject_reparse_ancestors(path)
+    relative = _repository_relative_exact(path)
+    if relative in HISTORICAL_CAMPAIGN_DATABASES or relative == STAGE49B6_DATABASE:
+        raise RuntimeError("HISTORICAL_DATABASE_REJECTED")
+    if relative == STAGE49B7_DATABASE:
         if isolated_test_database:
             raise RuntimeError("DATABASE_PATH_REJECTED")
         return "new"
@@ -1078,22 +1140,7 @@ def _confirm_same_file(path: Path, identity: tuple[int, int]) -> None:
         raise RuntimeError("DATABASE_IDENTITY_MISMATCH")
 
 
-def prepare_stage49b6(
-    *,
-    phrase: str,
-    manifest_hash: str,
-    database: Path,
-    now: datetime | None = None,
-    isolated_test_database: bool = False,
-) -> dict[str, Any]:
-    """Create one prepared paper book. This does not authorize, launch, or contact a provider.
-
-    The production caller must leave ``isolated_test_database`` false. The CLI does not set it.
-    """
-
-    manifest = final_stage49b6_manifest()
-    if phrase != STAGE49B6_PHRASE or manifest.get("campaign_id") != STAGE49B6_CAMPAIGN_ID:
-        raise RuntimeError("CAMPAIGN_IDENTITY_REJECTED")
+def _require_paper_preparation_manifest(manifest: dict[str, Any], manifest_hash: str) -> str:
     if manifest_hash != manifest["manifest_sha256"] or manifest.get("mode") != "PAPER_ONLY":
         raise RuntimeError("MANIFEST_HASH_MISMATCH")
     if manifest.get("activated") is not False or manifest.get("orders_enabled") is not False or manifest.get("wallet_connected") is not False:
@@ -1106,9 +1153,30 @@ def prepare_stage49b6(
     endpoint = str(manifest.get("solana_rpc_endpoint") or "")
     if endpoint != HELIUS_RPC_ORIGIN or "?" in endpoint:
         raise RuntimeError("UNKNOWN_RPC_ENDPOINT")
+    return endpoint
+
+
+def _prepare_paper_book(
+    *,
+    phrase: str,
+    expected_phrase: str,
+    campaign_id: str,
+    manifest: dict[str, Any],
+    manifest_hash: str,
+    database: Path,
+    classify: Any,
+    canonical_database: str,
+    now: datetime | None = None,
+    isolated_test_database: bool = False,
+) -> dict[str, Any]:
+    """Create one prepared paper book. This does not authorize, launch, or contact a provider."""
+
+    if phrase != expected_phrase or manifest.get("campaign_id") != campaign_id:
+        raise RuntimeError("CAMPAIGN_IDENTITY_REJECTED")
+    endpoint = _require_paper_preparation_manifest(manifest, manifest_hash)
     _require_preparation_platform()
     database = _absolute_without_following(database)
-    scope = classify_stage49b6_database(database, isolated_test_database=isolated_test_database)
+    scope = classify(database, isolated_test_database=isolated_test_database)
     if database.exists():
         raise RuntimeError("DATABASE_ALREADY_EXISTS")
     held: _HeldFile | None = None
@@ -1143,7 +1211,7 @@ def prepare_stage49b6(
             ) VALUES (1, ?, 'PAPER_ONLY', ?, ?, 'PREPARED', 'prepared', ?, ?, NULL, 0, 0, 0, 12, 0, ?)
             """,
             # Equal timestamps are a not-started sentinel. They are not the 7,200-second deadline.
-            (STAGE49B6_CAMPAIGN_ID, DEFAULT_PROFILE, STRATEGY_VERSION, prepared_at, prepared_at, endpoint),
+            (campaign_id, DEFAULT_PROFILE, STRATEGY_VERSION, prepared_at, prepared_at, endpoint),
         )
         connection.execute(
             "INSERT INTO portfolio (id, starting_cash, cash, reserved_cash, realized_pnl, day_loss, peak_equity) VALUES (1, '100', '100', '0', '0', '0', '100')"
@@ -1190,7 +1258,7 @@ def prepare_stage49b6(
         for parent in reversed(parents):
             parent.close()
     return {
-        "campaign_id": STAGE49B6_CAMPAIGN_ID,
+        "campaign_id": campaign_id,
         "manifest_sha256": manifest_hash,
         "state": "PREPARED",
         "mode": "PAPER_ONLY",
@@ -1206,7 +1274,159 @@ def prepare_stage49b6(
         "worker_started": False,
         "provider_requests_sent": 0,
         "database_scope": scope,
-        "database": STAGE49B6_DATABASE if scope == "new" else "isolated",
+        "database": canonical_database if scope == "new" else "isolated",
+    }
+
+
+def prepare_stage49b6(
+    *,
+    phrase: str,
+    manifest_hash: str,
+    database: Path,
+    now: datetime | None = None,
+    isolated_test_database: bool = False,
+) -> dict[str, Any]:
+    """Create one prepared paper book. This does not authorize, launch, or contact a provider.
+
+    The production caller must leave ``isolated_test_database`` false. The CLI does not set it.
+    """
+
+    return _prepare_paper_book(
+        phrase=phrase,
+        expected_phrase=STAGE49B6_PHRASE,
+        campaign_id=STAGE49B6_CAMPAIGN_ID,
+        manifest=final_stage49b6_manifest(),
+        manifest_hash=manifest_hash,
+        database=database,
+        classify=classify_stage49b6_database,
+        canonical_database=STAGE49B6_DATABASE,
+        now=now,
+        isolated_test_database=isolated_test_database,
+    )
+
+
+def _classify_stage49b7_ledger(path: Path, *, isolated_test_database: bool) -> str:
+    _reject_reparse_ancestors(path)
+    if path.exists() and _is_reparse_point(path):
+        raise RuntimeError("LEDGER_PATH_REJECTED")
+    relative = _repository_relative_exact(path)
+    if relative == STAGE49B6_LEDGER:
+        raise RuntimeError("LEDGER_PATH_REJECTED")
+    if relative == STAGE49B7_LEDGER:
+        if isolated_test_database:
+            raise RuntimeError("LEDGER_PATH_REJECTED")
+        return "canonical"
+    if relative is None and isolated_test_database and path.suffix == ".json":
+        return "isolated"
+    raise RuntimeError("LEDGER_PATH_REJECTED")
+
+
+def _stage49b7_database_label(database: Path, scope: str) -> str:
+    if scope == "new":
+        return STAGE49B7_DATABASE
+    return str(_absolute_without_following(database))
+
+
+def _remove_prepared_database(database: Path, identity: tuple[int, int]) -> None:
+    try:
+        _confirm_same_file(database, identity)
+        database.unlink()
+    except Exception:
+        pass
+
+
+def prepare_stage49b7(
+    *,
+    phrase: str,
+    manifest_hash: str,
+    database: Path,
+    ledger_path: Path,
+    now: datetime | None = None,
+    isolated_test_database: bool = False,
+) -> dict[str, Any]:
+    """Create one prepared Stage 49B.7 paper book and ledger. This does not authorize or launch."""
+
+    manifest = final_stage49b7_manifest()
+    if phrase != STAGE49B7_PHRASE or manifest.get("campaign_id") != STAGE49B7_CAMPAIGN_ID:
+        raise RuntimeError("CAMPAIGN_IDENTITY_REJECTED")
+    _require_paper_preparation_manifest(manifest, manifest_hash)
+    if int(manifest.get("duration_seconds") or 0) != 7200:
+        raise RuntimeError("BUDGET_MISMATCH")
+    if int(manifest.get("retained_limits", {}).get("max_provider_response_bytes") or 0) != MAX_PROVIDER_RESPONSE_BYTES:
+        raise RuntimeError("BUDGET_MISMATCH")
+    _require_preparation_platform()
+    database = _absolute_without_following(database)
+    ledger_path = _absolute_without_following(ledger_path)
+    scope = classify_stage49b7_database(database, isolated_test_database=isolated_test_database)
+    ledger_scope = _classify_stage49b7_ledger(ledger_path, isolated_test_database=isolated_test_database)
+    if (scope == "new") != (ledger_scope == "canonical"):
+        raise RuntimeError("LEDGER_PATH_REJECTED")
+    if database.exists():
+        raise RuntimeError("DATABASE_ALREADY_EXISTS")
+    if ledger_path.exists():
+        raise RuntimeError("AUTHORIZATION_LEDGER_EXISTS")
+    prepared = _prepare_paper_book(
+        phrase=phrase,
+        expected_phrase=STAGE49B7_PHRASE,
+        campaign_id=STAGE49B7_CAMPAIGN_ID,
+        manifest=manifest,
+        manifest_hash=manifest_hash,
+        database=database,
+        classify=classify_stage49b7_database,
+        canonical_database=STAGE49B7_DATABASE,
+        now=now,
+        isolated_test_database=isolated_test_database,
+    )
+    pinned = _PinnedDatabase(database)
+    try:
+        connection = _connect_existing(database, write=False)
+        try:
+            book = _load_book(connection)
+        finally:
+            connection.close()
+        campaign = book["campaign"]
+        if campaign.get("campaign_id") != STAGE49B7_CAMPAIGN_ID or campaign.get("state") != "PREPARED":
+            raise RuntimeError("PREPARED_INVARIANT_FAILED")
+        if campaign.get("started_at") != campaign.get("expires_at") or campaign.get("mode") != "PAPER_ONLY":
+            raise RuntimeError("PREPARED_INVARIANT_FAILED")
+        if book["jobs"] or book["locks"] or any(book["counts"].values()):
+            raise RuntimeError("PREPARED_INVARIANT_FAILED")
+        pinned.confirm()
+        record = {
+            "activated": False,
+            "authorized_at": None,
+            "campaign_id": STAGE49B7_CAMPAIGN_ID,
+            "database": _stage49b7_database_label(database, scope),
+            "database_identity": _identity_record(pinned.identity),
+            "database_scope": scope,
+            "expires_at": None,
+            "launched_at": None,
+            "manifest_sha256": manifest_hash,
+            "mode": "PAPER_ONLY",
+            "orders_enabled": False,
+            "provider_requests_sent": 0,
+            "revision": None,
+            "state": "PREPARED",
+            "wallet_connected": False,
+            "worker_started": False,
+        }
+        ledger_path.parent.mkdir(parents=True, exist_ok=True)
+        _write_new_ledger(ledger_path, record)
+        pinned.confirm()
+    except Exception:
+        identity = pinned.identity
+        pinned.close()
+        _remove_prepared_database(database, identity)
+        raise
+    pinned.close()
+    return {
+        **prepared,
+        "ledger": STAGE49B7_LEDGER if ledger_scope == "canonical" else "isolated",
+        "ledger_state": "PREPARED",
+        "authorized": False,
+        "launched": False,
+        "worker_started": False,
+        "provider_requests_sent": 0,
     }
 
 
@@ -1508,11 +1728,11 @@ def _blank(value: Any) -> bool:
     return value in {None, ""}
 
 
-def _require_prepared_book(book: dict[str, Any]) -> None:
+def _require_prepared_book(book: dict[str, Any], campaign_id: str = STAGE49B6_CAMPAIGN_ID) -> None:
     campaign = book["campaign"]
     if campaign.get("state") != "PREPARED":
         raise RuntimeError("DATABASE_STATE_REJECTED")
-    if campaign.get("campaign_id") != STAGE49B6_CAMPAIGN_ID or campaign.get("mode") != "PAPER_ONLY":
+    if campaign.get("campaign_id") != campaign_id or campaign.get("mode") != "PAPER_ONLY":
         raise RuntimeError("CAMPAIGN_IDENTITY_REJECTED")
     if campaign.get("provider_mode") != "prepared" or campaign.get("started_at") != campaign.get("expires_at"):
         # The matching timestamps record preparation only. Launch replaces both.
@@ -1602,13 +1822,18 @@ def _launch_event_detail(started_text: str, expires_text: str, revision: str, jo
     }
 
 
-def _require_launched_book(book: dict[str, Any], duration_seconds: int, news_budget: int) -> dict[str, Any]:
+def _require_launched_book(
+    book: dict[str, Any],
+    duration_seconds: int,
+    news_budget: int,
+    campaign_id: str = STAGE49B6_CAMPAIGN_ID,
+) -> dict[str, Any]:
     """Accept only the single transition this launcher writes. Anything else stays unlaunched."""
 
     campaign = book["campaign"]
     if campaign.get("state") != "RUNNING" or campaign.get("provider_mode") != "genuine":
         raise RuntimeError("LAUNCH_RECONCILIATION_REJECTED")
-    if campaign.get("campaign_id") != STAGE49B6_CAMPAIGN_ID or campaign.get("mode") != "PAPER_ONLY":
+    if campaign.get("campaign_id") != campaign_id or campaign.get("mode") != "PAPER_ONLY":
         raise RuntimeError("LAUNCH_RECONCILIATION_REJECTED")
     if any(int(campaign.get(flag) or 0) != 0 for flag in ("orders_enabled", "wallet_connected", "activated", "emergency_stop")):
         raise RuntimeError("LAUNCH_RECONCILIATION_REJECTED")
@@ -1670,15 +1895,16 @@ def _stage49b6_transition(
     revision: str | None,
     duration_seconds: int,
     news_budget: int,
+    campaign_id: str = STAGE49B6_CAMPAIGN_ID,
 ) -> dict[str, Any]:
     book = _load_book(connection)
     if book["campaign"].get("state") == "RUNNING":
-        confirmed = _require_launched_book(book, duration_seconds, news_budget)
+        confirmed = _require_launched_book(book, duration_seconds, news_budget, campaign_id)
         if confirmed["revision"] != revision:
             raise RuntimeError("REVISION_UNVERIFIED")
         return {"wrote": False, "reconciled": True, **confirmed}
     _reject_worker_lock(book, now)
-    _require_prepared_book(book)
+    _require_prepared_book(book, campaign_id)
     if not isinstance(revision, str) or len(revision) != 40:
         raise RuntimeError("REVISION_UNVERIFIED")
     started = _now_text(now)
@@ -1698,7 +1924,7 @@ def _stage49b6_transition(
           AND activated = 0
           AND emergency_stop = 0
         """,
-        (started, expires, STAGE49B6_CAMPAIGN_ID),
+        (started, expires, campaign_id),
     )
     if updated.rowcount != 1:
         raise RuntimeError("DATABASE_STATE_REJECTED")
@@ -1708,7 +1934,7 @@ def _stage49b6_transition(
         "INSERT INTO events (at, kind, detail) VALUES (?, 'launched', ?)",
         (started, json.dumps(detail, sort_keys=True, separators=(",", ":"))),
     )
-    confirmed = _require_launched_book(_load_book(connection), duration_seconds, news_budget)
+    confirmed = _require_launched_book(_load_book(connection), duration_seconds, news_budget, campaign_id)
     if confirmed["started_at"] != started or confirmed["expires_at"] != expires or confirmed["revision"] != revision:
         raise RuntimeError("LAUNCH_RECONCILIATION_REJECTED")
     return {"wrote": True, "reconciled": False, **confirmed}
@@ -2036,8 +2262,8 @@ def _launched_deadline(campaign: dict[str, Any]) -> datetime:
     return expires
 
 
-def _require_worker_campaign(book: dict[str, Any]) -> datetime:
-    """Accept only the launched Stage 49B.6 book. This does not tick."""
+def _require_worker_campaign(book: dict[str, Any], campaign_id: str = STAGE49B6_CAMPAIGN_ID) -> datetime:
+    """Accept only the launched paper book for the requested campaign. This does not tick."""
 
     campaign = book["campaign"]
     state = campaign.get("state")
@@ -2047,7 +2273,7 @@ def _require_worker_campaign(book: dict[str, Any]) -> datetime:
         raise RuntimeError("CAMPAIGN_EXPIRED")
     if state != "RUNNING":
         raise RuntimeError("CAMPAIGN_NOT_RUNNING")
-    if campaign.get("campaign_id") != STAGE49B6_CAMPAIGN_ID or campaign.get("mode") != "PAPER_ONLY":
+    if campaign.get("campaign_id") != campaign_id or campaign.get("mode") != "PAPER_ONLY":
         raise RuntimeError("CAMPAIGN_IDENTITY_REJECTED")
     if campaign.get("provider_mode") != "genuine":
         raise RuntimeError("DATABASE_STATE_REJECTED")
@@ -2231,6 +2457,487 @@ def run_stage49b6_worker(
     }
 
 
+def _stage49b7_manifest_or_reject(phrase: str, manifest_hash: str, campaign_id: str) -> dict[str, Any]:
+    """Accept only the Stage 49B.7 phrase, campaign, and manifest. This opens nothing."""
+
+    if phrase != STAGE49B7_PHRASE:
+        raise RuntimeError("PILOT_NOT_AUTHORIZED")
+    if campaign_id != STAGE49B7_CAMPAIGN_ID:
+        raise RuntimeError("CAMPAIGN_IDENTITY_REJECTED")
+    manifest = final_stage49b7_manifest()
+    if manifest_hash != manifest["manifest_sha256"] or manifest.get("mode") != "PAPER_ONLY":
+        raise RuntimeError("MANIFEST_HASH_MISMATCH")
+    if manifest.get("campaign_id") != STAGE49B7_CAMPAIGN_ID:
+        raise RuntimeError("CAMPAIGN_IDENTITY_REJECTED")
+    if manifest.get("activated") is not False or manifest.get("orders_enabled") is not False or manifest.get("wallet_connected") is not False:
+        raise RuntimeError("PILOT_NOT_ACTIVATED")
+    if manifest.get("zero_trades_is_success") is not True or manifest.get("starting_virtual_usd") != "100":
+        raise RuntimeError("BUDGET_MISMATCH")
+    if manifest.get("budgets") != {"gecko": 258, "solana_rpc": 60, "news_rss": 4, "social": 0, "combined": 322}:
+        raise RuntimeError("BUDGET_MISMATCH")
+    if int(manifest.get("duration_seconds") or 0) != 7200:
+        raise RuntimeError("BUDGET_MISMATCH")
+    if int(manifest.get("retained_limits", {}).get("qualification_score_minimum") or 0) != 40:
+        raise RuntimeError("BUDGET_MISMATCH")
+    if int(manifest.get("retained_limits", {}).get("qualification_packages") or 0) != 3:
+        raise RuntimeError("BUDGET_MISMATCH")
+    if int(manifest.get("retained_limits", {}).get("max_provider_response_bytes") or 0) != MAX_PROVIDER_RESPONSE_BYTES:
+        raise RuntimeError("BUDGET_MISMATCH")
+    if str(manifest.get("solana_rpc_endpoint") or "") != HELIUS_RPC_ORIGIN:
+        raise RuntimeError("UNKNOWN_RPC_ENDPOINT")
+    return manifest
+
+
+def _bind_stage49b7_paths(
+    database: Path,
+    ledger_path: Path,
+    *,
+    isolated_test_database: bool,
+) -> tuple[Path, Path, str, str]:
+    database = _absolute_without_following(database)
+    ledger_path = _absolute_without_following(ledger_path)
+    scope = classify_stage49b7_database(database, isolated_test_database=isolated_test_database)
+    ledger_scope = _classify_stage49b7_ledger(ledger_path, isolated_test_database=isolated_test_database)
+    if (scope == "new") != (ledger_scope == "canonical"):
+        raise RuntimeError("LEDGER_PATH_REJECTED")
+    _require_stage49b6_database_file(database)
+    return database, ledger_path, scope, _stage49b7_database_label(database, scope)
+
+
+def _load_stage49b7_ledger(
+    path: Path,
+    *,
+    manifest_hash: str,
+    identity: tuple[int, int],
+    scope: str,
+    database_label: str,
+) -> dict[str, Any]:
+    if _is_reparse_point(path):
+        raise RuntimeError("LEDGER_PATH_REJECTED")
+    if not path.exists():
+        raise RuntimeError("AUTHORIZATION_LEDGER_MISSING")
+    if not path.is_file():
+        raise RuntimeError("LEDGER_PATH_REJECTED")
+    try:
+        loaded = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as exc:
+        raise RuntimeError("AUTHORIZATION_LEDGER_INVALID") from exc
+    if not isinstance(loaded, dict) or set(loaded) != _STAGE49B6_LEDGER_KEYS:
+        raise RuntimeError("AUTHORIZATION_LEDGER_INVALID")
+    if loaded.get("campaign_id") != STAGE49B7_CAMPAIGN_ID or loaded.get("mode") != "PAPER_ONLY":
+        raise RuntimeError("AUTHORIZATION_LEDGER_INVALID")
+    if loaded.get("manifest_sha256") != manifest_hash:
+        raise RuntimeError("MANIFEST_HASH_MISMATCH")
+    if loaded.get("activated") is not False or loaded.get("orders_enabled") is not False or loaded.get("wallet_connected") is not False:
+        raise RuntimeError("AUTHORIZATION_LEDGER_INVALID")
+    if loaded.get("worker_started") is not False or loaded.get("provider_requests_sent") != 0:
+        raise RuntimeError("AUTHORIZATION_LEDGER_INVALID")
+    if loaded.get("state") not in {"PREPARED", "AUTHORIZED_NOT_LAUNCHED", "LAUNCHED"}:
+        raise RuntimeError("AUTHORIZATION_LEDGER_INVALID")
+    if loaded.get("database") != database_label or loaded.get("database_scope") != scope:
+        raise RuntimeError("DATABASE_NOT_AUTHORIZED")
+    if _identity_pair(loaded) != identity:
+        raise RuntimeError("DATABASE_NOT_AUTHORIZED")
+    if loaded["state"] == "PREPARED":
+        if any(loaded.get(key) is not None for key in ("authorized_at", "launched_at", "expires_at", "revision")):
+            raise RuntimeError("AUTHORIZATION_LEDGER_INVALID")
+    elif loaded["state"] == "AUTHORIZED_NOT_LAUNCHED":
+        if not isinstance(loaded.get("authorized_at"), str) or not loaded.get("authorized_at"):
+            raise RuntimeError("AUTHORIZATION_LEDGER_INVALID")
+        if loaded.get("launched_at") is not None or loaded.get("expires_at") is not None or loaded.get("revision") is not None:
+            raise RuntimeError("AUTHORIZATION_LEDGER_INVALID")
+    elif not all(isinstance(loaded.get(key), str) and loaded.get(key) for key in ("authorized_at", "launched_at", "expires_at", "revision")):
+        raise RuntimeError("AUTHORIZATION_LEDGER_INVALID")
+    return loaded
+
+
+def _replace_stage49b7_ledger(path: Path, record: dict[str, Any]) -> None:
+    temporary = path.with_name(path.name + ".tmp")
+    if _is_reparse_point(path) or _is_reparse_point(temporary):
+        raise RuntimeError("LEDGER_PATH_REJECTED")
+    if temporary.exists():
+        temporary.unlink()
+    payload = (json.dumps(record, indent=2, sort_keys=True) + "\n").encode("utf-8")
+    try:
+        descriptor = os.open(temporary, os.O_CREAT | os.O_EXCL | os.O_WRONLY)
+    except FileExistsError as exc:
+        raise RuntimeError("AUTHORIZATION_LEDGER_INVALID") from exc
+    try:
+        os.write(descriptor, payload)
+        os.fsync(descriptor)
+    except Exception:
+        os.close(descriptor)
+        try:
+            temporary.unlink()
+        except OSError:
+            pass
+        raise
+    os.close(descriptor)
+    os.replace(temporary, path)
+
+
+def authorize_stage49b7(
+    *,
+    phrase: str,
+    manifest_hash: str,
+    campaign_id: str,
+    database: Path,
+    ledger_path: Path,
+    now: datetime | None = None,
+    isolated_test_database: bool = False,
+) -> dict[str, Any]:
+    """Authorize one prepared Stage 49B.7 book. This does not launch, tick, or send."""
+
+    _stage49b7_manifest_or_reject(phrase, manifest_hash, campaign_id)
+    database, ledger_path, scope, label = _bind_stage49b7_paths(
+        database,
+        ledger_path,
+        isolated_test_database=isolated_test_database,
+    )
+    _source_revision()
+    pinned = _PinnedDatabase(database)
+    try:
+        connection = _connect_existing(database, write=False)
+        try:
+            book = _load_book(connection)
+        finally:
+            connection.close()
+        _reject_worker_lock(book, _clock(now))
+        _require_prepared_book(book, STAGE49B7_CAMPAIGN_ID)
+        pinned.confirm()
+        current = _load_stage49b7_ledger(
+            ledger_path,
+            manifest_hash=manifest_hash,
+            identity=pinned.identity,
+            scope=scope,
+            database_label=label,
+        )
+        if current["state"] == "AUTHORIZED_NOT_LAUNCHED":
+            return current
+        if current["state"] != "PREPARED":
+            raise RuntimeError("AUTHORIZATION_LEDGER_EXISTS")
+        record = {
+            "activated": False,
+            "authorized_at": _now_text(_clock(now)),
+            "campaign_id": STAGE49B7_CAMPAIGN_ID,
+            "database": label,
+            "database_identity": _identity_record(pinned.identity),
+            "database_scope": scope,
+            "expires_at": None,
+            "launched_at": None,
+            "manifest_sha256": manifest_hash,
+            "mode": "PAPER_ONLY",
+            "orders_enabled": False,
+            "provider_requests_sent": 0,
+            "revision": None,
+            "state": "AUTHORIZED_NOT_LAUNCHED",
+            "wallet_connected": False,
+            "worker_started": False,
+        }
+        _replace_stage49b7_ledger(ledger_path, record)
+        pinned.confirm()
+    finally:
+        pinned.close()
+    return record
+
+
+def _publish_stage49b7_launch(
+    path: Path,
+    facts: dict[str, Any],
+    *,
+    manifest_hash: str,
+    identity: tuple[int, int],
+    scope: str,
+    database_label: str,
+) -> dict[str, Any]:
+    current = _load_stage49b7_ledger(
+        path,
+        manifest_hash=manifest_hash,
+        identity=identity,
+        scope=scope,
+        database_label=database_label,
+    )
+    if current["state"] == "LAUNCHED":
+        if (current["launched_at"], current["expires_at"], current["revision"]) != (
+            facts["started_at"],
+            facts["expires_at"],
+            facts["revision"],
+        ):
+            raise RuntimeError("AUTHORIZATION_LEDGER_INVALID")
+        return current
+    if current["state"] != "AUTHORIZED_NOT_LAUNCHED":
+        raise RuntimeError("AUTHORIZATION_LEDGER_INVALID")
+    updated = dict(current)
+    updated["state"] = "LAUNCHED"
+    updated["launched_at"] = facts["started_at"]
+    updated["expires_at"] = facts["expires_at"]
+    updated["revision"] = facts["revision"]
+    updated["worker_started"] = False
+    updated["provider_requests_sent"] = 0
+    updated["activated"] = False
+    updated["orders_enabled"] = False
+    updated["wallet_connected"] = False
+    _replace_stage49b7_ledger(path, updated)
+    return updated
+
+
+def launch_stage49b7_prepared(
+    *,
+    phrase: str,
+    manifest_hash: str,
+    campaign_id: str,
+    database: Path,
+    ledger_path: Path,
+    confirm_launch: bool,
+    now: datetime | None = None,
+    isolated_test_database: bool = False,
+) -> dict[str, Any]:
+    """Transition one authorized Stage 49B.7 book to RUNNING. This does not tick or send."""
+
+    if confirm_launch is not True:
+        raise RuntimeError("LAUNCH_NOT_CONFIRMED")
+    manifest = _stage49b7_manifest_or_reject(phrase, manifest_hash, campaign_id)
+    database, ledger_path, scope, label = _bind_stage49b7_paths(
+        database,
+        ledger_path,
+        isolated_test_database=isolated_test_database,
+    )
+    clock = _clock(now)
+    duration = int(manifest["duration_seconds"])
+    news_budget = int(manifest["budgets"]["news_rss"])
+    revision = _source_revision()
+    pinned = _PinnedDatabase(database)
+    try:
+        record = _load_stage49b7_ledger(
+            ledger_path,
+            manifest_hash=manifest_hash,
+            identity=pinned.identity,
+            scope=scope,
+            database_label=label,
+        )
+        preview = _connect_existing(database, write=False)
+        try:
+            book = _load_book(preview)
+        finally:
+            preview.close()
+        if record["state"] == "LAUNCHED":
+            campaign = book["campaign"]
+            if campaign.get("campaign_id") != STAGE49B7_CAMPAIGN_ID or campaign.get("mode") != "PAPER_ONLY":
+                raise RuntimeError("LAUNCH_RECONCILIATION_REJECTED")
+            if any(int(campaign.get(flag) or 0) != 0 for flag in ("orders_enabled", "wallet_connected", "activated")):
+                raise RuntimeError("LAUNCH_RECONCILIATION_REJECTED")
+            if campaign.get("state") not in {"RUNNING", "EXPIRED", "STOPPED"}:
+                raise RuntimeError("LAUNCH_RECONCILIATION_REJECTED")
+            raise RuntimeError("CAMPAIGN_ALREADY_LAUNCHED")
+        if record["state"] != "AUTHORIZED_NOT_LAUNCHED":
+            raise RuntimeError("PILOT_NOT_AUTHORIZED")
+        if book["campaign"].get("state") not in {"PREPARED", "RUNNING"}:
+            raise RuntimeError("DATABASE_STATE_REJECTED")
+        writer = _connect_existing(database, write=True)
+        try:
+            try:
+                writer.execute("BEGIN IMMEDIATE")
+                facts = _stage49b6_transition(
+                    writer,
+                    clock,
+                    revision,
+                    duration,
+                    news_budget,
+                    STAGE49B7_CAMPAIGN_ID,
+                )
+                if facts["wrote"]:
+                    writer.execute("COMMIT")
+                else:
+                    writer.execute("ROLLBACK")
+            except sqlite3.OperationalError as exc:
+                _rollback(writer)
+                if "locked" in str(exc).casefold():
+                    raise RuntimeError("WORKER_LOCK_HELD") from exc
+                raise
+            except Exception:
+                _rollback(writer)
+                raise
+        finally:
+            writer.close()
+        pinned.confirm()
+        _publish_stage49b7_launch(
+            ledger_path,
+            facts,
+            manifest_hash=manifest_hash,
+            identity=pinned.identity,
+            scope=scope,
+            database_label=label,
+        )
+        pinned.confirm()
+    finally:
+        pinned.close()
+    return {
+        "campaign_id": STAGE49B7_CAMPAIGN_ID,
+        "manifest_sha256": manifest_hash,
+        "state": "RUNNING",
+        "ledger_state": "LAUNCHED",
+        "mode": "PAPER_ONLY",
+        "authorized": True,
+        "launched": True,
+        "reconciled": facts["reconciled"],
+        "paper_launched": True,
+        "activated": False,
+        "orders_enabled": False,
+        "wallet_connected": False,
+        "worker_started": False,
+        "provider_requests_sent": 0,
+        "ticks": 0,
+        "started_at": facts["started_at"],
+        "expires_at": facts["expires_at"],
+        "revision": facts["revision"],
+        "jobs_scheduled": 0 if facts["reconciled"] else facts["jobs"],
+        "database_scope": scope,
+    }
+
+
+def run_stage49b7_worker(
+    *,
+    campaign_id: str,
+    manifest_hash: str,
+    database: Path,
+    ledger_path: Path,
+    isolated_test_database: bool = False,
+    transport: Any = None,
+    clock: Any = None,
+    sleeper: Any = None,
+    shutdown_requested: Any = None,
+    echo: Any = None,
+) -> dict[str, Any]:
+    """Run the launched Stage 49B.7 paper campaign until deadline, stop, or shutdown."""
+
+    manifest = _stage49b7_manifest_or_reject(STAGE49B7_PHRASE, manifest_hash, campaign_id)
+    database, ledger_path, scope, label = _bind_stage49b7_paths(
+        database,
+        ledger_path,
+        isolated_test_database=isolated_test_database,
+    )
+    revision = _source_revision()
+    if int(manifest["duration_seconds"]) != 7200:
+        raise RuntimeError("CAMPAIGN_DEADLINE_CHANGED")
+    clock_fn = clock or (lambda: datetime.now(timezone.utc))
+    sleep_fn = sleeper or time.sleep
+    stop_fn = shutdown_requested or (lambda: False)
+    provider_transport = default_campaign_transport if transport is None else transport
+    pinned = _PinnedDatabase(database)
+    runner: ProspectiveRunner | None = None
+    outcome = "stopped"
+    ticks = 0
+    try:
+        record = _load_stage49b7_ledger(
+            ledger_path,
+            manifest_hash=manifest_hash,
+            identity=pinned.identity,
+            scope=scope,
+            database_label=label,
+        )
+        if record.get("state") != "LAUNCHED":
+            raise RuntimeError("AUTHORIZATION_LEDGER_INVALID")
+        if record.get("revision") != revision:
+            raise RuntimeError("REVISION_UNVERIFIED")
+        preview = _connect_existing(database, write=False)
+        try:
+            book = _load_book(preview)
+        finally:
+            preview.close()
+        expires = _require_worker_campaign(book, STAGE49B7_CAMPAIGN_ID)
+        started_at = str(book["campaign"]["started_at"])
+        expires_at = str(book["campaign"]["expires_at"])
+        runner = ProspectiveRunner(database, GenuineCampaignProvider(provider_transport))
+        try:
+            while True:
+                if stop_fn():
+                    outcome = "shutdown"
+                    break
+                current = _clock(clock_fn())
+                row = runner.connection.execute(
+                    "SELECT state, emergency_stop, started_at, expires_at FROM campaign WHERE id = 1"
+                ).fetchone()
+                if row["started_at"] != started_at or row["expires_at"] != expires_at:
+                    raise RuntimeError("CAMPAIGN_DEADLINE_CHANGED")
+                if int(row["emergency_stop"]) != 0:
+                    outcome = "emergency_stop"
+                    break
+                if row["state"] == "EXPIRED":
+                    outcome = "expired"
+                    break
+                if row["state"] != "RUNNING":
+                    outcome = "stopped"
+                    break
+                try:
+                    runner.tick(current)
+                except KeyboardInterrupt:
+                    outcome = "shutdown"
+                    break
+                except RuntimeError as exc:
+                    if str(exc) == "WORKER_LOCK_HELD":
+                        raise
+                    raise
+                ticks += 1
+                snapshot = _worker_snapshot(runner)
+                if echo is not None:
+                    echo({"paper_only": True, "ticks": ticks, **snapshot, "worker_running": True})
+                if snapshot["expires_at"] != expires_at or snapshot["started_at"] != started_at:
+                    raise RuntimeError("CAMPAIGN_DEADLINE_CHANGED")
+                if snapshot["emergency_stop"]:
+                    outcome = "emergency_stop"
+                    break
+                if snapshot["state"] == "EXPIRED":
+                    outcome = "expired"
+                    break
+                if snapshot["state"] != "RUNNING":
+                    outcome = "stopped"
+                    break
+                if current >= expires:
+                    outcome = "expired"
+                    break
+                pause = min(12.0, max((expires - current).total_seconds(), 0.0))
+                try:
+                    sleep_fn(pause)
+                except KeyboardInterrupt:
+                    outcome = "shutdown"
+                    break
+        except KeyboardInterrupt:
+            outcome = "shutdown"
+        snapshot = _worker_snapshot(runner)
+    finally:
+        if runner is not None:
+            try:
+                if runner.epoch is not None:
+                    runner.release()
+            finally:
+                runner.close()
+        pinned.close()
+    snapshot["worker_running"] = False
+    return {
+        "campaign_id": STAGE49B7_CAMPAIGN_ID,
+        "manifest_sha256": manifest_hash,
+        "revision": revision,
+        "mode": "PAPER_ONLY",
+        "paper_only": True,
+        "outcome": outcome,
+        "ticks": ticks,
+        "orders_enabled": snapshot["orders_enabled"],
+        "wallet_connected": snapshot["wallet_connected"],
+        "activated": snapshot["activated"],
+        "worker_running": False,
+        "provider_requests_sent": snapshot["provider_calls"],
+        "state": snapshot["state"],
+        "stop_reason": snapshot["stop_reason"],
+        "started_at": snapshot["started_at"],
+        "expires_at": snapshot["expires_at"],
+        "virtual_cash": snapshot["virtual_cash"],
+        "open_positions": snapshot["open_positions"],
+        "orders": snapshot["orders"],
+        "budgets": snapshot["budgets"],
+        "database_scope": scope,
+    }
+
+
 def evidence_preservation() -> dict[str, Any]:
     """Read the consumed evidence ledger. This does not reset or reauthorize it."""
 
@@ -2254,6 +2961,7 @@ def evidence_preservation() -> dict[str, Any]:
 
 
 def preflight_stage49b(manifest_hash: str | None = None, campaign: str | None = None) -> dict[str, Any]:
+    stage49b7 = final_stage49b7_manifest()
     stage49b6 = final_stage49b6_manifest()
     stage49b4 = final_stage49b4_manifest()
     stage49b3 = final_stage49b3_manifest()
@@ -2261,7 +2969,9 @@ def preflight_stage49b(manifest_hash: str | None = None, campaign: str | None = 
     stage49b2 = final_stage49b2_manifest()
     stage49b1 = final_stage49b1_manifest()
     stage49b = final_stage49b_manifest()
-    if campaign == "stage49b6" or manifest_hash == stage49b6["manifest_sha256"]:
+    if campaign == "stage49b7" or manifest_hash == stage49b7["manifest_sha256"]:
+        manifest = stage49b7
+    elif campaign == "stage49b6" or manifest_hash == stage49b6["manifest_sha256"]:
         manifest = stage49b6
     elif campaign == "stage49b4" or manifest_hash == stage49b4["manifest_sha256"]:
         manifest = stage49b4
@@ -2498,11 +3208,28 @@ def default_campaign_transport(spec: dict[str, Any]) -> dict[str, Any]:
         return {"status": 0, "error_class": "TIMEOUT", "headers": {}, "body": {"error": type(exc).__name__}, "retried": False}
     except httpx.TransportError as exc:
         return {"status": 0, "error_class": "NETWORK", "headers": {}, "body": {"error": type(exc).__name__}, "retried": False}
-    raw = response.text or ""
+    raw_bytes = response.content or b""
+    if len(raw_bytes) > MAX_PROVIDER_RESPONSE_BYTES:
+        return {
+            "status": 0,
+            "error_class": "RESPONSE_TOO_LARGE",
+            "headers": {},
+            "body": {"error": "RESPONSE_TOO_LARGE", "bytes": len(raw_bytes)},
+            "retried": False,
+        }
+    raw = raw_bytes.decode(response.encoding or "utf-8", errors="replace")
     try:
         parsed: Any = json.loads(raw) if raw else None
     except json.JSONDecodeError:
-        parsed = {"text": raw[:4000]}
+        if spec.get("method") == "POST" or spec.get("provider") == "gecko":
+            return {
+                "status": 0,
+                "error_class": "MALFORMED_JSON",
+                "headers": {},
+                "body": {"error": "MALFORMED_JSON"},
+                "retried": False,
+            }
+        parsed = {"text": raw}
     return {
         "status": response.status_code,
         "headers": dict(response.headers),

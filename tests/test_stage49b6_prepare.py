@@ -47,11 +47,11 @@ def _official_stage49b6_fingerprint():
 def official_stage49b6_files_stay_unchanged():
     database = _official_stage49b6_fingerprint()
     historical = _fingerprint(_repository_root() / "data/stage49b4_offline/prospective.db")
-    assert not (_repository_root() / STAGE49B6_LEDGER).exists()
+    ledger = _fingerprint(_repository_root() / STAGE49B6_LEDGER)
     yield
     assert _official_stage49b6_fingerprint() == database
     assert _fingerprint(_repository_root() / "data/stage49b4_offline/prospective.db") == historical
-    assert not (_repository_root() / STAGE49B6_LEDGER).exists()
+    assert _fingerprint(_repository_root() / STAGE49B6_LEDGER) == ledger
 
 
 def _prepare(database: Path):
